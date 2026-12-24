@@ -221,8 +221,35 @@ function tileView(){
  const x=points.map(p=>p[0]),y=points.map(p=>p[1]),a=Math.min(...x),b=Math.max(...y)
  const box=[a-10,-b-10,Math.max(...x)-a+20,b-Math.min(...y)+20]
  return '<div><svg viewBox="'+box.join(' ')+'"><polygon points="'+points.join(' ')+'" transform="scale(1 -1)" stroke="#355b53" vector-effect="non-scaling-stroke" fill="'+(detached.includes(name)?'#efc296':'#95c1b2')+'"/></svg>'+(data.draft?.evidence?.outline&&pieceNames[name]||'Mảnh '+(i+1))+(detached.includes(name)?' · chưa nối':'')+'</div>'
- }).join('')+'</div>'
+ }).join('')+'</div><section id=similar></section>'
+ showSimilar()
  $('caption').textContent='Rập phẳng · Từng mảnh được phóng riêng để dễ quan sát'
+}
+// Dataset matches are for reference. They never replace the current pattern.
+function overlay(mine,theirs){
+ const draw=(shapes,style)=>shapes.map(p=>'<polygon points="'+p.join(' ')+'" '+style+' vector-effect="non-scaling-stroke"/>').join('')
+ const x=[...mine,...theirs].flat().map(p=>Math.abs(p[0])),r=Math.max(...x)+.04
+ return '<svg viewBox="'+[-r,-.04,2*r,1.08].join(' ')+'">'+draw(mine,'fill="#95c1b2"')+draw(theirs,'fill="none" stroke="#b4561f" stroke-width="1.6"')+'</svg>'
+}
+function similarMarkup(garments){
+ const percent=v=>'<b>'+Math.round(v*100)+'%</b>'
+ let html='<h3>Rập tương tự trong bộ dữ liệu</h3><p><i class=mine></i>Rập của bạn <i class=theirs></i>Rập trong bộ dữ liệu</p>'
+ if(garments?.matches.length)html+='<div class=matches>'+garments.matches.map(m=>'<div><div class=pair>'+m.views.map((v,i)=>overlay(garments.query[i],v)).join('')+'</div>'+percent(m.similarity)+' '+categories[m.category]+(m.parts.includes('Sleeves')?', có tay':m.category==='Skirt'||m.category==='Legs'?'':', không tay')+(m.parts.includes('Collar')?', có cổ':'')+(m.parts.includes('Hood')?', có mũ':'')+'<small>'+esc(m.id)+'</small></div>').join('')+'</div><p>So hình thân trước và thân sau với '+garments.compared+' rập cùng loại, sau khi đưa về cùng chiều cao. Tay và cổ không tính vào phần trăm.</p>'
+ else html+='<p>Không tìm thấy rập cùng loại để so sánh.</p>'
+ return html
+}
+async function showSimilar(){
+ const shown=data
+ if(shown.blocked)return
+ $('similar').innerHTML='<p>Đang tìm rập tương tự…</p>'
+ try{
+  shown.similar??=api('/similar',shown.draft)
+  const found=await shown.similar
+  if(data===shown&&$('similar'))$('similar').innerHTML=similarMarkup(found)
+ }catch{
+  shown.similar=undefined
+  if(data===shown&&$('similar'))$('similar').innerHTML='<p>Chưa so sánh được với bộ dữ liệu.</p>'
+ }
 }
 function updateCheck(){
  run=null;reviewPanel();tileView();setStep(2);status(data.blocked?'Cần kiểm tra':'Có thể thử đồ',data.blocked)

@@ -88,18 +88,26 @@ def armhole(S,A):
 
 def side_of(k):return k.replace('R','L',1) if 'R' in k else k.replace('L','R',1)
 
+SLEEVELESS_SHOULDER_CM=18. # half width, neck centre to shoulder point
+
+def sleeveless_shoulder(N,S):
+ """A photo shows where the shoulder slopes, not how wide it is. Stop at the body's shoulder point so no cloth hangs over the arm."""
+ x=max(SLEEVELESS_SHOULDER_CM,N[0]+3)
+ if S[0]<=x:return S
+ return np.array([x,N[1]+(S[1]-N[1])*(x-N[0])/(S[0]-N[0])])
+
 def cut(mask,category,sleeves=None,neck=None,width=None,length=None):
  """mask is a boolean front view. width is the flat chest (or waist) width in cm, length the full height."""
  upper=category!='Skirt';L=landmarks(mask,upper);H=L['height']
  # A photo has no scale. Assume a usual length for tops and a usual width for the rest.
  across=2*(L['pit'] if upper else L['waist'])[0]
+ arms=upper and L['tip'] is not None and sleeves is not False
  cm=(width or (39 if not upper else np.clip(72*across/H,52,64) if category=='Top' else 50))/across
  # Worn garments look narrower than they lie flat, which would make them far too long.
  tall=length/H if length else cm if width else min(cm,(78 if category=='Top' else 125)/H)
  g=lambda v:np.asarray(v,float)*[cm,tall]
  if L['hem'][1]>.15*H:raise ValueError('Unclear hem')
  if sleeves and L['tip'] is None:raise ValueError('No sleeve outline')
- arms=upper and L['tip'] is not None and sleeves is not False
  # Blurring rounds the hem corner, so extend the side seam straight to the hem.
  side=L['side'];keep=side[:,1]>L['hem'][1]+.03*H;keep[0]=True;side=side[keep]
  full=np.vstack([side,[side[-1,0],L['hem'][1]]]);full[:,1]=np.minimum.accumulate(full[:,1]);tol=.008*H
@@ -109,9 +117,11 @@ def cut(mask,category,sleeves=None,neck=None,width=None,length=None):
  side=g(side)
  hem=side[-1];mid=g(L['points'][-1])[1]
  if upper:
-  N,S,A=g(L['neck']),g(L['shoulder']),g(L['pit']);ah=armhole(S,A)
+  N,S,A=g(L['neck']),g(L['shoulder']),g(L['pit'])
   # Leave room for the neck, and ignore a standing collar above the shoulder line.
   N[0]=max(N[0],min(8.,.6*S[0]));N[1]=min(N[1],S[1]+.5*(S[0]-N[0]))
+  if not arms:S=sleeveless_shoulder(N,S)
+  ah=armhole(S,A)
  panels={};stitches=[]
  def sew(a,b):stitches.append([dict(panel=k,edge=i) for k,i in (a,b)])
  def body(name,front):

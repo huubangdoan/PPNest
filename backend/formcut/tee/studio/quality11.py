@@ -163,8 +163,15 @@ def generate(source):
  if cut and out.get('fit') and 'front' in source['pattern']['panels'] and source['evidence']['structure']['category']!='Skirt':
   # The body slice also crosses the sleeves, so take chest room from the flat front and back.
   chest=np.array(source['pattern']['panels']['front']['vertices'])[[e['endpoints'][1] for e in source['pattern']['panels']['front']['edges'][:4]],0].max()
-  out['fit']['ease'][0]=round(float(4*chest-out['fit']['target'][1]),1)
+  sliced=out['fit']['ease'][0];out['fit']['ease'][0]=round(float(4*chest-out['fit']['target'][1]),1)
+  # On a sleeveless top the slice runs through the open armholes and reads as too tight.
+  if sliced is not None and sliced<0 and not source['evidence']['outline']['sleeves']:out['fit']['pass']=fits(out)
  return out
+
+def fits(out):
+ fit=out['fit'];seams=out['review'].get('continuity') or {}
+ return bool('vertices' in out and not out['review'].get('preview_only') and not out['review']['issues'] and not fit['sampleHits'] and not out['stats']['inside'] and out['stats']['strain']<=15
+  and not seams.get('crossing_pairs') and not seams.get('folded_segments') and all(v is None or v>=0 for v in fit['ease']))
 
 def show(source):
  """Always show a garment whose seams close. Fit problems are notes, not blockers."""

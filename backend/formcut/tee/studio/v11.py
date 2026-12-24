@@ -47,12 +47,15 @@ class Studio(V10):
    return self.reply(data)
   return super().do_GET()
  def do_POST(self):
-  if self.path not in ['/recognize','/predict','/preview11','/prepare','/supplement','/stitch','/fit11']:return super().do_POST()
+  if self.path not in ['/recognize','/predict','/preview11','/prepare','/supplement','/stitch','/fit11','/similar']:return super().do_POST()
   try:
    n=int(self.headers['Content-Length'])
    if not 0<n<=36000000:raise ValueError('Use smaller photos')
    body=json.loads(self.rfile.read(n))
    with lock:
+    if self.path=='/similar':
+     from similar11 import similar
+     return self.reply(similar(body))
     if self.path in ['/preview11','/fit11','/stitch','/prepare','/supplement']:
      from quality11 import inspect,generate
      if self.path in ['/prepare','/supplement']:
@@ -76,4 +79,8 @@ class Studio(V10):
     draft,alternative=predict(prepared,hints,check_choice(body.get('choice')))
     return self.reply(dict(**result(draft),recognition=hints,alternative=alternative))
   except Exception as exc:return self.reply(dict(error=str(exc)),code=400)
-if __name__=='__main__':ThreadingHTTPServer(('127.0.0.1',8775),Studio).serve_forever()
+if __name__=='__main__':
+ from threading import Thread
+ from similar11 import garments
+ Thread(target=garments,daemon=True).start()
+ ThreadingHTTPServer(('127.0.0.1',int(os.getenv('FORMCUT_PORT','8775'))),Studio).serve_forever()

@@ -1,19 +1,10 @@
-# Formcut · Phòng thử đồ (bản V11, trước khi gộp vào PPNest)
+# Formcut · Phòng thử đồ (bản V11)
 
-Nhánh này lưu nguyên trang Formcut chạy riêng: ảnh trang phục, rập, số đo, mặc thử 3D. Bản đã gộp vào PPNest nằm ở nhánh `formcut-merge`.
+Ảnh trang phục, rập, so sánh bộ dữ liệu, số đo, mặc thử 3D. Bản gốc chưa sửa nằm ở nhánh `formcut-v11`.
 
-## Chạy trên máy (Linux, Python 3.11)
+Cài và chạy: xem [HUONG_DAN_CHAY.md](../../HUONG_DAN_CHAY.md).
 
-```sh
-python3.11 -m venv tee/.venv
-tee/.venv/bin/pip install -r tee/requirements.txt
-tee/.venv/bin/pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
-sh tee/studio/start-v11.sh
-```
-
-Mở http://127.0.0.1:8775.
-
-## Không có trong nhánh này
+## Không có trong thư mục này
 
 - Ảnh trang phục riêng và ảnh chụp màn hình khi kiểm thử. Nút **Đầm xám** cần ảnh mẫu: `sh tee/studio/start-v11.sh duong-dan-anh.jpg`.
 - Dữ liệu thi AABMT. Thư mục `AABMT-Hackathon-2026/data_repo/train` chỉ có một mảnh vuông làm mẫu để trang khởi động được. Dữ liệu thật chỉ cần cho phần tra cứu mảnh của các bản trước V10.
