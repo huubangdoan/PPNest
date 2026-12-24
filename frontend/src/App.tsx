@@ -85,6 +85,7 @@ export function App() {
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [nestingSeedInput, setNestingSeedInput] =
     useState<NestingInputJson | null>(null);
+  const [nestingSeedPath, setNestingSeedPath] = useState<string | null>(null);
   const [nestingSeedFabric, setNestingSeedFabric] =
     useState<FabricType | null>(null);
 
@@ -139,7 +140,24 @@ export function App() {
     fabricType: FabricType
   ) => {
     setNestingSeedInput(input);
+    setNestingSeedPath(null);
     setNestingSeedFabric(fabricType);
+    setActiveWorkspace("nesting");
+  };
+
+  const handleSendPattern = async (input: NestingInputJson) => {
+    const relativePath = `formcut/${input.orderCode}.json`;
+    const resp = await fetch("/api/db-save-folder", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        files: [{ relativePath, content: JSON.stringify(input) }],
+      }),
+    });
+    if (!resp.ok) throw new Error("Không lưu được rập vào thư mục db.");
+    setNestingSeedInput(input);
+    setNestingSeedPath(`db/${relativePath}`);
+    setNestingSeedFabric("textured");
     setActiveWorkspace("nesting");
   };
 
@@ -223,6 +241,7 @@ export function App() {
         nesting: (
           <NestingView
             initialInput={nestingSeedInput}
+            initialPath={nestingSeedPath}
             initialFabricType={nestingSeedFabric}
             onNestingCompleted={handleNestingCompleted}
           />
@@ -235,7 +254,7 @@ export function App() {
             onOpenInNesting={handleOpenInNesting}
           />
         ),
-        digitizer: <DigitizerView />,
+        digitizer: <DigitizerView onSendToNesting={handleSendPattern} />,
       }}
     />
   );

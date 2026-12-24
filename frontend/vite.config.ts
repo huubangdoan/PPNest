@@ -5,6 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFile } from "node:child_process";
+import { formcutPlugin } from "./formcutService";
 
 function getDbRoot(): string {
   return path.resolve(__dirname, "../db");
@@ -15,16 +16,9 @@ function findNestingCli(): string | null {
   if (envBin && fs.existsSync(envBin)) {
     return envBin;
   }
-  const candidates = [
-    path.resolve(__dirname, "../backend/rust/target/release/nesting-cli.exe"),
-    path.resolve(__dirname, "../backend/rust/target/release/nesting-cli"),
-  ];
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) {
-      return candidate;
-    }
-  }
-  return null;
+  const fileName = process.platform === "win32" ? "nesting-cli.exe" : "nesting-cli";
+  const builtBin = path.resolve(__dirname, "../backend/rust/target/release", fileName);
+  return fs.existsSync(builtBin) ? builtBin : null;
 }
 
 interface DbTreeItemPayload {
@@ -359,7 +353,7 @@ function nestingApiPlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), nestingApiPlugin()],
+  plugins: [react(), tailwindcss(), nestingApiPlugin(), formcutPlugin()],
   clearScreen: false,
   server: {
     port: 1420,

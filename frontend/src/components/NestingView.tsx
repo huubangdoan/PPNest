@@ -29,6 +29,7 @@ import {
 import {
   buildOutputFromRustPlacements,
   FABRIC_TYPE_OPTIONS,
+  extractPiecePolygonMm,
   runMockNesting,
   SAMPLE_NESTING_INPUTS,
 } from "../data/mockData";
@@ -49,6 +50,7 @@ interface CompletedRunPayload {
 
 interface NestingViewProps {
   initialInput?: NestingInputJson | null;
+  initialPath?: string | null;
   initialFabricType?: FabricType | null;
   onNestingCompleted?: (runs: CompletedRunPayload[]) => void;
 }
@@ -310,8 +312,48 @@ function buildFolderTree(items: FolderJsonItem[]): FolderTreeNode[] {
   return roots;
 }
 
+function buildSeedItem(
+  input: NestingInputJson,
+  savedPath: string | null
+): FolderJsonItem {
+  const name = `${input.orderCode || "order"}.json`;
+  return {
+    id: savedPath ? `db-${savedPath}` : `order-${name}`,
+    name,
+    relativePath: savedPath ?? name,
+    rawJson: JSON.stringify(input),
+    isJson: true,
+    valid: input.pieces.length > 0,
+    pieceCount: input.pieces.length,
+    source: savedPath ? "db" : "upload",
+  };
+}
+
+function buildSolverInput(
+  input: NestingInputJson,
+  fabricType: FabricType
+): NestingInputJson {
+  const lockedAngles = fabricType === "one-way" ? [0] : [0, 180];
+  return {
+    ...input,
+    pieces: input.pieces.map(({ polygon, ...piece }) => {
+      const drawnAsPolygon = !piece.vertices && !piece.radius && polygon;
+      return {
+        ...piece,
+        ...(drawnAsPolygon && {
+          vertices: extractPiecePolygonMm({ ...piece, polygon }).map(
+            ({ x, y }): [number, number] => [x, y]
+          ),
+        }),
+        ...(piece.allowRotate === false && { allowedAngles: lockedAngles }),
+      };
+    }),
+  };
+}
+
 export function NestingView({
   initialInput,
+  initialPath,
   initialFabricType,
   onNestingCompleted,
 }: NestingViewProps) {
@@ -396,9 +438,15 @@ export function NestingView({
 
   useEffect(() => {
     if (initialInput) {
-      setActiveFolderItemId(null);
-      setSingleFileName(initialInput.orderCode || "order");
-      setRawJson(JSON.stringify(initialInput));
+      const seedItem = buildSeedItem(initialInput, initialPath ?? null);
+      setFolderItems((prev) => [
+        ...prev.filter((item) => item.id !== seedItem.id),
+        seedItem,
+      ]);
+      setSelectedFileIds({ [seedItem.id]: true });
+      setActiveFolderItemId(seedItem.id);
+      setSingleFileName(null);
+      setRawJson(seedItem.rawJson ?? "");
       setConfig((prev) => ({
         ...prev,
         fabricWidthCm: initialInput.fabricWidthCm ?? 150,
@@ -408,7 +456,7 @@ export function NestingView({
       setActiveResultId(null);
       setParseError(null);
     }
-  }, [initialInput, initialFabricType]);
+  }, [initialInput, initialPath, initialFabricType]);
 
   const loadItemRawJson = async (item: FolderJsonItem): Promise<string> => {
     if (typeof item.rawJson === "string" && item.rawJson.length > 0) {
@@ -694,15 +742,15 @@ export function NestingView({
   };
 
   const executeNesting = async (
-    parsed: NestingInputJson,
-    rawText: string
+    parsed: NestingInputJson
   ): Promise<{ engine: "rust" | "mock"; output: NestingOutputJson }> => {
+    const solverText = JSON.stringify(buildSolverInput(parsed, config.fabricType));
     const t0 = performance.now();
     try {
       let backendText: string | null = null;
       if ("__TAURI_INTERNALS__" in window) {
         backendText = await invoke<string>("run_nesting_backend", {
-          inputJson: rawText,
+          inputJson: solverText,
           timeLimitSec: config.timeLimitSec,
           threads: config.threads,
         });
@@ -711,7 +759,7 @@ export function NestingView({
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            inputJson: rawText,
+            inputJson: solverText,
             timeLimitSec: config.timeLimitSec,
             threads: config.threads,
           }),
@@ -809,13 +857,14 @@ export function NestingView({
             ) {
               continue;
             }
-            const res = await executeNesting(parsed, text);
+            const res = await executeNesting(parsed);
             nextResults.push({
               id: item.id,
               label: item.name,
               engine: res.engine,
               output: res.output,
             });
+            if (res.engine === "mock") continue;
             completedRuns.push({
               fileName: item.name,
               input: parsed,
@@ -852,7 +901,7 @@ export function NestingView({
         setEstimatedRunSec(config.timeLimitSec);
         setRunningFileProgress(singleFileName || parsed.orderCode || "1/1");
         setParseError(null);
-        const res = await executeNesting(parsed, rawJson);
+        const res = await executeNesting(parsed);
         const label = singleFileName || parsed.orderCode || "Sơ đồ";
         setResults([
           {
@@ -865,6 +914,7 @@ export function NestingView({
         setActiveResultId("single");
         setTotalActualRunSec(Number(((performance.now() - batchStart) / 1000).toFixed(2)));
         setZoom(1);
+        if (res.engine === "mock") return;
         onNestingCompleted?.([
           {
             fileName: label,
@@ -1398,6 +1448,15 @@ export function NestingView({
               </div>
             )}
 
+            {activeResult?.engine === "mock" && (
+              <p
+                role="alert"
+                className="px-4 py-3 rounded-lg border border-[var(--danger)] text-xs text-[var(--danger)]"
+              >
+                Bộ xếp vải không chạy được với file này nên đây chỉ là hình giả lập. Không dùng để cắt.
+              </p>
+            )}
+
             {results.length > 1 && (
               <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg px-3 py-2 flex flex-wrap sm:flex-nowrap items-center gap-2">
                 <span className="text-[11px] font-medium text-[var(--text-secondary)] shrink-0">
@@ -1498,7 +1557,7 @@ export function NestingView({
                       Hình ảnh khổ vải ({activeResult?.label})
                     </span>
                     <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--accent)]">
-                      {activeResult?.engine === "rust" ? "Rust Backend" : "Mock Fallback"}
+                      {activeResult?.engine === "rust" ? "Bộ xếp Rust" : "Giả lập"}
                     </span>
                     <span className="text-[var(--text-secondary)]">
                       Khổ cố định:{" "}
