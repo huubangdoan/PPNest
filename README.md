@@ -117,5 +117,7 @@ npm run tauri dev
 Danh sách bên dưới được cập nhật tự động bởi GitHub Actions mỗi khi có commit lên nhánh chính:
 
 <!-- CONTRIBUTORS:START -->
+- **Nguyen Quynh Anh** (`nguyenanh.mywork@gmail.com`)
+- **ngqynhanh** (`nguyenanh.mywork@gmail.com`)
 - **Huu Bang Doan** (`chocotochan@gmail.com`)
 <!-- CONTRIBUTORS:END -->
