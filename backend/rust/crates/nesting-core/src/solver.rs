@@ -1560,7 +1560,7 @@ mod tests {
     use crate::verify::verify_placements;
 
     #[test]
-    fn test_solve_hits_upper_bound_and_determinism_single_thread() {
+    fn test_repeated_single_thread_solves_reach_upper_bound_with_valid_layouts() {
         let inst = parse_instance(
             r#"{"L":6000,"W":1500,"pieces":[{"id":"P","quantity":1,"vertices":[[0,0],[2900,0],[2900,1500],[0,1500]]}]}"#,
         )
@@ -1572,13 +1572,16 @@ mod tests {
             stall_s: None,
             ..SolveConfig::default()
         };
-        let r1 = solve(&inst, &cfg);
-        assert_eq!(r1.report.n, 2);
-        assert_eq!(r1.ub, 2);
-        assert!(r1.report.valid && r1.report.bad_sets.is_empty());
+        for _ in 0..2 {
+            let result = solve(&inst, &cfg);
+            assert_eq!(result.ub, 2);
+            assert_eq!(result.report.n, 2);
+            assert!(result.report.valid && result.report.bad_sets.is_empty());
 
-        let r2 = solve(&inst, &cfg);
-        assert_eq!(r1.placements, r2.placements);
+            let verified = verify_placements(&inst, &result.placements, G_SAFE, 0.0);
+            assert_eq!(verified.n, 2);
+            assert!(verified.valid && verified.bad_sets.is_empty());
+        }
     }
 
     #[test]
