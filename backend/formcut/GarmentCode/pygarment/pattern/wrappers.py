@@ -14,7 +14,6 @@ if 'Windows' in os.environ.get('OS',''):
     dir_path = os.path.dirname(os.path.realpath(__file__))
     os.environ['path'] += f';{os.path.abspath(dir_path + "/cairo_dlls/")}'
 
-import cairosvg
 import svgpathtools as svgpath
 import svgwrite as sw
 
@@ -313,6 +312,7 @@ class VisPattern(core.ParametrizedPattern):
         # NOTE: Assuming the pattern uses cm
         # 3 px == 1 cm
         # DPI = 96 (default) px/inch == 96/2.54 px/cm
+        import cairosvg
         cairosvg.svg2png(
             url=svg_filename, write_to=png_filename, dpi=2.54*self.px_per_unit)
         
@@ -368,6 +368,7 @@ class VisPattern(core.ParametrizedPattern):
         # NOTE: Assuming the pattern uses cm
         # 3 px == 1 cm
         # DPI = 96 (default) px/inch == 96/2.54 px/cm
+        import cairosvg
         cairosvg.svg2pdf(
             url=svg_filename, write_to=pdf_filename, dpi=2.54*self.px_per_unit)
 

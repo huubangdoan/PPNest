@@ -12,6 +12,7 @@
 - Đồng bộ khung, nhãn trạng thái và cỡ chữ của `NestingView.tsx`, `OrdersView.tsx` theo giao diện mới.
 - Thay dữ liệu mẫu trong `DigitizerView.tsx` bằng trang Formcut V11 (`backend/formcut/`) chạy ở `http://localhost:8775`; `frontend/formcutProxy.ts` chuyển tiếp trang này qua cổng `8776` và bỏ thanh header Formcut, hai nút **Nâng cao** và **Dự án mới** nằm cạnh hàng các bước.
 - Sửa áo không tay trong `backend/formcut/tee/studio/outline11.py`: vai rập dừng ở đầu vai người mẫu nên vải không còn phủ xuống bắp tay; `quality11.py` đo vòng ngực áo không tay theo rập phẳng.
+- Sửa `backend/formcut/GarmentCode/pygarment/pattern/wrappers.py`: chỉ nạp Cairo khi xuất PNG/PDF, nên Formcut khởi động được trên máy không có Cairo.
 
 ### Added
 - Thêm mục **Rập tương tự trong bộ dữ liệu** (`similar11.py`, `frontend/formcut/work.js`): so hình thân trước và thân sau với 752 bộ rập GarmentCodeData, kèm `test_similar11.py`.

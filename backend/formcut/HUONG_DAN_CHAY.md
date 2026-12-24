@@ -53,7 +53,27 @@ npm run dev
 
 Mở http://localhost:1420. Nhấn `Ctrl + C` ở mỗi cửa sổ để dừng.
 
-Các lệnh trên đã chạy trên Linux. Trên Windows chưa thử: thay `tee/.venv/bin/` bằng `tee\.venv\Scripts\`, rồi chạy `..\.venv\Scripts\python v11.py` trong `backend\formcut\tee\studio`.
+### Windows (PowerShell)
+
+Cài một lần, từ thư mục `PPNest`:
+
+```powershell
+cd backend\formcut
+py -3.11 -m venv tee\.venv
+tee\.venv\Scripts\pip install -r tee\requirements.txt
+tee\.venv\Scripts\pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+```
+
+Mỗi lần dùng, mở Formcut ở một cửa sổ riêng, từ thư mục `PPNest`, và để cửa sổ đó mở:
+
+```powershell
+cd backend\formcut\tee\studio
+..\.venv\Scripts\python v11.py
+```
+
+Mở http://localhost:8775. Thấy trang Formcut thì quay lại PPNest và bấm **Thử lại**.
+
+Các lệnh Linux đã chạy thử. Các lệnh Windows chưa được chạy trên máy Windows.
 
 ## 3. Dùng màn Tách rập từ ảnh
 
