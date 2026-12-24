@@ -16,3 +16,6 @@ backend/rust/target/debug/
 backend/rust/target/CACHEDIR.TAG
 backend/rust/target/.rustc_info.json
 backend/nesting/__pycache__/
+backend/.venv/
+__pycache__/
+.pytest_cache/

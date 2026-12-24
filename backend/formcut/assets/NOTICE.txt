@@ -1,0 +1,10 @@
+male.obj.gz, female.obj.gz, body_segments.json.gz
+  Average SMPL bodies distributed with GarmentCode, based on SMPL
+  (https://smpl.is.tue.mpg.de/), licensed under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Repacked, normals and texture data removed.
+
+designs.json.gz
+  752 sewing patterns from the GarmentCodeData training set, repacked.
+
+pattern.pt, shape.pt
+  Formcut V11 models trained on the same set.
