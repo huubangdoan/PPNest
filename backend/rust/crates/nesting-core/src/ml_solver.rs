@@ -9,8 +9,6 @@ use serde::Deserialize;
 use crate::geom::{compute_aabb, convex_hull, signed_area};
 use crate::model::{AnglePolicy, Instance, PieceType, Placement};
 
-const EMBEDDED_WEIGHTS_JSON: &str = include_str!("../../../../ml/model_weights.json");
-
 #[derive(Clone, Debug, Deserialize)]
 pub struct LinearModel {
     pub weights: Vec<f64>,
@@ -45,8 +43,7 @@ pub struct MlModelWeights {
 
 impl MlModelWeights {
     pub fn embedded() -> Result<Self, String> {
-        serde_json::from_str(EMBEDDED_WEIGHTS_JSON)
-            .map_err(|e| format!("failed parsing embedded model_weights.json: {e}"))
+        Err("embedded model_weights.json is not bundled".to_string())
     }
 
     pub fn from_file(path: &Path) -> Result<Self, String> {

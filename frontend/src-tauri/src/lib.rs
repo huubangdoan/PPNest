@@ -169,7 +169,7 @@ fn list_db_outputs() -> Result<Vec<DbOutputEntry>, String> {
             continue;
         }
         let file_name = entry.file_name().to_string_lossy().to_string();
-        if !file_name.to_lowercase().endsWith(".json") {
+        if !file_name.to_lowercase().ends_with(".json") {
             continue;
         }
         let mtime_ms = entry

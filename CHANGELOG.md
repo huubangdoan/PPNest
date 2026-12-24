@@ -3,6 +3,8 @@
 ## [0.1.0] - 2026-12-24
 
 ### Added
+- Thêm workflow CI/CD tại `.github/workflows/ci.yml` (chạy `cargo test` backend Rust, kiểm tra Python `py_compile`/`pytest`, build TypeScript/Vite frontend và `cargo check` Tauri) và hook `.github/hooks/pre-commit` chặn commit nếu test/build lỗi.
+- Sửa lỗi biên dịch Rust `endsWith` -> `ends_with` tại `frontend/src-tauri/src/lib.rs` và bỏ `include_str!("../../../../ml/model_weights.json")` trong `backend/rust/crates/nesting-core/src/ml_solver.rs`.
 - Khởi tạo khung ứng dụng `frontend/` sử dụng Tauri v2, React 19, TypeScript, Vite và Tailwind CSS v4.
 - Thêm cấu trúc Tauri desktop cơ bản tại `frontend/src-tauri/` (`Cargo.toml`, `tauri.conf.json`, `build.rs`, `src/main.rs`, `src/lib.rs`).
 - Tạo bộ kiểu dữ liệu `frontend/src/types/ppnest.ts` và mock data + hàm giả lập xếp vải `frontend/src/data/mockData.ts`.
