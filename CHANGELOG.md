@@ -3,6 +3,10 @@
 ## [0.1.0] - 2026-12-24
 
 ### Added
+- Gộp Formcut vào PPNest: thêm `backend/formcut/` (ảnh -> rập -> mặc thử 3D -> mảnh cắt có chừa đường may), `frontend/formcutService.ts`, `frontend/src/formcut/` và thay dữ liệu mẫu trong `DigitizerView.tsx` bằng kết quả thật, kèm nút **Đưa sang xếp vải**.
+- Khóa canh sợi: solver đọc `allowedAngles` cho từng mảnh, `NestingView.tsx` đặt góc theo loại vải cho mảnh có `allowRotate: false`; thêm test `grain.rs`.
+- Chọn đúng binary `nesting-cli` theo hệ điều hành, cảnh báo rõ khi kết quả chỉ là giả lập và không lưu kết quả đó vào đơn hàng.
+- Sửa lỗi mở đơn hàng sang Nesting nhưng lại chạy file khác trong `db/`.
 - Thiết kế giao diện tối ưu cho điện thoại (mobile responsive `< 768px`): ẩn sidebar trái trên mobile và thêm thanh điều hướng dưới cùng (`Bottom Navigation Bar`) với `safe-area`, thu gọn Topbar và dùng `h-[100dvh]` trong `DeskShell.tsx` & `index.css`/`index.html`; chuyển bảng đơn hàng sang dạng card list trên mobile trong `DashboardView.tsx` & `OrdersView.tsx`; giới hạn chiều cao cây thư mục, chống tràn thanh kết quả và hỗ trợ chạm xem thông số mảnh rập trên SVG trong `NestingView.tsx` & `OrdersView.tsx`; tối ưu nút thao tác trên `DigitizerView.tsx`.
 - Sửa lỗi giật/rung khi vuốt chuyển giữa các tab trong `DeskShell.tsx` và `index.css` (chặn vòng lặp đồng bộ scroll và bỏ `scroll-behavior: smooth` xung đột với `scroll-snap`).
 - Thêm workflow CI/CD tại `.github/workflows/ci.yml` (chạy `cargo test` backend Rust, kiểm tra Python `py_compile`/`pytest`, build TypeScript/Vite frontend và `cargo check` Tauri) và hook `.github/hooks/pre-commit` chặn commit nếu test/build lỗi.
