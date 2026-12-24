@@ -1,0 +1,66 @@
+# CHANGELOG.md — PPNest
+
+## [0.1.0] - 2026-12-24
+
+### Added
+- Khởi tạo khung ứng dụng `frontend/` sử dụng Tauri v2, React 19, TypeScript, Vite và Tailwind CSS v4.
+- Thêm cấu trúc Tauri desktop cơ bản tại `frontend/src-tauri/` (`Cargo.toml`, `tauri.conf.json`, `build.rs`, `src/main.rs`, `src/lib.rs`).
+- Tạo bộ kiểu dữ liệu `frontend/src/types/ppnest.ts` và mock data + hàm giả lập xếp vải `frontend/src/data/mockData.ts`.
+- Xây dựng giao diện ERPNext Desk Shell (`frontend/src/components/DeskShell.tsx`) với Topbar Awesomebar (`Ctrl+G`) và Sidebar điều hướng 4 workspace.
+- Xây dựng 4 màn hình chức năng:
+  - `DashboardView.tsx`: Number Cards, lối tắt nhanh và bảng đơn hàng gần đây.
+  - `NestingView.tsx`: Nhập/upload/chọn JSON mẫu, cấu hình thời gian chạy, số luồng chạy, 4 loại vải (`Vải 1 chiều`, `Vải sọc`, `Vải vân`, `Vải dùng cho wash`), khung xem SVG trực quan 1 khổ vải (zoom/hover), và xuất Output JSON.
+  - `OrdersView.tsx`: List View (tìm kiếm, lọc trạng thái) và Form View chi tiết kèm nút chuyển nhanh sang Nesting.
+  - `DigitizerView.tsx`: Upload/xem ảnh rập mẫu, tách mảnh số hóa vector và đối chiếu mảnh có thông số tương tự.
+- Tích hợp nhận diện thương hiệu **PPJ GROUP**: thêm logo `frontend/public/ppj-logo.png` (làm logo Topbar, Dashboard banner và favicon) cùng bảng màu trích xuất từ ảnh (`#001756` Navy và `#AD0303` Red) để trang trí toàn bộ giao diện.
+- Bổ sung hiệu ứng trượt đồng bộ scroll-snap giữa thanh điều hướng Workspaces bên trái (`sidebar-nav-track`) và vùng nội dung ngang (`pages-track`) trong `DeskShell.tsx` & `index.css`.
+- Áp dụng style `.dashboard-card.highlight-accent` (`border-left: 5px solid #4f46e5`, `background-color: #f8fafc`, `box-shadow`) cho các thẻ chỉ số trên `DashboardView.tsx`.
+- Hỗ trợ 2 chế độ giao diện **Tối (Dark Theme: `#090d16`, `#111827`, `#1f2937`, `#38bdf8`)** và **Sáng (ERPNext + PPJ GROUP)** qua biến CSS `[data-theme="dark"]` / `[data-theme="light"]`, kèm nút chuyển nhanh trên Topbar (`DeskShell.tsx`, lưu lựa chọn vào `localStorage`).
+- Cập nhật `NestingView.tsx`: hỗ trợ nút **Up folder** để tải toàn bộ file `.json` trong thư mục, bỏ tự động chạy khi mở màn hình, chỉ hiển thị khổ vải trực quan và Output JSON sau khi người dùng chọn cấu hình và bấm **Chạy xếp vải** (kèm tab chuyển xem từng file nếu chạy theo folder).
+- Tinh gọn bố cục `NestingView.tsx`: bỏ khung hiển thị raw Input JSON, gộp nút **Chạy xếp vải** vào chung card **Cấu hình & Chạy xếp vải**, và tách riêng card **Danh sách file trong Folder** để hiển thị từng file (số mảnh / hiệu suất sau khi chạy).
+- Nâng cấp hiển thị thư mục trong `NestingView.tsx` thành cây phân cấp dạng ERPNext BOM (`buildFolderTree`): header pill tên thư mục gốc + nút `Xóa`, các thư mục cha/con có icon folder (bấm để đóng/mở), các file `.json` dùng icon vòng tròn (`o`) kèm số mảnh hoặc hiệu suất `%`.
+- Sửa lỗi `Up folder` trong `NestingView.tsx`: nhận và hiển thị toàn bộ các file trong thư mục lên cây BOM (chỉ đọc nội dung `.json` để parse, gắn nhãn đuôi file cho định dạng khác) và bổ sung nút **Dùng Folder mẫu** để test nhanh cây thư mục.
+- Cập nhật bố cục `NestingView.tsx`: hiển thị sẵn cây thư mục dạng BOM ngay cả trước khi upload folder, và chuyển toàn bộ phần kết quả (khổ vải trực quan SVG + Output JSON) xuống ngay bên dưới phần chọn thông số.
+- Sắp xếp lại `NestingView.tsx`: cây thư mục BOM nằm cố định ở 1 cột riêng bên trái (`lg:col-span-4`), các cột còn lại (`lg:col-span-8`) chứa Nguồn đầu vào + Cấu hình xếp vải ở trên và chỉ hiển thị Hình ảnh khổ vải cố định `6000 × 1500` ở dưới (đã bỏ Output JSON).
+- Tinh gọn `NestingView.tsx`: bỏ nút Folder mẫu, bỏ card Nguồn đầu vào rời và các nút mẫu quần áo; đưa nút icon Upload File `.json`, Upload Folder và Xóa trực tiếp lên thanh tiêu đề của Cây thư mục.
+- Canh chỉnh lại kích thước `NestingView.tsx`: thu gọn cột Cây thư mục còn `260px` (`lg:grid-cols-[260px_minmax(0,1fr)]`) và đặt SVG khổ vải `6000 × 1500` co giãn `100%` theo chiều rộng khung (`preserveAspectRatio="xMidYMid meet"`) để hiển thị trọn vẹn toàn bộ mảnh vải.
+- Bỏ phần tiêu đề + mô tả (tab header) ở đầu cả 4 workspace (`DashboardView.tsx`, `NestingView.tsx`, `OrdersView.tsx`, `DigitizerView.tsx`) để tối ưu không gian hiển thị nội dung.
+- Cố định cột Cây thư mục trong `NestingView.tsx` theo chiều cao khung màn hình (`lg:h-full`) với thanh cuộn dọc riêng (`flex-1 min-h-0 overflow-y-auto`), tách biệt hoàn toàn với thanh cuộn của cột Cấu hình & Hình ảnh khổ vải bên phải.
+- Cập nhật `OrdersView.tsx`: thay khung JSON Rập bằng khung **Hình ảnh xếp rập (6000 × 1500)** hiển thị trực quan sơ đồ các mảnh rập của đơn hàng (kèm hiệu suất %, số mảnh và hover xem thông số từng mảnh).
+- Thêm backend từ `D:\GitHub\AABMT-Hackathon-2026` vào `backend/`:
+  - Rust Nesting Solver (`backend/rust/Cargo.toml`, `Cargo.lock`, `.cargo`, `crates/nesting-core`, `crates/nesting-cli`).
+  - Python Validator (`backend/nesting/__init__.py`, `instance.py`, `validator.py`) và `backend/requirements.txt`.
+- Kết nối Tauri & Backend: thêm command `run_nesting_backend` trong `frontend/src-tauri/src/lib.rs` để gọi binary `nesting-cli` (`--time-limit`, `--threads`, `--default-sheet 6000 1500`) và nối `NestingView.tsx` gọi qua `@tauri-apps/api/core` (tự động fallback về mock solver nếu chạy web hoặc chưa build binary).
+- Cập nhật `NestingView.tsx`: thêm checkbox chọn từng file `.json` (và nút `Chọn hết` / `Bỏ chọn` trên tiêu đề cây thư mục) để chạy xếp vải đúng các file đã chọn hoặc file đang bấm xem.
+- Sửa lỗi đọc JSON chuẩn AABMT (`data/origin/*.json`): hỗ trợ `vertices: [[x, y]]`, `radius` (hình tròn) và `L`/`W` theo mm trong `mockData.ts` & `ppnest.ts`, đồng bộ SVG `viewBox="0 0 6000 1500"` trên `NestingView.tsx` và `OrdersView.tsx`.
+- Cập nhật `mockData.ts` & `NestingView.tsx`: lặp xếp nhiều bộ đầy tấm `6000 × 1500` để tối đa hóa tỉ lệ sử dụng vải (`%`), làm rõ nhãn `Thời gian chạy / file (giây)`, và khôi phục thanh tab chuyển kết quả từng file ngay phía trên hình ảnh khổ vải khi chạy nhiều file.
+- Sửa kết nối backend thật: copy `nesting-cli.exe` vào `backend/rust/target/release/nesting-cli.exe` và thêm `buildOutputFromRustPlacements` trong `mockData.ts` để parse trực tiếp tọa độ `vertices` / `center` từ `nesting-cli` lên SVG thay vì trả kết quả mock.
+- Sửa lỗi `EBUSY` của Vite watcher khi chạy `npm run tauri dev`: cấu hình `server.watch.ignored: ["**/src-tauri/**"]` trong `frontend/vite.config.ts`.
+- Tạo bộ icon Tauri (`frontend/src-tauri/icons/icon.ico`, `icon.png`, ...) từ logo `frontend/public/ppj-logo.png` bằng `tauri icon --fit contain` để sửa lỗi thiếu `icon.ico` khi build Windows Resource.
+- Bỏ toàn bộ chữ (`<text>`) hiển thị trên các mảnh rập trong SVG khổ vải của `NestingView.tsx` và `OrdersView.tsx`.
+- Thêm endpoint `/api/nest` trong `frontend/vite.config.ts` và nối `NestingView.tsx` gọi `/api/nest` khi chạy trên trình duyệt web (`npm run dev`), giúp chạy mượt trên web mà vẫn dùng trực tiếp `nesting-cli.exe` của Rust backend.
+- Cập nhật `mockData.ts`: đổi bảng màu 16 màu và gán màu theo từng bộ (`set_id` / `setIndex`) để mỗi bộ trên khổ vải `6000 × 1500` hiển thị một màu riêng biệt.
+- Cập nhật `NestingView.tsx`: hiển thị thời gian chạy dự kiến (`số file × thời gian/file`) trước và trong lúc chạy (kèm bộ đếm giây trực tiếp), sau khi xong hiển thị thời gian chạy thực tế theo giây (`s`) cho từng file và tổng batch.
+- Cập nhật `NestingView.tsx` & `OrdersView.tsx`: chuyển thông số mảnh rập khi rê chuột thành tooltip nổi bám theo vị trí con trỏ ngay trên tấm vải (bỏ thanh thông số phía dưới tấm vải).
+- Sửa lỗi rung tooltip khi lia chuột ở rìa bên phải tấm vải: đặt tooltip ngoài vùng `overflow-auto` (trong wrapper `overflow-hidden`) và tự động lật tooltip sang trái con trỏ khi `x > 65%` chiều rộng khung.
+- Cập nhật `NestingView.tsx`: cho phép vừa upload folder vừa upload thêm nhiều file `.json` lẻ cùng lúc vào chung Cây thư mục mà không làm mất dữ liệu đã tải trước đó.
+- Cập nhật `DeskShell.tsx`: đổi thẻ trạng thái ở cuối thanh Sidebar từ `PPJ GROUP • Mock UI` sang `PPJ GROUP • Rust Solver` (`Kết nối trực tiếp bộ giải xếp vải nesting-cli`).
+- Cập nhật `NestingView.tsx`, `vite.config.ts` và `src-tauri/src/lib.rs`:
+  - Quy đổi thời gian hiển thị sang `giờ` khi số giây đạt từ `1000s` trở lên (`formatDuration`).
+  - Mặc định nạp Cây thư mục từ `D:\GitHub\PPNest\db` (qua `/api/db-tree` ở chế độ web và `list_db_tree` ở Tauri), tự động đồng bộ mỗi 3 giây khi có bộ/file mới thêm vào `db`, giữ nguyên đồng thời khi upload thêm file hoặc folder mới.
+- Cập nhật `NestingView.tsx`: thêm checkbox ngay trên từng nhánh thư mục để chọn/bỏ chọn tất cả file `.json` bên trong 1 hoặc nhiều folder tùy ý (hỗ trợ trạng thái `indeterminate` và hiển thị số file đã chọn trên từng folder).
+- Cập nhật `README.md`, `.gitignore` và thêm `.github/workflows/update-contributors.yml`:
+  - `README.md` bổ sung Toolkit, Folder Structure, hướng dẫn chạy từng bước và mục Thành viên đóng góp cập nhật tự động qua CI/CD.
+  - `.gitignore` bổ sung `/AGENT.md`, `/agent.md`, `/TODO.md` cùng các thư mục build/cache (`node_modules`, `dist`, `target`).
+- Cập nhật `App.tsx`, `NestingView.tsx` & `OrdersView.tsx`:
+  - Thu gọn thanh kết quả nhiều file thành 1 hàng cố định (dropdown chọn nhanh, nút trước/sau `‹ ›` và thanh tab cuộn ngang) để không bị tràn khi chạy hàng chục/trăm file.
+  - Tự động lưu/cập nhật kết quả sau mỗi lần chạy xếp vải xong vào danh sách **Đơn hàng** (và **Dashboard**), giữ nguyên ảnh sơ đồ thật (`cachedOutput`) để xem lại ngay trong chi tiết đơn hàng.
+- Thêm `requirement.txt` ở thư mục gốc (`numpy==2.5.5`, `pytest==9.2.0`).
+- Tự động đồng bộ dữ liệu ra ổ đĩa `D:\GitHub\PPNest\db`:
+  - Khi upload folder hoặc file `.json` lẻ mới trong `NestingView.tsx`, tự động sao chép vào `D:\GitHub\PPNest\db\` (`/api/db-save-folder` & Tauri `save_db_folder`) để dùng lại ở các lần sau.
+  - Mỗi lần chạy xếp vải xong, tự động lưu kết quả vào `D:\GitHub\PPNest\db\output\<tên_file>.json` (`/api/db-save-output` & Tauri `save_db_output`, đồng thời loại trừ `db/output` khỏi cây thư mục đầu vào).
+- Tối ưu hiệu năng khi xử lý nhiều dữ liệu:
+  - Cache metadata theo `mtimeMs` trong `/api/db-tree` (`vite.config.ts`) để tránh đọc/parse lại toàn bộ file `.json` không đổi, đồng thời giãn chu kỳ đồng bộ nền lên 10 giây (tạm dừng khi đang chạy hoặc ẩn tab).
+  - Tách `FabricSheetCanvas` (`React.memo`) cô lập state hover SVG khỏi `NestingView.tsx`, precompute `validIdsByFolder`, thêm ô lọc nhanh tên file và phân trang 100 mục/nhánh trên Cây thư mục.
+- Đồng bộ **Đơn hàng** & **Dashboard** với `D:\GitHub\PPNest\db\output`: thêm endpoint `/api/db-outputs` (`vite.config.ts`) và `list_db_outputs` (`lib.rs`), lưu kèm `visualPlacements` vào file kết quả và tự động nạp lại toàn bộ đơn hàng đã xếp từ `db/output` khi mở app hoặc chuyển sang tab Đơn hàng.
+- Cập nhật `CONTRIBUTION.md` bổ sung bảng quy định phân chia thư mục (`frontend/`, `backend/`, `db/`, `.github/`, root) và thêm workflow `.github/workflows/check-folder-structure.yml` để CI/CD báo lỗi và chặn khi có file đặt sai thư mục.

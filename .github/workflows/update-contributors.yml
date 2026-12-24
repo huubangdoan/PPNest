@@ -1,0 +1,66 @@
+name: Update Contributors in README
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: write
+
+jobs:
+  update-contributors:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Update README contributors list
+        run: |
+          python3 - <<'EOF'
+          import subprocess
+          from pathlib import Path
+
+          raw = subprocess.check_output(
+              ["git", "log", "--format=%aN|%aE"],
+              text=True,
+          ).splitlines()
+
+          seen = set()
+          lines = []
+          for entry in raw:
+              if "|" not in entry:
+                  continue
+              name, email = entry.split("|", 1)
+              if "[bot]" in name or "github-actions" in email:
+                  continue
+              key = name.strip().lower()
+              if key in seen or not name.strip():
+                  continue
+              seen.add(key)
+              lines.append(f"- **{name.strip()}** (`{email.strip()}`)")
+
+          block = "\n".join(lines) if lines else "- *(Chưa có thành viên đóng góp)*"
+          readme_path = Path("README.md")
+          content = readme_path.read_text(encoding="utf-8")
+          start_tag = "<!-- CONTRIBUTORS:START -->"
+          end_tag = "<!-- CONTRIBUTORS:END -->"
+          if start_tag in content and end_tag in content:
+              before = content.split(start_tag, 1)[0]
+              after = content.split(end_tag, 1)[1]
+              updated = f"{before}{start_tag}\n{block}\n{end_tag}{after}"
+              readme_path.write_text(updated, encoding="utf-8")
+          EOF
+
+      - name: Commit updated README
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet README.md; then
+            git add README.md
+            git commit -m "docs(root): update contributors list"
+            git push
+          fi

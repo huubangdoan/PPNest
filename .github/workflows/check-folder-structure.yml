@@ -1,0 +1,66 @@
+name: Check Folder Structure
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate-folders:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate repository folder boundaries
+        run: |
+          python3 - <<'EOF'
+          import subprocess
+          import sys
+          from pathlib import PurePosixPath
+
+          files = subprocess.check_output(
+              ["git", "ls-files"],
+              text=True,
+          ).splitlines()
+
+          allowed_roots = {"frontend", "backend", "db", ".github"}
+          allowed_root_files = {
+              "README.md",
+              "CONTRIBUTION.md",
+              "CHANGELOG.md",
+              "requirement.txt",
+              ".gitignore",
+          }
+
+          errors = []
+          for f in files:
+              p = PurePosixPath(f)
+              parts = p.parts
+              if len(parts) == 1:
+                  if parts[0] not in allowed_root_files:
+                      errors.append(f"Root file khong hop le: {f}")
+                  continue
+
+              top = parts[0]
+              if top not in allowed_roots:
+                  errors.append(f"Thu muc goc khong duoc phep '{top}': {f}")
+                  continue
+
+              suffix = p.suffix.lower()
+              if top == "backend" and suffix in {".tsx", ".jsx", ".css", ".html"}:
+                  errors.append(f"File giao dien khong duoc dat trong backend/: {f}")
+              if top == "frontend" and suffix == ".py":
+                  errors.append(f"File Python khong duoc dat trong frontend/: {f}")
+              if top == "frontend" and suffix == ".rs" and "src-tauri" not in parts:
+                  errors.append(f"File Rust trong frontend/ chi duoc phep nam trong src-tauri/: {f}")
+              if top == "db" and suffix in {".ts", ".tsx", ".js", ".jsx", ".rs", ".py", ".css", ".html"}:
+                  errors.append(f"File ma nguon khong duoc dat trong db/: {f}")
+
+          if errors:
+              print("LOI CAU TRUC THU MUC:")
+              for err in errors:
+                  print(f" - {err}")
+              sys.exit(1)
+
+          print(f"OK: Da kiem tra {len(files)} file, tat ca dung thu muc quy dinh.")
+          EOF
