@@ -1,0 +1,364 @@
+import { ReactNode, useEffect, useRef, useState } from "react";
+import {
+  Bell,
+  ClipboardList,
+  LayoutDashboard,
+  Layers,
+  Moon,
+  ScanLine,
+  Search,
+  Sparkles,
+  Sun,
+} from "lucide-react";
+import { OrderItem, WorkspaceId } from "../types/ppnest";
+
+interface DeskShellProps {
+  activeWorkspace: WorkspaceId;
+  onSelectWorkspace: (workspace: WorkspaceId) => void;
+  orders: OrderItem[];
+  onOpenOrder: (orderId: string) => void;
+  pages: Record<WorkspaceId, ReactNode>;
+}
+
+const WORKSPACE_ITEMS: {
+  id: WorkspaceId;
+  label: string;
+  icon: typeof LayoutDashboard;
+}[] = [
+  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { id: "nesting", label: "Xếp vải (Nesting)", icon: Layers },
+  { id: "orders", label: "Đơn hàng", icon: ClipboardList },
+  { id: "digitizer", label: "Tách rập từ ảnh", icon: ScanLine },
+];
+
+export function DeskShell({
+  activeWorkspace,
+  onSelectWorkspace,
+  orders,
+  onOpenOrder,
+  pages,
+}: DeskShellProps) {
+  const [awesomeOpen, setAwesomeOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    const saved = localStorage.getItem("ppnest-theme");
+    return saved === "light" ? "light" : "dark";
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("ppnest-theme", theme);
+  }, [theme]);
+  const sidebarTrackRef = useRef<HTMLDivElement | null>(null);
+  const pagesTrackRef = useRef<HTMLDivElement | null>(null);
+  const isSyncingSidebar = useRef(false);
+  const isSyncingPages = useRef(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "g") {
+        e.preventDefault();
+        setAwesomeOpen((prev) => !prev);
+      } else if (e.key === "Escape") {
+        setAwesomeOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const syncSidebarToPages = (sidebar: HTMLDivElement, pagesEl: HTMLDivElement) => {
+    const maxSource = sidebar.scrollHeight - sidebar.clientHeight;
+    const maxTarget = pagesEl.scrollWidth - pagesEl.clientWidth;
+    if (maxSource <= 0 || maxTarget <= 0) return;
+    const percentage = sidebar.scrollTop / maxSource;
+    pagesEl.scrollLeft = percentage * maxTarget;
+  };
+
+  const syncPagesToSidebar = (pagesEl: HTMLDivElement, sidebar: HTMLDivElement) => {
+    const maxSource = pagesEl.scrollWidth - pagesEl.clientWidth;
+    const maxTarget = sidebar.scrollHeight - sidebar.clientHeight;
+    if (maxSource <= 0 || maxTarget <= 0) return;
+    const percentage = pagesEl.scrollLeft / maxSource;
+    sidebar.scrollTop = percentage * maxTarget;
+  };
+
+  const scrollToWorkspace = (workspaceId: WorkspaceId) => {
+    const idx = WORKSPACE_ITEMS.findIndex((item) => item.id === workspaceId);
+    if (idx < 0) return;
+    const pagesTrack = pagesTrackRef.current;
+    const sidebarTrack = sidebarTrackRef.current;
+    if (pagesTrack) {
+      pagesTrack.scrollTo({
+        left: idx * pagesTrack.clientWidth,
+        behavior: "smooth",
+      });
+    }
+    if (sidebarTrack) {
+      const pills = sidebarTrack.querySelectorAll<HTMLElement>(".sidebar-nav-pill");
+      const targetPill = pills[idx];
+      if (targetPill) {
+        targetPill.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+  };
+
+  useEffect(() => {
+    scrollToWorkspace(activeWorkspace);
+  }, [activeWorkspace]);
+
+  const handleSidebarScroll = () => {
+    const sidebarTrack = sidebarTrackRef.current;
+    const pagesTrack = pagesTrackRef.current;
+    if (!sidebarTrack || !pagesTrack) return;
+
+    if (!isSyncingSidebar.current) {
+      isSyncingPages.current = true;
+      syncSidebarToPages(sidebarTrack, pagesTrack);
+      const maxSource = sidebarTrack.scrollHeight - sidebarTrack.clientHeight;
+      if (maxSource > 0) {
+        const ratio = sidebarTrack.scrollTop / maxSource;
+        const idx = Math.round(ratio * (WORKSPACE_ITEMS.length - 1));
+        const target = WORKSPACE_ITEMS[idx];
+        if (target && target.id !== activeWorkspace) {
+          onSelectWorkspace(target.id);
+        }
+      }
+    }
+    isSyncingSidebar.current = false;
+  };
+
+  const handlePagesScroll = () => {
+    const sidebarTrack = sidebarTrackRef.current;
+    const pagesTrack = pagesTrackRef.current;
+    if (!sidebarTrack || !pagesTrack) return;
+
+    if (!isSyncingPages.current) {
+      isSyncingSidebar.current = true;
+      syncPagesToSidebar(pagesTrack, sidebarTrack);
+      if (pagesTrack.clientWidth > 0) {
+        const idx = Math.round(pagesTrack.scrollLeft / pagesTrack.clientWidth);
+        const target = WORKSPACE_ITEMS[idx];
+        if (target && target.id !== activeWorkspace) {
+          onSelectWorkspace(target.id);
+        }
+      }
+    }
+    isSyncingPages.current = false;
+  };
+
+  const normalized = query.trim().toLowerCase();
+  const matchedWorkspaces = WORKSPACE_ITEMS.filter((item) =>
+    item.label.toLowerCase().includes(normalized)
+  );
+  const matchedOrders = orders.filter(
+    (o) =>
+      o.id.toLowerCase().includes(normalized) ||
+      o.title.toLowerCase().includes(normalized) ||
+      o.customer.toLowerCase().includes(normalized)
+  );
+
+  return (
+    <div className="h-screen flex flex-col overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <div className="h-[3px] w-full bg-gradient-to-r from-[#001756] via-[#38bdf8] to-[#AD0303] shrink-0" />
+      <header className="h-12 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] px-4 flex items-center justify-between shrink-0 z-30">
+        <div className="flex items-center gap-2.5">
+          <div className="bg-white/95 rounded px-1.5 py-0.5 flex items-center">
+            <img
+              src="/ppj-logo.png"
+              alt="PPJ GROUP"
+              className="h-6 w-auto object-contain"
+            />
+          </div>
+          <span className="h-4 w-px bg-[var(--border-subtle)]" />
+          <span className="font-semibold text-sm tracking-tight text-[var(--text-primary)]">
+            PPNest
+          </span>
+          <span className="text-[11px] px-2 py-0.5 rounded bg-[var(--bg-elevated)] text-[var(--accent)] border border-[var(--border-highlight)] font-medium">
+            PPJ GROUP
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setAwesomeOpen(true)}
+          className="w-full max-w-md mx-4 h-8 px-3 rounded-md bg-[var(--bg-canvas)] hover:bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--text-secondary)] transition-colors cursor-pointer"
+        >
+          <span className="flex items-center gap-2">
+            <Search className="w-3.5 h-3.5" />
+            Tìm nhanh workspace, đơn hàng, rập...
+          </span>
+          <kbd className="px-1.5 py-0.5 text-[10px] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded text-[var(--text-secondary)]">
+            Ctrl + G
+          </kbd>
+        </button>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+            title={theme === "dark" ? "Chuyển sang chế độ sáng" : "Chuyển sang chế độ tối"}
+            className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:bg-[var(--bg-elevated)] text-xs text-[var(--text-primary)] cursor-pointer"
+          >
+            {theme === "dark" ? (
+              <Sun className="w-3.5 h-3.5 text-[var(--accent)]" />
+            ) : (
+              <Moon className="w-3.5 h-3.5 text-[var(--accent)]" />
+            )}
+            <span className="hidden sm:inline">
+              {theme === "dark" ? "Sáng" : "Tối"}
+            </span>
+          </button>
+          <button
+            type="button"
+            title="Thông báo"
+            className="w-8 h-8 rounded-md hover:bg-[var(--bg-elevated)] flex items-center justify-center text-[var(--text-secondary)]"
+          >
+            <Bell className="w-4 h-4" />
+          </button>
+          <div className="flex items-center gap-2 pl-2 border-l border-[var(--border-subtle)]">
+            <div className="w-7 h-7 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-highlight)] text-[var(--accent)] flex items-center justify-center text-xs font-medium">
+              KT
+            </div>
+            <span className="text-xs font-medium text-[var(--text-primary)] hidden sm:inline">
+              Kỹ thuật Rập
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <div className="flex flex-1 min-h-0">
+        <aside className="w-56 bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] p-3 flex flex-col justify-between shrink-0 min-h-0">
+          <div className="flex flex-col min-h-0">
+            <div className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] shrink-0">
+              Workspaces
+            </div>
+            <nav
+              ref={sidebarTrackRef}
+              onScroll={handleSidebarScroll}
+              className="sidebar-nav-track mt-1 max-h-60"
+            >
+              {WORKSPACE_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = activeWorkspace === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onSelectWorkspace(item.id)}
+                    className={`sidebar-nav-pill w-full flex items-center gap-2.5 px-3 py-2.5 rounded-full text-[13px] cursor-pointer ${
+                      active
+                        ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold border border-[var(--border-highlight)] border-l-[3px] border-l-[var(--accent)]"
+                        : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] border border-transparent"
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="p-2.5 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-subtle)] border-t-2 border-t-[var(--accent)] text-xs text-[var(--text-secondary)] shrink-0">
+            <div className="flex items-center gap-1.5 font-medium text-[var(--text-primary)]">
+              <Sparkles className="w-3.5 h-3.5 text-[var(--accent)]" />
+              PPJ GROUP • Rust Solver
+            </div>
+            <p className="mt-1 text-[11px] text-[var(--text-secondary)] leading-relaxed">
+              Kết nối trực tiếp bộ giải xếp vải nesting-cli (6000 × 1500 mm).
+            </p>
+          </div>
+        </aside>
+
+        <div
+          ref={pagesTrackRef}
+          onScroll={handlePagesScroll}
+          className="pages-track"
+        >
+          {WORKSPACE_ITEMS.map((item) => (
+            <div key={item.id} className="page-item">
+              {pages[item.id]}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {awesomeOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-start justify-center pt-20 px-4"
+          onClick={() => setAwesomeOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg bg-[var(--bg-surface)] rounded-lg border border-[var(--border-subtle)] shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-2 px-3 py-2.5 border-b border-[var(--border-subtle)]">
+              <Search className="w-4 h-4 text-[var(--text-secondary)]" />
+              <input
+                autoFocus
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Gõ tên màn hình hoặc mã đơn hàng (ORD-2026...)..."
+                className="w-full text-sm outline-none bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
+              />
+            </div>
+            <div className="max-h-80 overflow-y-auto p-2 space-y-3">
+              <div>
+                <div className="px-2 py-1 text-[11px] font-semibold uppercase text-[var(--text-secondary)]">
+                  Đi tới Workspace
+                </div>
+                {matchedWorkspaces.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        onSelectWorkspace(item.id);
+                        setAwesomeOpen(false);
+                        setQuery("");
+                      }}
+                      className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+                    >
+                      <Icon className="w-4 h-4 text-[var(--accent)]" />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div>
+                <div className="px-2 py-1 text-[11px] font-semibold uppercase text-[var(--text-secondary)]">
+                  Đơn hàng
+                </div>
+                {matchedOrders.slice(0, 5).map((order) => (
+                  <button
+                    key={order.id}
+                    type="button"
+                    onClick={() => {
+                      onOpenOrder(order.id);
+                      setAwesomeOpen(false);
+                      setQuery("");
+                    }}
+                    className="w-full flex items-center justify-between px-2.5 py-2 rounded-md text-sm text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+                  >
+                    <span className="truncate">
+                      <span className="font-mono text-xs text-[var(--accent)] mr-2">
+                        {order.id}
+                      </span>
+                      {order.title}
+                    </span>
+                    <span className="text-xs text-[var(--text-secondary)] shrink-0 ml-2">
+                      {order.customer}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
