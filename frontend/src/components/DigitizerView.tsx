@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-const FORMCUT_URL = "http://localhost:8776/";
+const FORMCUT_URL = "/formcut/";
 
 type FormcutState = "checking" | "ready" | "offline";
 
@@ -10,8 +10,9 @@ export function DigitizerView() {
   const checkFormcut = useCallback(async () => {
     setFormcutState("checking");
     try {
-      await fetch(FORMCUT_URL, { mode: "no-cors", cache: "no-store" });
-      setFormcutState("ready");
+      const response = await fetch(FORMCUT_URL, { cache: "no-store" });
+      const isFormcut = response.headers.get("X-Formcut") === "ready";
+      setFormcutState(isFormcut ? "ready" : "offline");
     } catch {
       setFormcutState("offline");
     }
@@ -43,7 +44,7 @@ export function DigitizerView() {
         <>
           <h1 className="text-lg font-semibold">Formcut chưa chạy</h1>
           <p className="max-w-sm text-sm text-[var(--text-secondary)]">
-            Hãy khởi động Formcut trên máy này rồi bấm Thử lại.
+            Formcut chưa mở hoặc đang khởi động. Đợi một lát rồi bấm Thử lại.
           </p>
           <button
             type="button"

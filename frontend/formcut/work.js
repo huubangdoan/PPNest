@@ -54,8 +54,8 @@ async function recognizePhotos(){
  box.textContent='Đang nhận diện trang phục…'
  try{
   const payload={}
-  for(const [k,v] of Object.entries(photos))payload[k]=v.startsWith('/')?await readFile(await (await fetch(v)).blob()):v
-  const h=await api('/recognize',payload)
+  for(const [k,v] of Object.entries(photos))payload[k]=!v.startsWith('data:')?await readFile(await (await fetch(v)).blob()):v
+  const h=await api('recognize',payload)
   if(seq!==pending||step!==1)return
   box.innerHTML=hintMarkup(h)
   status(h.review?'Cần kiểm tra':'Đã nhận diện',h.review)
@@ -243,7 +243,7 @@ async function showSimilar(){
  if(shown.blocked)return
  $('similar').innerHTML='<p>Đang tìm rập tương tự…</p>'
  try{
-  shown.similar??=api('/similar',shown.draft)
+  shown.similar??=api('similar',shown.draft)
   const found=await shown.similar
   if(data===shown&&$('similar'))$('similar').innerHTML=similarMarkup(found)
  }catch{
@@ -258,7 +258,7 @@ function undoPairs(){data=data.previous;updateCheck()}
 async function extraPairs(){
  const seq=revision;busy('Đang tìm cạnh có thể ghép…')
  try{
-  const check=data.alternative?await api('/prepare',data.alternative):await api('/supplement',data.draft)
+  const check=data.alternative?await api('prepare',data.alternative):await api('supplement',data.draft)
   if(seq!==revision)return
   data={...check,recognition:data.recognition,previous:data,blocked:!!check.review.issues.length}
   updateCheck()
@@ -292,7 +292,7 @@ async function loadDraft(get,label,origin,photos={},key=''){
   const result=await get()
   if(seq!==revision)return
   busy('Đang kiểm tra mảnh rập và đường may…')
-  const check=await api('/prepare',result.draft)
+  const check=await api('prepare',result.draft)
   if(seq!==revision)return
   data={...result,...check,blocked:!!check.review.issues.length}
   reviewPanel();tileView();setStep(2)
@@ -302,16 +302,16 @@ async function loadDraft(get,label,origin,photos={},key=''){
  }finally{if(seq===revision)busy('')}
 }
 async function pick(key){
- const photos=key==='photo'?{front:'/example.jpg'}:Object.fromEntries(views.map(v=>[v,'/case/'+key+'/'+v+'.png']))
- return loadDraft(()=>api('/run/'+key),samples[key]||key,'Dự đoán từ ảnh',photos,key)
+ const photos=key==='photo'?{front:'example.jpg'}:Object.fromEntries(views.map(v=>[v,'case/'+key+'/'+v+'.png']))
+ return loadDraft(()=>api('run/'+key),samples[key]||key,'Dự đoán từ ảnh',photos,key)
 }
 function original(){
  let key=active
- return loadDraft(async()=>({draft:await api('/case/'+key+'/pattern.json')}),title,'Rập gốc',images,key)
+ return loadDraft(async()=>({draft:await api('case/'+key+'/pattern.json')}),title,'Rập gốc',images,key)
 }
 function sample(k){
  if(k==='photo')return pick(k)
- let id=sampleIds[k],url=id?'/case/'+id+'/pattern.json':'/'+k+'.json'
+ let id=sampleIds[k],url=id?'case/'+id+'/pattern.json':k+'.json'
  return loadDraft(async()=>({draft:await api(url)}),samples[k],id?'Rập gốc trong bộ kiểm tra':'Rập mẫu')
 }
 document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>sample(b.dataset.id))
@@ -324,14 +324,14 @@ $('patternSave').onclick=()=>download(JSON.stringify(data.draft,null,2),'applica
 async function predict(choice){
  if(!images.front)return $('photos').querySelector('input').click()
  const input={...images}
- const id=rows.find(r=>views.every(v=>input[v]==='/case/'+r.id+'/'+v+'.png'))?.id
+ const id=rows.find(r=>views.every(v=>input[v]==='case/'+r.id+'/'+v+'.png'))?.id
  await loadDraft(async()=>{
   const payload={}
-  for(const [k,v] of Object.entries(input))payload[k]=v.startsWith('/')?await readFile(await (await fetch(v)).blob()):v
+  for(const [k,v] of Object.entries(input))payload[k]=!v.startsWith('data:')?await readFile(await (await fetch(v)).blob()):v
   if(choice)payload.choice=choice
-  const next=await api('/predict',payload)
+  const next=await api('predict',payload)
   if(id){
-   const saved=await api('/run/'+id)
+   const saved=await api('run/'+id)
    const equal=(a,b)=>typeof a==='number'?Math.abs(a-b)<.001:a&&typeof a==='object'?b&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>equal(a[k],b[k])):a===b
    if(equal(next.draft.pattern,saved.draft.pattern))return {...saved,...next}
   }
@@ -398,7 +398,7 @@ async function fit(){
  status('Đang kiểm tra');busy('Đang ráp các mảnh…')
  const timer=setTimeout(()=>{if(seq===revision)busy('Đang kiểm tra độ vừa…')},1200)
  try{
-  const r=await api('/fit11',{...data.draft,mannequin:form,profile:target})
+  const r=await api('fit11',{...data.draft,mannequin:form,profile:target})
   if(seq!==revision)return
   run=r;reviewPanel()
   const notes=r.review.warnings||[]
@@ -406,7 +406,7 @@ async function fit(){
    $('fitnote').textContent=r.review.issues.map(localMessage).join(' ')
    status('Cần kiểm tra',true);$('fitSummary').innerHTML='<button onclick="go(3)">Kiểm tra số đo</button>';return
   }
-  const room=await import('/room.js')
+  const room=await import('./room.js')
   if(seq!==revision)return
   $('still').hidden=true;$('stage').hidden=false;room.display(r)
   $('camera').hidden=$('tools').hidden=false
@@ -420,23 +420,23 @@ async function fit(){
 }
 async function init(){
  showPhotos()
- const [a,p]=await Promise.all([api('/summary.json'),api('/body-profiles')])
+ const [a,p]=await Promise.all([api('summary.json'),api('body-profiles')])
  rows=a;forms=p
  changeForm($('forms').querySelector(':checked').value)
  const ok=a.filter(r=>r.visual11!=null),mean=(a,k)=>pct(sum(a,k)/a.length)
- api('/check-results').then(d=>{
+ api('check-results').then(d=>{
   const checks=Object.values(d)
   $('stats').textContent+='\nKiểm tra hiển thị hiện tại · '+checks.filter(r=>r.ready).length+' / '+checks.length+' mẫu có thể hiển thị trên dáng nữ tiêu chuẩn. Chưa tính các đường ráp gợi ý.'
  }).catch(()=>{})
  $('stats').textContent='Kết quả trước khi kiểm tra đường ráp\nĐộ trùng khớp rập · '+mean(a,'pattern10')+' → '+mean(a,'pattern11')+'\nĐộ trùng khớp hình ảnh · '+mean(ok,'visual10')+' → '+mean(ok,'visual11')+' ('+ok.length+' cặp mô phỏng)\n'+(a.length-ok.length)+' mẫu thiếu mô phỏng · '+mean(a,'visual11')+' nếu tính mẫu thiếu là 0\nF1 đường may dự đoán trực tiếp · '+pct(200*sum(a,'correct')/(sum(a,'actual')+sum(a,'proposed')))
  cases()
- api('/recognition-report').then(r=>{
+ api('recognition-report').then(r=>{
   const a=r.reused92
   $('pilot').textContent='Nhận diện chỉ dùng đường bao của trang phục. Hình in, màu, nếp gấp và bóng bên trong ảnh bị bỏ qua. Số mẫu đúng nhóm trên 92 mẫu mô phỏng đã dùng trước đây · ảnh trước 85/92, bốn góc 86/92. Tệp tải bên dưới là báo cáo của mô hình cũ.'
  }).catch(()=>$('pilot').textContent='Chưa tải được báo cáo.')
  if(location.pathname==='/editor')return go(3)
  if(['/pink-blouse.html','/green-tee.html'].includes(location.pathname)){
-  images={front:location.pathname==='/pink-blouse.html'?'/pink.png':'/green.jpg'}
+  images={front:location.pathname==='/pink-blouse.html'?'pink.png':'green.jpg'}
   return showPhotos()
  }
  const q=new URLSearchParams(location.search),id=q.get('id'),h=location.hash.slice(1)
