@@ -5,7 +5,7 @@ Nhánh `ppnest-formcut` có đủ hai phần:
 | Phần | Thư mục | Địa chỉ |
 |---|---|---|
 | PPNest: đơn hàng, xếp vải | `frontend/` | http://localhost:1420 |
-| Formcut: tách rập từ ảnh, mặc thử 3D | `backend/formcut/` | http://localhost:8775 |
+| Formcut: tách rập từ ảnh, mặc thử 3D | `backend/formcut/`, giao diện ở `frontend/formcut/` | http://localhost:8775 |
 
 Màn **Tách rập từ ảnh** trong PPNest dùng Formcut, nên cần chạy cả hai cùng lúc.
 

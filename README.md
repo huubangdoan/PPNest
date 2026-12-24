@@ -16,7 +16,7 @@
 
 ## Tách rập từ ảnh (Formcut)
 
-Màn **Tách rập từ ảnh** hiển thị trang Formcut trong `backend/formcut/`, chạy tại `http://localhost:8775`. PPNest chuyển tiếp trang này qua cổng `8776` để bỏ thanh header (`frontend/formcutProxy.ts`). Cần khởi động Formcut trên cùng máy trước khi mở màn này. Các bước cài và chạy: [HUONG_DAN_CHAY.md](HUONG_DAN_CHAY.md).
+Màn **Tách rập từ ảnh** hiển thị trang Formcut trong `backend/formcut/`, chạy tại `http://localhost:8775`. PPNest chuyển tiếp trang này qua cổng `8776` để bỏ thanh header (`frontend/formcutProxy.ts`). Cần khởi động Formcut trên cùng máy trước khi mở màn này. Các bước cài và chạy: [HUONG_DAN_CHAY.md](backend/formcut/HUONG_DAN_CHAY.md).
 
 ---
 
@@ -42,6 +42,7 @@ PPNest/
 ├── db/                               # Thư mục dữ liệu mẫu mặc định cho Cây thư mục
 │   └── origin/                       # Các file .json đầu vào (set_000000.json, ...)
 ├── frontend/
+│   ├── formcut/                      # Trang giao diện Formcut (HTML, CSS, JS), do backend/formcut phục vụ
 │   ├── public/
 │   │   └── ppj-logo.png              # Logo thương hiệu PPJ GROUP
 │   ├── src/
@@ -64,7 +65,6 @@ PPNest/
 ├── .gitignore
 ├── CHANGELOG.md
 ├── CONTRIBUTION.md
-├── HUONG_DAN_CHAY.md
 └── README.md
 ```
 

@@ -6,17 +6,19 @@ from PIL import Image
 from io import BytesIO
 import json,base64,os
 
+pages=Path(__file__).resolve().parents[4]/'frontend/formcut'
+
 def result(d):
  return dict(draft=d,paths=[dict(name=k,points=v.round(2).tolist()) for k,v in flat(d)])
 class Studio(V10):
  def do_GET(self):
   path=self.path.split('?')[0]
-  if path in ['/','/studio','/lab','/assembly','/v10','/experiments','/dataset','/review']:return self.reply(Path('v11.html').read_bytes(),'text/html; charset=utf-8')
+  if path in ['/','/studio','/lab','/assembly','/v10','/experiments','/dataset','/review']:return self.reply((pages/'index.html').read_bytes(),'text/html; charset=utf-8')
   if path in ['/editor','/pink-blouse.html','/green-tee.html']:
-   return self.reply(Path('v11.html').read_bytes(),'text/html; charset=utf-8')
+   return self.reply((pages/'index.html').read_bytes(),'text/html; charset=utf-8')
   if path=='/recognition-report':return self.reply((root/'recognition.json').read_bytes())
   if path in ['/work.js','/room.js','/work.css']:
-   return self.reply((root/path[1:]).read_bytes(),'text/css' if path.endswith('css') else 'text/javascript')
+   return self.reply((pages/path[1:]).read_bytes(),'text/css' if path.endswith('css') else 'text/javascript')
   if path=='/check-results':return self.reply((root/'assembly-checks.json').read_bytes())
   if path=='/body-profiles':
    from size10 import forms

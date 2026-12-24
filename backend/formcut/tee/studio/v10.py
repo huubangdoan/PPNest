@@ -5,7 +5,7 @@ from score10 import assess
 from functools import lru_cache
 root=Path('bench10')
 ids={r['id'] for r in json.loads((root/'index.json').read_text())}
-files={'/blind.json':'bench10/blind.json','/profiles.json':'bench10/profiles.json','/':'v10.html','/metrics.csv':'bench10/metrics.csv','/index.json':'bench10/index.json','/assembly':'bench10/assembly.html','/avatar.js':'bench10/avatar.js','/studio':'v10studio.html','/continuous.json':'bench10/continuous.json','/joined.json':'bench10/joined.json'}
+files={'/blind.json':'bench10/blind.json','/profiles.json':'bench10/profiles.json','/':'v10.html','/metrics.csv':'bench10/metrics.csv','/index.json':'bench10/index.json','/avatar.js':'bench10/avatar.js','/studio':'v10studio.html','/continuous.json':'bench10/continuous.json','/joined.json':'bench10/joined.json'}
 @lru_cache(maxsize=4)
 def sewn10(raw):
  from assembly10 import assemble,avatar
