@@ -3,6 +3,7 @@
 ## [0.1.0] - 2026-12-24
 
 ### Added
+- Sửa lỗi giật/rung khi vuốt chuyển giữa các tab trong `DeskShell.tsx` và `index.css` (chặn vòng lặp đồng bộ scroll và bỏ `scroll-behavior: smooth` xung đột với `scroll-snap`).
 - Thêm workflow CI/CD tại `.github/workflows/ci.yml` (chạy `cargo test` backend Rust, kiểm tra Python `py_compile`/`pytest`, build TypeScript/Vite frontend và `cargo check` Tauri) và hook `.github/hooks/pre-commit` chặn commit nếu test/build lỗi.
 - Sửa lỗi biên dịch Rust `endsWith` -> `ends_with` tại `frontend/src-tauri/src/lib.rs` và bỏ `include_str!("../../../../ml/model_weights.json")` trong `backend/rust/crates/nesting-core/src/ml_solver.rs`.
 - Khởi tạo khung ứng dụng `frontend/` sử dụng Tauri v2, React 19, TypeScript, Vite và Tailwind CSS v4.

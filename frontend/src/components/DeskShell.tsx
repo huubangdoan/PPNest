@@ -51,8 +51,11 @@ export function DeskShell({
   }, [theme]);
   const sidebarTrackRef = useRef<HTMLDivElement | null>(null);
   const pagesTrackRef = useRef<HTMLDivElement | null>(null);
-  const isSyncingSidebar = useRef(false);
-  const isSyncingPages = useRef(false);
+  const lastSyncedSidebarTop = useRef<number | null>(null);
+  const lastSyncedPagesLeft = useRef<number | null>(null);
+  const scrollTriggeredWorkspace = useRef<WorkspaceId | null>(null);
+  const programmaticScrollTimer = useRef<number | null>(null);
+  const isProgrammaticScroll = useRef(false);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -71,16 +74,18 @@ export function DeskShell({
     const maxSource = sidebar.scrollHeight - sidebar.clientHeight;
     const maxTarget = pagesEl.scrollWidth - pagesEl.clientWidth;
     if (maxSource <= 0 || maxTarget <= 0) return;
-    const percentage = sidebar.scrollTop / maxSource;
-    pagesEl.scrollLeft = percentage * maxTarget;
+    const targetLeft = (sidebar.scrollTop / maxSource) * maxTarget;
+    lastSyncedPagesLeft.current = targetLeft;
+    pagesEl.scrollLeft = targetLeft;
   };
 
   const syncPagesToSidebar = (pagesEl: HTMLDivElement, sidebar: HTMLDivElement) => {
     const maxSource = pagesEl.scrollWidth - pagesEl.clientWidth;
     const maxTarget = sidebar.scrollHeight - sidebar.clientHeight;
     if (maxSource <= 0 || maxTarget <= 0) return;
-    const percentage = pagesEl.scrollLeft / maxSource;
-    sidebar.scrollTop = percentage * maxTarget;
+    const targetTop = (pagesEl.scrollLeft / maxSource) * maxTarget;
+    lastSyncedSidebarTop.current = targetTop;
+    sidebar.scrollTop = targetTop;
   };
 
   const scrollToWorkspace = (workspaceId: WorkspaceId) => {
@@ -88,11 +93,23 @@ export function DeskShell({
     if (idx < 0) return;
     const pagesTrack = pagesTrackRef.current;
     const sidebarTrack = sidebarTrackRef.current;
+    isProgrammaticScroll.current = true;
+    if (programmaticScrollTimer.current !== null) {
+      window.clearTimeout(programmaticScrollTimer.current);
+    }
+    programmaticScrollTimer.current = window.setTimeout(() => {
+      isProgrammaticScroll.current = false;
+      programmaticScrollTimer.current = null;
+    }, 450);
+
     if (pagesTrack) {
-      pagesTrack.scrollTo({
-        left: idx * pagesTrack.clientWidth,
-        behavior: "smooth",
-      });
+      const targetLeft = idx * pagesTrack.clientWidth;
+      if (Math.abs(pagesTrack.scrollLeft - targetLeft) > 1) {
+        pagesTrack.scrollTo({
+          left: targetLeft,
+          behavior: "smooth",
+        });
+      }
     }
     if (sidebarTrack) {
       const pills = sidebarTrack.querySelectorAll<HTMLElement>(".sidebar-nav-pill");
@@ -104,6 +121,10 @@ export function DeskShell({
   };
 
   useEffect(() => {
+    if (scrollTriggeredWorkspace.current === activeWorkspace) {
+      scrollTriggeredWorkspace.current = null;
+      return;
+    }
     scrollToWorkspace(activeWorkspace);
   }, [activeWorkspace]);
 
@@ -112,20 +133,28 @@ export function DeskShell({
     const pagesTrack = pagesTrackRef.current;
     if (!sidebarTrack || !pagesTrack) return;
 
-    if (!isSyncingSidebar.current) {
-      isSyncingPages.current = true;
-      syncSidebarToPages(sidebarTrack, pagesTrack);
-      const maxSource = sidebarTrack.scrollHeight - sidebarTrack.clientHeight;
-      if (maxSource > 0) {
-        const ratio = sidebarTrack.scrollTop / maxSource;
-        const idx = Math.round(ratio * (WORKSPACE_ITEMS.length - 1));
-        const target = WORKSPACE_ITEMS[idx];
-        if (target && target.id !== activeWorkspace) {
-          onSelectWorkspace(target.id);
-        }
+    if (
+      lastSyncedSidebarTop.current !== null &&
+      Math.abs(sidebarTrack.scrollTop - lastSyncedSidebarTop.current) < 2
+    ) {
+      lastSyncedSidebarTop.current = null;
+      return;
+    }
+    lastSyncedSidebarTop.current = null;
+
+    if (isProgrammaticScroll.current) return;
+
+    syncSidebarToPages(sidebarTrack, pagesTrack);
+    const maxSource = sidebarTrack.scrollHeight - sidebarTrack.clientHeight;
+    if (maxSource > 0) {
+      const ratio = sidebarTrack.scrollTop / maxSource;
+      const idx = Math.round(ratio * (WORKSPACE_ITEMS.length - 1));
+      const target = WORKSPACE_ITEMS[idx];
+      if (target && target.id !== activeWorkspace) {
+        scrollTriggeredWorkspace.current = target.id;
+        onSelectWorkspace(target.id);
       }
     }
-    isSyncingSidebar.current = false;
   };
 
   const handlePagesScroll = () => {
@@ -133,18 +162,26 @@ export function DeskShell({
     const pagesTrack = pagesTrackRef.current;
     if (!sidebarTrack || !pagesTrack) return;
 
-    if (!isSyncingPages.current) {
-      isSyncingSidebar.current = true;
-      syncPagesToSidebar(pagesTrack, sidebarTrack);
-      if (pagesTrack.clientWidth > 0) {
-        const idx = Math.round(pagesTrack.scrollLeft / pagesTrack.clientWidth);
-        const target = WORKSPACE_ITEMS[idx];
-        if (target && target.id !== activeWorkspace) {
-          onSelectWorkspace(target.id);
-        }
+    if (
+      lastSyncedPagesLeft.current !== null &&
+      Math.abs(pagesTrack.scrollLeft - lastSyncedPagesLeft.current) < 2
+    ) {
+      lastSyncedPagesLeft.current = null;
+      return;
+    }
+    lastSyncedPagesLeft.current = null;
+
+    if (isProgrammaticScroll.current) return;
+
+    syncPagesToSidebar(pagesTrack, sidebarTrack);
+    if (pagesTrack.clientWidth > 0) {
+      const idx = Math.round(pagesTrack.scrollLeft / pagesTrack.clientWidth);
+      const target = WORKSPACE_ITEMS[idx];
+      if (target && target.id !== activeWorkspace) {
+        scrollTriggeredWorkspace.current = target.id;
+        onSelectWorkspace(target.id);
       }
     }
-    isSyncingPages.current = false;
   };
 
   const normalized = query.trim().toLowerCase();
