@@ -1,0 +1,5388 @@
+[
+ {
+  "id": "rand_1YOLRT1MYV",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.0063933152705430984
+    },
+    {
+     "category": "Top + legs",
+     "score": 1.1119773262180388e-05
+    }
+   ],
+   "category": "Top",
+   "score": 0.9935950636863708,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9998421669006348,
+    "Sleeves": 0.998896598815918,
+    "Sleeve cuffs": 0.862799882888794,
+    "Collar": 0.2601172924041748,
+    "Waistband": 0.276107519865036
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 20,
+   "seams": 40,
+   "groups": 1,
+   "issues": [
+    "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_90GH84B1UQ",
+  "reference": "rand_90GH84B1UQ",
+  "similarity": 0.7893,
+  "used": true,
+  "hybrid": {
+   "panels": 14,
+   "seams": 31,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 18,
+  "score9": null,
+  "score11": 66.362,
+  "scoreBlind": 69.802,
+  "scoreHybrid": 69.802,
+  "seams11": [
+   22,
+   40,
+   40
+  ],
+  "seamsHybrid": [
+   10,
+   31,
+   40
+  ]
+ },
+ {
+  "id": "rand_36T7IK65B4",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.014831065200269222
+    },
+    {
+     "category": "Top + legs",
+     "score": 2.5647846996434964e-05
+    }
+   ],
+   "category": "Top",
+   "score": 0.98514324426651,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9999884366989136,
+    "Sleeves": 0.9996373653411865,
+    "Sleeve cuffs": 0.9188984036445618,
+    "Collar": 0.2779444456100464
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 16,
+   "seams": 35,
+   "groups": 3,
+   "issues": [
+    "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_5559ZCUI67",
+  "reference": "rand_9K4MVNMNN9",
+  "similarity": 0.7982,
+  "used": true,
+  "hybrid": {
+   "panels": 14,
+   "seams": 44,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 16,
+  "score9": null,
+  "score11": 59.501,
+  "scoreBlind": 59.063,
+  "scoreHybrid": 59.283,
+  "seams11": [
+   3,
+   35,
+   31
+  ],
+  "seamsHybrid": [
+   3,
+   44,
+   31
+  ]
+ },
+ {
+  "id": "rand_023FMIGQK0",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Skirt",
+     "score": 0.0007982765673659742
+    },
+    {
+     "category": "Top",
+     "score": 6.484791811089963e-05
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.9990936517715454,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9996806383132935,
+    "Waistband": 0.5212045311927795,
+    "Skirt": 0.9195610284805298
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 10,
+   "seams": 15,
+   "groups": 4,
+   "issues": [
+    "The pattern separates into 4 groups. 1 pieces have no joins to another piece. Check the seams between groups.",
+    "3 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_0UFNU9Z3I9",
+  "reference": "rand_5SBAIJBN1Z",
+  "similarity": 0.8512,
+  "used": true,
+  "hybrid": {
+   "panels": 6,
+   "seams": 28,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 14,
+  "score9": null,
+  "score11": 53.239,
+  "scoreBlind": 19.306,
+  "scoreHybrid": 32.569,
+  "seams11": [
+   5,
+   15,
+   27
+  ],
+  "seamsHybrid": [
+   0,
+   28,
+   27
+  ]
+ },
+ {
+  "id": "rand_4D1FWCDWVQ",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.00014762238424737006
+    },
+    {
+     "category": "Skirt",
+     "score": 2.5789515802898677e-06
+    }
+   ],
+   "category": "Top",
+   "score": 0.9998495578765869,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9985827207565308,
+    "Sleeves": 0.9974076151847839,
+    "Sleeve cuffs": 0.6835571527481079,
+    "Waistband": 0.2706732749938965
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 16,
+   "seams": 40,
+   "groups": 1,
+   "issues": [
+    "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_4NB51KJC65",
+  "reference": "rand_3KT4Q4TMFH",
+  "similarity": 0.7468,
+  "used": true,
+  "hybrid": {
+   "panels": 18,
+   "seams": 54,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 16,
+  "score9": null,
+  "score11": 65.248,
+  "scoreBlind": 65.768,
+  "scoreHybrid": 60.5,
+  "seams11": [
+   29,
+   40,
+   42
+  ],
+  "seamsHybrid": [
+   29,
+   54,
+   42
+  ]
+ },
+ {
+  "id": "rand_3R8JB1W3P1",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.0006748107844032347
+    },
+    {
+     "category": "Legs",
+     "score": 9.936928836395964e-05
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9992256164550781,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.5606929659843445,
+    "Skirt": 0.9713638424873352
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 4,
+   "seams": 6,
+   "groups": 1,
+   "issues": [
+    "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_3ZECUVVJVR",
+  "reference": "rand_0FRNVLDXLN",
+  "similarity": 0.8892,
+  "used": true,
+  "hybrid": {
+   "panels": 4,
+   "seams": 6,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 4,
+  "score9": null,
+  "score11": 48.782,
+  "scoreBlind": 80.984,
+  "scoreHybrid": 84.365,
+  "seams11": [
+   4,
+   6,
+   6
+  ],
+  "seamsHybrid": [
+   6,
+   6,
+   6
+  ]
+ },
+ {
+  "id": "rand_2ZCXETMKX9",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 0.0003933786356355995
+    },
+    {
+     "category": "Top + skirt",
+     "score": 7.341738819377497e-05
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9995331764221191,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.549370288848877,
+    "Skirt": 0.9692901372909546
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 10,
+   "seams": 11,
+   "groups": 5,
+   "issues": [
+    "The pattern separates into 5 groups. 3 pieces have no joins to another piece. Check the seams between groups.",
+    "3 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_8IEIMCYLEE",
+  "reference": "rand_8IEIMCYLEE",
+  "similarity": 0.9404,
+  "used": true,
+  "hybrid": {
+   "panels": 8,
+   "seams": 24,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 10,
+  "score9": null,
+  "score11": 57.913,
+  "scoreBlind": 57.925,
+  "scoreHybrid": 57.925,
+  "seams11": [
+   8,
+   11,
+   28
+  ],
+  "seamsHybrid": [
+   8,
+   24,
+   28
+  ]
+ },
+ {
+  "id": "rand_3MN40XII0W",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 0.00013420161849353462
+    },
+    {
+     "category": "Top + skirt",
+     "score": 1.4446950444835238e-05
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9998512268066406,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.518612802028656,
+    "Skirt": 0.9057444334030151
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 4,
+   "seams": 10,
+   "groups": 2,
+   "issues": [
+    "The pattern separates into 2 groups. 0 pieces have no joins to another piece. Check the seams between groups.",
+    "2 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_85288YGONP",
+  "reference": "rand_85288YGONP",
+  "similarity": 0.9048,
+  "used": true,
+  "hybrid": {
+   "panels": 2,
+   "seams": 8,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 4,
+  "score9": null,
+  "score11": 74.335,
+  "scoreBlind": 73.619,
+  "scoreHybrid": 73.619,
+  "seams11": [
+   2,
+   10,
+   16
+  ],
+  "seamsHybrid": [
+   4,
+   8,
+   16
+  ]
+ },
+ {
+  "id": "rand_2N12212IZW",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.107805535197258
+    },
+    {
+     "category": "Skirt",
+     "score": 0.0033450813498347998
+    }
+   ],
+   "category": "Top",
+   "score": 0.8887830972671509,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.99642413854599,
+    "Waistband": 0.44837477803230286
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 6,
+   "seams": 12,
+   "groups": 1,
+   "issues": [
+    "4 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_1GX01N1DUS",
+  "reference": "rand_7UFP0P64UZ",
+  "similarity": 0.8369,
+  "used": true,
+  "hybrid": {
+   "panels": 10,
+   "seams": 20,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 8,
+  "score9": null,
+  "score11": 80.037,
+  "scoreBlind": 74.47,
+  "scoreHybrid": 65.895,
+  "seams11": [
+   3,
+   12,
+   16
+  ],
+  "seamsHybrid": [
+   4,
+   20,
+   16
+  ]
+ },
+ {
+  "id": "rand_2GPE6KEZUG",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Skirt",
+     "score": 0.0792170912027359
+    },
+    {
+     "category": "Top + legs",
+     "score": 1.0158417353522964e-05
+    }
+   ],
+   "category": "Legs",
+   "score": 0.9207686185836792,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.49703437089920044,
+    "Skirt": 0.848098635673523
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 6,
+   "seams": 25,
+   "groups": 1,
+   "issues": [
+    "2 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_4GAT9MN762",
+  "reference": "rand_632J39T40I",
+  "similarity": 0.9526,
+  "used": true,
+  "hybrid": {
+   "panels": 6,
+   "seams": 24,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 6,
+  "score9": null,
+  "score11": 89.152,
+  "scoreBlind": 82.432,
+  "scoreHybrid": 89.094,
+  "seams11": [
+   15,
+   25,
+   24
+  ],
+  "seamsHybrid": [
+   14,
+   24,
+   24
+  ]
+ },
+ {
+  "id": "rand_1M2JK33RS6",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 0.00016681940178386867
+    },
+    {
+     "category": "Top + skirt",
+     "score": 1.6755824390202179e-06
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9998313188552856,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.5143737196922302,
+    "Skirt": 0.9609872698783875
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 4,
+   "seams": 3,
+   "groups": 2,
+   "issues": [
+    "The pattern separates into 2 groups. 0 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_3DU4H85FWN",
+  "reference": "rand_3DU4H85FWN",
+  "similarity": 0.8776,
+  "used": true,
+  "hybrid": {
+   "panels": 2,
+   "seams": 2,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 2,
+  "score9": null,
+  "score11": 55.923,
+  "scoreBlind": 73.31,
+  "scoreHybrid": 73.31,
+  "seams11": [
+   0,
+   3,
+   8
+  ],
+  "seamsHybrid": [
+   0,
+   2,
+   8
+  ]
+ },
+ {
+  "id": "rand_2E7LYE4R51",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Skirt",
+     "score": 0.017556723207235336
+    },
+    {
+     "category": "Top + legs",
+     "score": 0.0012719830265268683
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.980577826499939,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9989608526229858,
+    "Waistband": 0.4892665445804596,
+    "Skirt": 0.8871433138847351
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 4,
+   "seams": 6,
+   "groups": 2,
+   "issues": [
+    "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_3PMR52UWHN",
+  "reference": "rand_9JN6KDVCUQ",
+  "similarity": 0.8319,
+  "used": true,
+  "hybrid": {
+   "panels": 6,
+   "seams": 12,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 4,
+  "score9": null,
+  "score11": 34.742,
+  "scoreBlind": 15.716,
+  "scoreHybrid": 35.146,
+  "seams11": [
+   0,
+   6,
+   6
+  ],
+  "seamsHybrid": [
+   3,
+   12,
+   6
+  ]
+ },
+ {
+  "id": "rand_0WZDTSY8BE",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + legs",
+     "score": 0.0004370812384877354
+    },
+    {
+     "category": "Top",
+     "score": 7.1587273851037025e-06
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.999555766582489,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9999996423721313,
+    "Sleeves": 0.9610061049461365,
+    "Sleeve cuffs": 0.35899218916893005,
+    "Waistband": 0.46369481086730957,
+    "Skirt": 0.9721918702125549
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 16,
+   "seams": 33,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_97ABI9ORNR",
+  "reference": "rand_97ABI9ORNR",
+  "similarity": 0.9029,
+  "used": false,
+  "hybrid": {
+   "panels": 16,
+   "seams": 33,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 16,
+  "score9": null,
+  "score11": 72.773,
+  "scoreBlind": 78.874,
+  "scoreHybrid": 72.773,
+  "seams11": [
+   33,
+   33,
+   34
+  ],
+  "seamsHybrid": [
+   33,
+   33,
+   34
+  ]
+ },
+ {
+  "id": "rand_2R2FIAM9KA",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.0003326661535538733
+    },
+    {
+     "category": "Legs",
+     "score": 0.00015081028686836362
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9995158910751343,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.552675724029541,
+    "Skirt": 0.9614195823669434
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 4,
+   "seams": 4,
+   "groups": 3,
+   "issues": [
+    "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups.",
+    "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_96N2WCHS4U",
+  "reference": "rand_96N2WCHS4U",
+  "similarity": 0.906,
+  "used": true,
+  "hybrid": {
+   "panels": 8,
+   "seams": 20,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 15,
+  "score9": null,
+  "score11": 13.37,
+  "scoreBlind": 22.469,
+  "scoreHybrid": 22.469,
+  "seams11": [
+   0,
+   4,
+   28
+  ],
+  "seamsHybrid": [
+   0,
+   20,
+   28
+  ]
+ },
+ {
+  "id": "rand_49LBT1FE8X",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.40147075057029724
+    },
+    {
+     "category": "Skirt",
+     "score": 0.008509012870490551
+    }
+   ],
+   "category": "Top",
+   "score": 0.5828226804733276,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9908051490783691,
+    "Waistband": 0.5258769989013672
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 6,
+   "seams": 22,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_92VAONKM53",
+  "reference": "rand_92VAONKM53",
+  "similarity": 0.9226,
+  "used": false,
+  "hybrid": {
+   "panels": 6,
+   "seams": 22,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 6,
+  "score9": null,
+  "score11": 75.141,
+  "scoreBlind": 77.852,
+  "scoreHybrid": 75.141,
+  "seams11": [
+   22,
+   22,
+   22
+  ],
+  "seamsHybrid": [
+   22,
+   22,
+   22
+  ]
+ },
+ {
+  "id": "rand_0QNHDB0D2H",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.04110189527273178
+    },
+    {
+     "category": "Legs",
+     "score": 0.03893079608678818
+    }
+   ],
+   "category": "Top + legs",
+   "score": 0.9116828441619873,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.980768620967865,
+    "Waistband": 0.486715167760849,
+    "Trouser legs": 0.6952455639839172
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 14,
+   "seams": 37,
+   "groups": 3,
+   "issues": [
+    "The pattern separates into 3 groups. 0 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_61KRISBRVQ",
+  "reference": "rand_61KRISBRVQ",
+  "similarity": 0.8713,
+  "used": true,
+  "hybrid": {
+   "panels": 18,
+   "seams": 66,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 16,
+  "score9": null,
+  "score11": 72.693,
+  "scoreBlind": 68.961,
+  "scoreHybrid": 68.961,
+  "seams11": [
+   17,
+   37,
+   44
+  ],
+  "seamsHybrid": [
+   22,
+   66,
+   44
+  ]
+ },
+ {
+  "id": "rand_1HQAX4I58N",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.13457216322422028
+    },
+    {
+     "category": "Top + legs",
+     "score": 0.0013503115624189377
+    }
+   ],
+   "category": "Top",
+   "score": 0.8640181422233582,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9991338849067688,
+    "Sleeves": 0.9960746765136719,
+    "Sleeve cuffs": 0.770748496055603,
+    "Collar": 0.2811383306980133
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 14,
+   "seams": 23,
+   "groups": 3,
+   "issues": [
+    "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups.",
+    "3 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_16W8ARYM6G",
+  "reference": "rand_3NJCAZUH8Y",
+  "similarity": 0.8502,
+  "used": true,
+  "hybrid": {
+   "panels": 14,
+   "seams": 30,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 18,
+  "score9": null,
+  "score11": 62.783,
+  "scoreBlind": 61.464,
+  "scoreHybrid": 63.324,
+  "seams11": [
+   19,
+   23,
+   38
+  ],
+  "seamsHybrid": [
+   20,
+   30,
+   38
+  ]
+ },
+ {
+  "id": "rand_4JWGB0GOEW",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.127802774310112
+    },
+    {
+     "category": "Top + legs",
+     "score": 0.0006803067517466843
+    }
+   ],
+   "category": "Top",
+   "score": 0.8715154528617859,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9999741315841675,
+    "Sleeves": 0.9991340041160583,
+    "Sleeve cuffs": 0.9097387194633484,
+    "Collar": 0.3029472529888153,
+    "Waistband": 0.264486700296402
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 18,
+   "seams": 53,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_8FRBW85OVH",
+  "reference": "rand_4NB51KJC65",
+  "similarity": 0.8008,
+  "used": false,
+  "hybrid": {
+   "panels": 18,
+   "seams": 53,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 16,
+  "score9": null,
+  "score11": 71.067,
+  "scoreBlind": 71.721,
+  "scoreHybrid": 71.067,
+  "seams11": [
+   30,
+   53,
+   48
+  ],
+  "seamsHybrid": [
+   30,
+   53,
+   48
+  ]
+ },
+ {
+  "id": "rand_2GG2Q1BZGY",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 1.4062162563277525e-06
+    },
+    {
+     "category": "Top + skirt",
+     "score": 1.647269520788086e-08
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9999985694885254,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.5922598242759705,
+    "Skirt": 0.9928162097930908
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 2,
+   "seams": 0,
+   "groups": 2,
+   "issues": [
+    "No reliable joins. Add another view or import a pattern with stitches.",
+    "The pattern separates into 2 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_1NCR15V3Q7",
+  "reference": "rand_1NCR15V3Q7",
+  "similarity": 0.9233,
+  "used": true,
+  "hybrid": {
+   "panels": 2,
+   "seams": 2,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 2,
+  "score9": null,
+  "score11": 64.659,
+  "scoreBlind": 90.233,
+  "scoreHybrid": 90.233,
+  "seams11": [
+   0,
+   0,
+   2
+  ],
+  "seamsHybrid": [
+   1,
+   2,
+   2
+  ]
+ },
+ {
+  "id": "rand_0Q1ZZAS60M",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top",
+     "score": 0.002119537442922592
+    },
+    {
+     "category": "Top + legs",
+     "score": 0.0006906906492076814
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.9971898198127747,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9999998807907104,
+    "Sleeves": 0.9999669790267944,
+    "Sleeve cuffs": 0.9561396241188049,
+    "Waistband": 0.37616756558418274,
+    "Skirt": 0.8971948027610779
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 14,
+   "seams": 20,
+   "groups": 6,
+   "issues": [
+    "The pattern separates into 6 groups. 4 pieces have no joins to another piece. Check the seams between groups.",
+    "Conflicting seam directions (1). Check edge order and panel rotation."
+   ]
+  },
+  "blind": "rand_6HHP248EDQ",
+  "reference": "rand_6HHP248EDQ",
+  "similarity": 0.7969,
+  "used": true,
+  "hybrid": {
+   "panels": 10,
+   "seams": 36,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 18,
+  "score9": null,
+  "score11": 59.26,
+  "scoreBlind": 60.5,
+  "scoreHybrid": 60.5,
+  "seams11": [
+   13,
+   20,
+   38
+  ],
+  "seamsHybrid": [
+   6,
+   36,
+   38
+  ]
+ },
+ {
+  "id": "rand_28T397A12V",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.24124489724636078
+    },
+    {
+     "category": "Skirt",
+     "score": 0.06637377291917801
+    }
+   ],
+   "category": "Top",
+   "score": 0.6920030117034912,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9963207244873047,
+    "Waistband": 0.4340799152851105
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 6,
+   "seams": 7,
+   "groups": 1,
+   "issues": [
+    "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_7UFP0P64UZ",
+  "reference": "rand_7UFP0P64UZ",
+  "similarity": 0.8976,
+  "used": true,
+  "hybrid": {
+   "panels": 10,
+   "seams": 20,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 6,
+  "score9": null,
+  "score11": 79.918,
+  "scoreBlind": 76.288,
+  "scoreHybrid": 76.288,
+  "seams11": [
+   0,
+   7,
+   28
+  ],
+  "seamsHybrid": [
+   0,
+   20,
+   28
+  ]
+ },
+ {
+  "id": "rand_4KA3S9QXN4",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Skirt",
+     "score": 0.0373772531747818
+    },
+    {
+     "category": "Top + legs",
+     "score": 0.00030257977778092027
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.9622879028320312,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9897975921630859,
+    "Waistband": 0.5051066875457764,
+    "Skirt": 0.9729956388473511
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 8,
+   "seams": 11,
+   "groups": 4,
+   "issues": [
+    "The pattern separates into 4 groups. 2 pieces have no joins to another piece. Check the seams between groups.",
+    "Conflicting seam directions (1). Check edge order and panel rotation."
+   ]
+  },
+  "blind": "rand_4VVG1KAW6V",
+  "reference": "rand_4VVG1KAW6V",
+  "similarity": 0.9175,
+  "used": true,
+  "hybrid": {
+   "panels": 8,
+   "seams": 16,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 6,
+  "score9": null,
+  "score11": 71.013,
+  "scoreBlind": 74.488,
+  "scoreHybrid": 74.488,
+  "seams11": [
+   1,
+   11,
+   12
+  ],
+  "seamsHybrid": [
+   3,
+   16,
+   12
+  ]
+ },
+ {
+  "id": "rand_2OJGLLAH3H",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + legs",
+     "score": 0.0006428670021705329
+    },
+    {
+     "category": "Top",
+     "score": 5.444389535114169e-05
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.9993016719818115,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9999769926071167,
+    "Sleeves": 0.9825312495231628,
+    "Sleeve cuffs": 0.6294451355934143,
+    "Waistband": 0.4874752163887024,
+    "Skirt": 0.9653884768486023
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 19,
+   "seams": 37,
+   "groups": 2,
+   "issues": [
+    "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups.",
+    "4 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_97ABI9ORNR",
+  "reference": "rand_8XNSZGK39J",
+  "similarity": 0.8611,
+  "used": true,
+  "hybrid": {
+   "panels": 16,
+   "seams": 34,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 18,
+  "score9": null,
+  "score11": 71.239,
+  "scoreBlind": 71.476,
+  "scoreHybrid": 64.235,
+  "seams11": [
+   18,
+   37,
+   38
+  ],
+  "seamsHybrid": [
+   16,
+   34,
+   38
+  ]
+ },
+ {
+  "id": "rand_1DK7P8PVXM",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 9.898418647935614e-05
+    },
+    {
+     "category": "Top + skirt",
+     "score": 5.3929594287183136e-05
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9998332262039185,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.46275705099105835,
+    "Skirt": 0.9442623853683472
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 4,
+   "seams": 1,
+   "groups": 3,
+   "issues": [
+    "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups.",
+    "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_8A4A0RZU6Z",
+  "reference": "rand_8A4A0RZU6Z",
+  "similarity": 0.9331,
+  "used": true,
+  "hybrid": {
+   "panels": 2,
+   "seams": 8,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 10,
+  "score9": null,
+  "score11": 50.161,
+  "scoreBlind": 67.366,
+  "scoreHybrid": 67.366,
+  "seams11": [
+   0,
+   1,
+   28
+  ],
+  "seamsHybrid": [
+   4,
+   8,
+   28
+  ]
+ },
+ {
+  "id": "rand_3NLA679VJF",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 4.4986109060118906e-08
+    },
+    {
+     "category": "Top + skirt",
+     "score": 2.643718133299444e-09
+    }
+   ],
+   "category": "Skirt",
+   "score": 1.0,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.5628408193588257,
+    "Skirt": 0.9947423934936523
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 4,
+   "seams": 5,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_6VBCSAIJZ3",
+  "reference": "rand_6VBCSAIJZ3",
+  "similarity": 0.9381,
+  "used": false,
+  "hybrid": {
+   "panels": 4,
+   "seams": 5,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 4,
+  "score9": null,
+  "score11": 69.79,
+  "scoreBlind": 51.999,
+  "scoreHybrid": 69.79,
+  "seams11": [
+   0,
+   5,
+   6
+  ],
+  "seamsHybrid": [
+   0,
+   5,
+   6
+  ]
+ },
+ {
+  "id": "rand_3F1POG2JXT",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 0.007554754614830017
+    },
+    {
+     "category": "Top + skirt",
+     "score": 9.193985897582024e-05
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9923508763313293,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.5164760947227478,
+    "Skirt": 0.9252849221229553
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 5,
+   "seams": 4,
+   "groups": 5,
+   "issues": [
+    "The pattern separates into 5 groups. 5 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_4FBSLB6A97",
+  "reference": "rand_4FBSLB6A97",
+  "similarity": 0.9243,
+  "used": true,
+  "hybrid": {
+   "panels": 2,
+   "seams": 8,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 2,
+  "score9": null,
+  "score11": 59.476,
+  "scoreBlind": 90.398,
+  "scoreHybrid": 90.398,
+  "seams11": [
+   0,
+   4,
+   8
+  ],
+  "seamsHybrid": [
+   0,
+   8,
+   8
+  ]
+ },
+ {
+  "id": "rand_3IE1SL43UW",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Skirt",
+     "score": 0.08361480385065079
+    },
+    {
+     "category": "Top + skirt",
+     "score": 0.04747302830219269
+    }
+   ],
+   "category": "Top",
+   "score": 0.8688919544219971,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9916744828224182,
+    "Waistband": 0.3898391127586365
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 6,
+   "seams": 27,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_86FVEW6IHM",
+  "reference": "rand_6FC6LBJ811",
+  "similarity": 0.9136,
+  "used": false,
+  "hybrid": {
+   "panels": 6,
+   "seams": 27,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 6,
+  "score9": null,
+  "score11": 87.611,
+  "scoreBlind": 85.222,
+  "scoreHybrid": 87.611,
+  "seams11": [
+   11,
+   27,
+   28
+  ],
+  "seamsHybrid": [
+   11,
+   27,
+   28
+  ]
+ },
+ {
+  "id": "rand_2YQZ16SQM1",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 0.192911759018898
+    },
+    {
+     "category": "Top + skirt",
+     "score": 0.014017232693731785
+    }
+   ],
+   "category": "Top + legs",
+   "score": 0.7788629531860352,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9856086373329163,
+    "Waistband": 0.44195127487182617,
+    "Trouser legs": 0.6177858114242554
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 10,
+   "seams": 48,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_19V3TE2OTT",
+  "reference": "rand_19V3TE2OTT",
+  "similarity": 0.8916,
+  "used": false,
+  "hybrid": {
+   "panels": 10,
+   "seams": 48,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 10,
+  "score9": null,
+  "score11": 89.628,
+  "scoreBlind": 82.126,
+  "scoreHybrid": 89.628,
+  "seams11": [
+   48,
+   48,
+   48
+  ],
+  "seamsHybrid": [
+   48,
+   48,
+   48
+  ]
+ },
+ {
+  "id": "rand_1HX9UGCJ83",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Skirt",
+     "score": 0.23187120258808136
+    },
+    {
+     "category": "Top + legs",
+     "score": 1.9783148673013784e-05
+    }
+   ],
+   "category": "Legs",
+   "score": 0.7680986523628235,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.4955410361289978,
+    "Skirt": 0.8980053067207336
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 4,
+   "seams": 14,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_1TI733OBE8",
+  "reference": "rand_1TI733OBE8",
+  "similarity": 0.9598,
+  "used": false,
+  "hybrid": {
+   "panels": 4,
+   "seams": 14,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 6,
+  "score9": null,
+  "score11": 85.171,
+  "scoreBlind": 92.943,
+  "scoreHybrid": 85.171,
+  "seams11": [
+   14,
+   14,
+   24
+  ],
+  "seamsHybrid": [
+   14,
+   14,
+   24
+  ]
+ },
+ {
+  "id": "rand_1SMCHYUXER",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.1223931536078453
+    },
+    {
+     "category": "Top + legs",
+     "score": 0.00036801869282498956
+    }
+   ],
+   "category": "Top",
+   "score": 0.8769220113754272,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9960845708847046,
+    "Sleeves": 0.9916483163833618,
+    "Sleeve cuffs": 0.7057389616966248,
+    "Waistband": 0.2716042697429657
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 11,
+   "seams": 16,
+   "groups": 2,
+   "issues": [
+    "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups.",
+    "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_16W8ARYM6G",
+  "reference": "rand_2E8HY3OO0H",
+  "similarity": 0.7365,
+  "used": true,
+  "hybrid": {
+   "panels": 12,
+   "seams": 41,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 16,
+  "score9": null,
+  "score11": 54.407,
+  "scoreBlind": 61.242,
+  "scoreHybrid": 49.76,
+  "seams11": [
+   7,
+   16,
+   50
+  ],
+  "seamsHybrid": [
+   28,
+   41,
+   50
+  ]
+ },
+ {
+  "id": "rand_1H2R2PGFTC",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.0005618630675598979
+    },
+    {
+     "category": "Top + legs",
+     "score": 1.7286352886003442e-05
+    }
+   ],
+   "category": "Top",
+   "score": 0.9994194507598877,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9995734095573425,
+    "Sleeves": 0.9989283680915833,
+    "Sleeve cuffs": 0.7869760394096375,
+    "Waistband": 0.39796021580696106
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 12,
+   "seams": 21,
+   "groups": 4,
+   "issues": [
+    "The pattern separates into 4 groups. 2 pieces have no joins to another piece. Check the seams between groups.",
+    "2 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_7URPB3H9NR",
+  "reference": "rand_7URPB3H9NR",
+  "similarity": 0.8254,
+  "used": true,
+  "hybrid": {
+   "panels": 10,
+   "seams": 27,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 6,
+  "score9": null,
+  "score11": 52.442,
+  "scoreBlind": 74.058,
+  "scoreHybrid": 74.058,
+  "seams11": [
+   14,
+   21,
+   19
+  ],
+  "seamsHybrid": [
+   19,
+   27,
+   19
+  ]
+ },
+ {
+  "id": "rand_4B8HNSVBK1",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 9.215143654728308e-05
+    },
+    {
+     "category": "Top + skirt",
+     "score": 9.015991963678971e-06
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9998986721038818,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.572992205619812,
+    "Skirt": 0.9739729762077332
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 13,
+   "seams": 20,
+   "groups": 1,
+   "issues": [
+    "Conflicting seam directions (1). Check edge order and panel rotation.",
+    "2 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_6C2BYV1W52",
+  "reference": "rand_0PVUPT1AP8",
+  "similarity": 0.9258,
+  "used": true,
+  "hybrid": {
+   "panels": 13,
+   "seams": 24,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 12,
+  "score9": null,
+  "score11": 26.911,
+  "scoreBlind": 65.366,
+  "scoreHybrid": 23.91,
+  "seams11": [
+   0,
+   20,
+   22
+  ],
+  "seamsHybrid": [
+   0,
+   24,
+   22
+  ]
+ },
+ {
+  "id": "rand_305NUK0EVL",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 9.190404739456426e-07
+    },
+    {
+     "category": "Top + skirt",
+     "score": 3.422881889036944e-08
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9999990463256836,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.5411587953567505,
+    "Skirt": 0.9884583353996277
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 7,
+   "seams": 6,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_2YV0SWYVC9",
+  "reference": "rand_0DJ4LQD99C",
+  "similarity": 0.8635,
+  "used": false,
+  "hybrid": {
+   "panels": 7,
+   "seams": 6,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 8,
+  "score9": null,
+  "score11": 32.843,
+  "scoreBlind": 49.594,
+  "scoreHybrid": 32.843,
+  "seams11": [
+   0,
+   6,
+   20
+  ],
+  "seamsHybrid": [
+   0,
+   6,
+   20
+  ]
+ },
+ {
+  "id": "rand_1MQJR75Q15",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + legs",
+     "score": 0.0015436034882441163
+    },
+    {
+     "category": "Top",
+     "score": 0.00011811094736913219
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.9983382225036621,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9999982118606567,
+    "Sleeves": 0.999167799949646,
+    "Sleeve cuffs": 0.8749628067016602,
+    "Waistband": 0.4428273141384125,
+    "Skirt": 0.9693143367767334
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 12,
+   "seams": 26,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_97ABI9ORNR",
+  "reference": "rand_97ABI9ORNR",
+  "similarity": 0.8379,
+  "used": false,
+  "hybrid": {
+   "panels": 12,
+   "seams": 26,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 14,
+  "score9": null,
+  "score11": 74.856,
+  "scoreBlind": 65.668,
+  "scoreHybrid": 74.856,
+  "seams11": [
+   16,
+   26,
+   30
+  ],
+  "seamsHybrid": [
+   16,
+   26,
+   30
+  ]
+ },
+ {
+  "id": "rand_1IPAPWY5UN",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.043895475566387177
+    },
+    {
+     "category": "Skirt",
+     "score": 0.0006299085216596723
+    }
+   ],
+   "category": "Top",
+   "score": 0.9554697871208191,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9995620846748352,
+    "Waistband": 0.38300248980522156
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 6,
+   "seams": 28,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_6FC6LBJ811",
+  "reference": "rand_6FC6LBJ811",
+  "similarity": 0.9331,
+  "used": false,
+  "hybrid": {
+   "panels": 6,
+   "seams": 28,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 6,
+  "score9": null,
+  "score11": 76.78,
+  "scoreBlind": 80.274,
+  "scoreHybrid": 76.78,
+  "seams11": [
+   16,
+   28,
+   28
+  ],
+  "seamsHybrid": [
+   16,
+   28,
+   28
+  ]
+ },
+ {
+  "id": "rand_422ZHLMV9X",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 0.00017433434550184757
+    },
+    {
+     "category": "Top + skirt",
+     "score": 3.2904276849876624e-06
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9998223185539246,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.5504616498947144,
+    "Skirt": 0.9700561165809631
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 4,
+   "seams": 11,
+   "groups": 1,
+   "issues": [
+    "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_4GAT9MN762",
+  "reference": "rand_3DW1G2C07M",
+  "similarity": 0.9402,
+  "used": true,
+  "hybrid": {
+   "panels": 2,
+   "seams": 8,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 12,
+  "score9": null,
+  "score11": 72.678,
+  "scoreBlind": 38.029,
+  "scoreHybrid": 78.094,
+  "seams11": [
+   5,
+   11,
+   32
+  ],
+  "seamsHybrid": [
+   4,
+   8,
+   32
+  ]
+ },
+ {
+  "id": "rand_3W3DXKRE0V",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 2.701699308715888e-08
+    },
+    {
+     "category": "Top + skirt",
+     "score": 4.233457584490452e-09
+    }
+   ],
+   "category": "Skirt",
+   "score": 1.0,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.5352561473846436,
+    "Skirt": 0.9889569878578186
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 4,
+   "seams": 6,
+   "groups": 2,
+   "issues": [
+    "The pattern separates into 2 groups. 0 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_4CISXXKXN5",
+  "reference": "rand_4CISXXKXN5",
+  "similarity": 0.8766,
+  "used": true,
+  "hybrid": {
+   "panels": 4,
+   "seams": 6,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 4,
+  "score9": null,
+  "score11": 57.997,
+  "scoreBlind": 59.177,
+  "scoreHybrid": 59.177,
+  "seams11": [
+   4,
+   6,
+   6
+  ],
+  "seamsHybrid": [
+   5,
+   6,
+   6
+  ]
+ },
+ {
+  "id": "rand_1AD5HC7AU7",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 0.004755677189677954
+    },
+    {
+     "category": "Top + skirt",
+     "score": 5.627712744171731e-05
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9951876401901245,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.5222194194793701,
+    "Skirt": 0.9529370069503784
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 2,
+   "seams": 7,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_73KXGP02ED",
+  "reference": "rand_58UVOG2DIK",
+  "similarity": 0.9031,
+  "used": false,
+  "hybrid": {
+   "panels": 2,
+   "seams": 7,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 2,
+  "score9": null,
+  "score11": 80.935,
+  "scoreBlind": 40.19,
+  "scoreHybrid": 80.935,
+  "seams11": [
+   2,
+   7,
+   8
+  ],
+  "seamsHybrid": [
+   2,
+   7,
+   8
+  ]
+ },
+ {
+  "id": "rand_3D3J8H7262",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top",
+     "score": 0.024768566712737083
+    },
+    {
+     "category": "Skirt",
+     "score": 0.021224889904260635
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.9539826512336731,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9853211045265198,
+    "Waistband": 0.45953884720802307,
+    "Skirt": 0.846585214138031
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 8,
+   "seams": 13,
+   "groups": 5,
+   "issues": [
+    "The pattern separates into 5 groups. 4 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_9ANMJ5F2U5",
+  "reference": "rand_1PSXI9D50T",
+  "similarity": 0.8397,
+  "used": true,
+  "hybrid": {
+   "panels": 6,
+   "seams": 12,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 6,
+  "score9": null,
+  "score11": 55.583,
+  "scoreBlind": 73.953,
+  "scoreHybrid": 75.9,
+  "seams11": [
+   0,
+   13,
+   12
+  ],
+  "seamsHybrid": [
+   2,
+   12,
+   12
+  ]
+ },
+ {
+  "id": "rand_1ERK7VFD1Y",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top",
+     "score": 0.30895712971687317
+    },
+    {
+     "category": "Top + legs",
+     "score": 0.0974574014544487
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.5844936370849609,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9919158816337585,
+    "Waistband": 0.42080605030059814
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 10,
+   "seams": 13,
+   "groups": 3,
+   "issues": [
+    "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups.",
+    "Conflicting seam directions (1). Check edge order and panel rotation.",
+    "4 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_8H79UC7IKK",
+  "reference": "rand_403L3EDLPI",
+  "similarity": 0.8147,
+  "used": true,
+  "hybrid": {
+   "panels": 12,
+   "seams": 23,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 10,
+  "score9": null,
+  "score11": 75.449,
+  "scoreBlind": 50.374,
+  "scoreHybrid": 63.094,
+  "seams11": [
+   3,
+   13,
+   29
+  ],
+  "seamsHybrid": [
+   1,
+   23,
+   29
+  ]
+ },
+ {
+  "id": "rand_2UT239WX5N",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top",
+     "score": 0.22295483946800232
+    },
+    {
+     "category": "Top + skirt",
+     "score": 0.12004724144935608
+    }
+   ],
+   "category": "Top + legs",
+   "score": 0.656996488571167,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9999797344207764,
+    "Sleeves": 0.999677300453186,
+    "Sleeve cuffs": 0.9141845703125,
+    "Waistband": 0.36694392561912537
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 16,
+   "seams": 41,
+   "groups": 1,
+   "issues": [
+    "5 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_0A36YXPNV0",
+  "reference": "rand_0A36YXPNV0",
+  "similarity": 0.8097,
+  "used": true,
+  "hybrid": {
+   "panels": 14,
+   "seams": 42,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 20,
+  "score9": null,
+  "score11": 60.262,
+  "scoreBlind": 58.721,
+  "scoreHybrid": 58.721,
+  "seams11": [
+   7,
+   41,
+   57
+  ],
+  "seamsHybrid": [
+   10,
+   42,
+   57
+  ]
+ },
+ {
+  "id": "rand_3NO2HOEP2T",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Skirt",
+     "score": 0.4739663004875183
+    },
+    {
+     "category": "Top + legs",
+     "score": 5.075513035990298e-05
+    }
+   ],
+   "category": "Legs",
+   "score": 0.5259374976158142,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.49405592679977417,
+    "Skirt": 0.9199519157409668
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 2,
+   "seams": 4,
+   "groups": 2,
+   "issues": [
+    "The pattern separates into 2 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_5U1MNXY6D1",
+  "reference": "rand_5U1MNXY6D1",
+  "similarity": 0.9482,
+  "used": true,
+  "hybrid": {
+   "panels": 2,
+   "seams": 8,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 6,
+  "score9": null,
+  "score11": 41.19,
+  "scoreBlind": 38.254,
+  "scoreHybrid": 38.254,
+  "seams11": [
+   0,
+   4,
+   24
+  ],
+  "seamsHybrid": [
+   0,
+   8,
+   24
+  ]
+ },
+ {
+  "id": "rand_3LFR3G4DLP",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.01305055059492588
+    },
+    {
+     "category": "Legs",
+     "score": 0.0001740789448376745
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9867292642593384,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.3658776879310608,
+    "Waistband": 0.5493320226669312,
+    "Skirt": 0.9410509467124939
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 8,
+   "seams": 29,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_6YGLO1BHYF",
+  "reference": "rand_6YGLO1BHYF",
+  "similarity": 0.9301,
+  "used": false,
+  "hybrid": {
+   "panels": 8,
+   "seams": 29,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 8,
+  "score9": null,
+  "score11": 77.021,
+  "scoreBlind": 53.703,
+  "scoreHybrid": 77.021,
+  "seams11": [
+   25,
+   29,
+   30
+  ],
+  "seamsHybrid": [
+   25,
+   29,
+   30
+  ]
+ },
+ {
+  "id": "rand_0NQZUVZTQO",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 8.14635043866474e-08
+    },
+    {
+     "category": "Top + skirt",
+     "score": 2.4188512526279737e-08
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9999998807907104,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.4155876636505127,
+    "Skirt": 0.9425889253616333
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 4,
+   "seams": 1,
+   "groups": 3,
+   "issues": [
+    "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_7RXTK6IU7K",
+  "reference": "rand_4UNNOBHCOD",
+  "similarity": 0.8234,
+  "used": true,
+  "hybrid": {
+   "panels": 4,
+   "seams": 6,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 4,
+  "score9": null,
+  "score11": 48.111,
+  "scoreBlind": 11.715,
+  "scoreHybrid": 44.67,
+  "seams11": [
+   1,
+   1,
+   6
+  ],
+  "seamsHybrid": [
+   2,
+   6,
+   6
+  ]
+ },
+ {
+  "id": "rand_10XH29Y2CT",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 0.0012931497767567635
+    },
+    {
+     "category": "Top + skirt",
+     "score": 4.811108283320209e-06
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9987019300460815,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.5148003697395325,
+    "Skirt": 0.936244785785675
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 10,
+   "seams": 11,
+   "groups": 6,
+   "issues": [
+    "The pattern separates into 6 groups. 5 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_1226AZVFJZ",
+  "reference": "rand_1226AZVFJZ",
+  "similarity": 0.9452,
+  "used": true,
+  "hybrid": {
+   "panels": 2,
+   "seams": 8,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 10,
+  "score9": null,
+  "score11": 73.34,
+  "scoreBlind": 72.336,
+  "scoreHybrid": 72.336,
+  "seams11": [
+   10,
+   11,
+   24
+  ],
+  "seamsHybrid": [
+   0,
+   8,
+   24
+  ]
+ },
+ {
+  "id": "rand_1H61FM17LX",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.014741438440978527
+    },
+    {
+     "category": "Skirt",
+     "score": 0.0006678401259705424
+    }
+   ],
+   "category": "Top",
+   "score": 0.9845900535583496,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9992648959159851,
+    "Waistband": 0.41028398275375366
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 4,
+   "seams": 16,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_3ESFYUM3LF",
+  "reference": "rand_3ESFYUM3LF",
+  "similarity": 0.9391,
+  "used": false,
+  "hybrid": {
+   "panels": 4,
+   "seams": 16,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 4,
+  "score9": null,
+  "score11": 85.247,
+  "scoreBlind": 96.829,
+  "scoreHybrid": 85.247,
+  "seams11": [
+   16,
+   16,
+   16
+  ],
+  "seamsHybrid": [
+   16,
+   16,
+   16
+  ]
+ },
+ {
+  "id": "rand_2M8JA3LPWR",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top",
+     "score": 0.0017767052631825209
+    },
+    {
+     "category": "Top + legs",
+     "score": 0.00045730918645858765
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.9977660179138184,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9999994039535522,
+    "Sleeves": 0.9988321661949158,
+    "Sleeve cuffs": 0.9269166588783264,
+    "Hood": 0.7663522958755493,
+    "Waistband": 0.4985613524913788,
+    "Skirt": 0.8672184944152832
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 16,
+   "seams": 26,
+   "groups": 2,
+   "issues": [
+    "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups.",
+    "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_4TDRM5ETJZ",
+  "reference": "rand_4TDRM5ETJZ",
+  "similarity": 0.8374,
+  "used": true,
+  "hybrid": {
+   "panels": 28,
+   "seams": 82,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 30,
+  "score9": null,
+  "score11": 40.272,
+  "scoreBlind": 45.468,
+  "scoreHybrid": 45.468,
+  "seams11": [
+   16,
+   26,
+   78
+  ],
+  "seamsHybrid": [
+   23,
+   82,
+   78
+  ]
+ },
+ {
+  "id": "rand_3Q47520F48",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 1.313934444624465e-05
+    },
+    {
+     "category": "Top + skirt",
+     "score": 6.690439931844594e-06
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9999792575836182,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.47877854108810425,
+    "Skirt": 0.9587686061859131
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 2,
+   "seams": 0,
+   "groups": 2,
+   "issues": [
+    "No reliable joins. Add another view or import a pattern with stitches.",
+    "The pattern separates into 2 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_7QI5T2VU4S",
+  "reference": "rand_8SQBBOGB69",
+  "similarity": 0.9258,
+  "used": true,
+  "hybrid": {
+   "panels": 4,
+   "seams": 6,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 4,
+  "score9": null,
+  "score11": 9.837,
+  "scoreBlind": 72.581,
+  "scoreHybrid": 79.921,
+  "seams11": [
+   0,
+   0,
+   6
+  ],
+  "seamsHybrid": [
+   2,
+   6,
+   6
+  ]
+ },
+ {
+  "id": "rand_3ZB2Y0BEP3",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 1.2585581316670869e-05
+    },
+    {
+     "category": "Top + skirt",
+     "score": 4.556376609343715e-07
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9999868869781494,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.5354368090629578,
+    "Skirt": 0.9663286209106445
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 3,
+   "seams": 2,
+   "groups": 2,
+   "issues": [
+    "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_7FN9GKW8QO",
+  "reference": "rand_7FN9GKW8QO",
+  "similarity": 0.9416,
+  "used": true,
+  "hybrid": {
+   "panels": 11,
+   "seams": 21,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 12,
+  "score9": null,
+  "score11": 43.639,
+  "scoreBlind": 38.935,
+  "scoreHybrid": 38.935,
+  "seams11": [
+   0,
+   2,
+   28
+  ],
+  "seamsHybrid": [
+   0,
+   21,
+   28
+  ]
+ },
+ {
+  "id": "rand_166TVX8TI3",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.06346099078655243
+    },
+    {
+     "category": "Top + legs",
+     "score": 0.00035967069561593235
+    }
+   ],
+   "category": "Top",
+   "score": 0.9361701607704163,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9998577833175659,
+    "Sleeves": 0.9982894062995911,
+    "Sleeve cuffs": 0.8841384053230286,
+    "Collar": 0.321433961391449,
+    "Waistband": 0.2689567804336548
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 18,
+   "seams": 49,
+   "groups": 1,
+   "issues": [
+    "Conflicting seam directions (1). Check edge order and panel rotation.",
+    "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_6IVUY27J83",
+  "reference": "rand_6IVUY27J83",
+  "similarity": 0.8358,
+  "used": true,
+  "hybrid": {
+   "panels": 20,
+   "seams": 53,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 18,
+  "score9": null,
+  "score11": 76.847,
+  "scoreBlind": 65.536,
+  "scoreHybrid": 65.536,
+  "seams11": [
+   47,
+   49,
+   52
+  ],
+  "seamsHybrid": [
+   24,
+   53,
+   52
+  ]
+ },
+ {
+  "id": "rand_7K7EWWCX9K",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.0022279080003499985
+    },
+    {
+     "category": "Skirt",
+     "score": 0.00027312824386171997
+    }
+   ],
+   "category": "Top",
+   "score": 0.9974827170372009,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9791881442070007,
+    "Sleeves": 0.9918050765991211,
+    "Sleeve cuffs": 0.579777717590332
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 12,
+   "seams": 21,
+   "groups": 1,
+   "issues": [
+    "2 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_2ZZFSDFHM4",
+  "reference": "rand_2ZZFSDFHM4",
+  "similarity": 0.7182,
+  "used": true,
+  "hybrid": {
+   "panels": 8,
+   "seams": 16,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 12,
+  "score9": null,
+  "score11": 63.885,
+  "scoreBlind": 57.496,
+  "scoreHybrid": 57.496,
+  "seams11": [
+   20,
+   21,
+   24
+  ],
+  "seamsHybrid": [
+   7,
+   16,
+   24
+  ]
+ },
+ {
+  "id": "rand_51RI3MN5OP",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 4.7008998649289424e-07
+    },
+    {
+     "category": "Top + skirt",
+     "score": 6.597137769404071e-08
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9999994039535522,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.5160992741584778,
+    "Skirt": 0.9811782240867615
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 12,
+   "seams": 12,
+   "groups": 2,
+   "issues": [
+    "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups.",
+    "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_7WG2VRLCBK",
+  "reference": "rand_7WG2VRLCBK",
+  "similarity": 0.881,
+  "used": true,
+  "hybrid": {
+   "panels": 12,
+   "seams": 23,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 14,
+  "score9": null,
+  "score11": 42.23,
+  "scoreBlind": 47.559,
+  "scoreHybrid": 47.559,
+  "seams11": [
+   9,
+   12,
+   14
+  ],
+  "seamsHybrid": [
+   8,
+   23,
+   14
+  ]
+ },
+ {
+  "id": "rand_63ZNGGQ76X",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.00028554341406561434
+    },
+    {
+     "category": "Legs",
+     "score": 0.00010595509229460731
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9996082186698914,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.5524938702583313,
+    "Skirt": 0.963901937007904
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 4,
+   "seams": 5,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_47HE31BIWB",
+  "reference": "rand_47HE31BIWB",
+  "similarity": 0.9529,
+  "used": false,
+  "hybrid": {
+   "panels": 4,
+   "seams": 5,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 4,
+  "score9": null,
+  "score11": 79.128,
+  "scoreBlind": 85.145,
+  "scoreHybrid": 79.128,
+  "seams11": [
+   1,
+   5,
+   6
+  ],
+  "seamsHybrid": [
+   1,
+   5,
+   6
+  ]
+ },
+ {
+  "id": "rand_6MUPZKEEPD",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 0.0024702216032892466
+    },
+    {
+     "category": "Top + skirt",
+     "score": 0.00010070206189993769
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9974275231361389,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.5379394292831421,
+    "Skirt": 0.9528380632400513
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 4,
+   "seams": 7,
+   "groups": 3,
+   "issues": [
+    "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_96N2WCHS4U",
+  "reference": "rand_96N2WCHS4U",
+  "similarity": 0.9313,
+  "used": true,
+  "hybrid": {
+   "panels": 8,
+   "seams": 20,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 4,
+  "score9": null,
+  "score11": 89.384,
+  "scoreBlind": 64.411,
+  "scoreHybrid": 64.411,
+  "seams11": [
+   1,
+   7,
+   16
+  ],
+  "seamsHybrid": [
+   0,
+   20,
+   16
+  ]
+ },
+ {
+  "id": "rand_8CI4BKALGP",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + legs",
+     "score": 0.0038684753235429525
+    },
+    {
+     "category": "Top",
+     "score": 6.991598638705909e-05
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.9960529804229736,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9999388456344604,
+    "Sleeves": 0.9729803204536438,
+    "Sleeve cuffs": 0.5930086970329285,
+    "Waistband": 0.5568954944610596,
+    "Skirt": 0.9782206416130066
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 8,
+   "seams": 24,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_5LR7Q171V5",
+  "reference": "rand_59GP8HRFAY",
+  "similarity": 0.7507,
+  "used": false,
+  "hybrid": {
+   "panels": 8,
+   "seams": 24,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 12,
+  "score9": null,
+  "score11": 79.359,
+  "scoreBlind": 75.589,
+  "scoreHybrid": 79.359,
+  "seams11": [
+   7,
+   24,
+   34
+  ],
+  "seamsHybrid": [
+   7,
+   24,
+   34
+  ]
+ },
+ {
+  "id": "rand_87JG48QGU5",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.000396868766983971
+    },
+    {
+     "category": "Skirt",
+     "score": 1.98070119949989e-06
+    }
+   ],
+   "category": "Top",
+   "score": 0.9995999932289124,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9976581335067749,
+    "Sleeves": 0.9951596856117249,
+    "Sleeve cuffs": 0.6732801795005798
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 12,
+   "seams": 32,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_6B1DRJ8GPA",
+  "reference": "rand_6B1DRJ8GPA",
+  "similarity": 0.9065,
+  "used": false,
+  "hybrid": {
+   "panels": 12,
+   "seams": 32,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 8,
+  "score9": null,
+  "score11": 67.769,
+  "scoreBlind": 61.8,
+  "scoreHybrid": 67.769,
+  "seams11": [
+   11,
+   32,
+   28
+  ],
+  "seamsHybrid": [
+   11,
+   32,
+   28
+  ]
+ },
+ {
+  "id": "rand_9IOH5E43L5",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + legs",
+     "score": 0.008199913427233696
+    },
+    {
+     "category": "Top",
+     "score": 0.0001589896419318393
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.9916410446166992,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9999983310699463,
+    "Sleeves": 0.9968648552894592,
+    "Sleeve cuffs": 0.873569667339325,
+    "Hood": 0.8797582983970642,
+    "Waistband": 0.656060516834259,
+    "Skirt": 0.9210963845252991
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 26,
+   "seams": 67,
+   "groups": 3,
+   "issues": [
+    "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups.",
+    "Conflicting seam directions (1). Check edge order and panel rotation.",
+    "5 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_5M024N6GM5",
+  "reference": "rand_5M024N6GM5",
+  "similarity": 0.8676,
+  "used": true,
+  "hybrid": {
+   "panels": 28,
+   "seams": 76,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 18,
+  "score9": null,
+  "score11": 73.083,
+  "scoreBlind": 61.532,
+  "scoreHybrid": 61.532,
+  "seams11": [
+   39,
+   67,
+   54
+  ],
+  "seamsHybrid": [
+   36,
+   76,
+   54
+  ]
+ },
+ {
+  "id": "rand_7YYNTF2WZ6",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Skirt",
+     "score": 0.017777245491743088
+    },
+    {
+     "category": "Top + legs",
+     "score": 5.700959809473716e-05
+    }
+   ],
+   "category": "Legs",
+   "score": 0.9821485280990601,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.3770640790462494,
+    "Waistband": 0.4976285994052887,
+    "Trouser legs": 0.2678016126155853
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 10,
+   "seams": 21,
+   "groups": 3,
+   "issues": [
+    "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups.",
+    "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_418S7BZ4CR",
+  "reference": "rand_418S7BZ4CR",
+  "similarity": 0.8845,
+  "used": true,
+  "hybrid": {
+   "panels": 8,
+   "seams": 24,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 14,
+  "score9": null,
+  "score11": 39.867,
+  "scoreBlind": 33.24,
+  "scoreHybrid": 33.24,
+  "seams11": [
+   11,
+   21,
+   40
+  ],
+  "seamsHybrid": [
+   9,
+   24,
+   40
+  ]
+ },
+ {
+  "id": "rand_8A2HPHT43Y",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + legs",
+     "score": 0.00045595888514071703
+    },
+    {
+     "category": "Top",
+     "score": 1.3469334589899518e-05
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.999530553817749,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9999992847442627,
+    "Sleeves": 0.9950487017631531,
+    "Sleeve cuffs": 0.6305685043334961,
+    "Waistband": 0.4676946699619293,
+    "Skirt": 0.9827134609222412
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 16,
+   "seams": 27,
+   "groups": 2,
+   "issues": [
+    "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups.",
+    "Conflicting seam directions (1). Check edge order and panel rotation.",
+    "2 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_8M04KRM76C",
+  "reference": "rand_8M04KRM76C",
+  "similarity": 0.8629,
+  "used": true,
+  "hybrid": {
+   "panels": 16,
+   "seams": 50,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 21,
+  "score9": null,
+  "score11": 23.828,
+  "scoreBlind": 19.368,
+  "scoreHybrid": 19.368,
+  "seams11": [
+   6,
+   27,
+   58
+  ],
+  "seamsHybrid": [
+   4,
+   50,
+   58
+  ]
+ },
+ {
+  "id": "rand_8OQZ6ECR8Q",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.3189948499202728
+    },
+    {
+     "category": "Skirt",
+     "score": 0.2636028528213501
+    }
+   ],
+   "category": "Top",
+   "score": 0.41513845324516296,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9612405896186829,
+    "Waistband": 0.4192458987236023
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 10,
+   "seams": 9,
+   "groups": 5,
+   "issues": [
+    "The pattern separates into 5 groups. 3 pieces have no joins to another piece. Check the seams between groups.",
+    "4 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_9ANMJ5F2U5",
+  "reference": "rand_9ANMJ5F2U5",
+  "similarity": 0.8146,
+  "used": true,
+  "hybrid": {
+   "panels": 6,
+   "seams": 12,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 10,
+  "score9": null,
+  "score11": 53.001,
+  "scoreBlind": 66.55,
+  "scoreHybrid": 66.55,
+  "seams11": [
+   4,
+   9,
+   30
+  ],
+  "seamsHybrid": [
+   6,
+   12,
+   30
+  ]
+ },
+ {
+  "id": "rand_821FGATVKJ",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 8.434595656581223e-05
+    },
+    {
+     "category": "Top + skirt",
+     "score": 3.6849388607151923e-07
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9999152421951294,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.5484002232551575,
+    "Skirt": 0.9675576686859131
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 4,
+   "seams": 10,
+   "groups": 2,
+   "issues": [
+    "The pattern separates into 2 groups. 0 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_6BTHRRKREG",
+  "reference": "rand_6BTHRRKREG",
+  "similarity": 0.9553,
+  "used": true,
+  "hybrid": {
+   "panels": 4,
+   "seams": 16,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 4,
+  "score9": null,
+  "score11": 68.666,
+  "scoreBlind": 72.144,
+  "scoreHybrid": 72.144,
+  "seams11": [
+   6,
+   10,
+   16
+  ],
+  "seamsHybrid": [
+   4,
+   16,
+   16
+  ]
+ },
+ {
+  "id": "rand_6HOJ5E0QLT",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Skirt",
+     "score": 0.09485682845115662
+    },
+    {
+     "category": "Top + skirt",
+     "score": 0.08686191588640213
+    }
+   ],
+   "category": "Top",
+   "score": 0.818277895450592,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9940138459205627,
+    "Waistband": 0.451364129781723
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 4,
+   "seams": 14,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_5LHWEKGT70",
+  "reference": "rand_3K0MXD21SA",
+  "similarity": 0.9576,
+  "used": false,
+  "hybrid": {
+   "panels": 4,
+   "seams": 14,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 4,
+  "score9": null,
+  "score11": 66.777,
+  "scoreBlind": 90.694,
+  "scoreHybrid": 66.777,
+  "seams11": [
+   14,
+   14,
+   14
+  ],
+  "seamsHybrid": [
+   14,
+   14,
+   14
+  ]
+ },
+ {
+  "id": "rand_4XEYDSRD1E",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Skirt",
+     "score": 8.726217492949218e-05
+    },
+    {
+     "category": "Top",
+     "score": 2.2740870917914435e-05
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.9998754262924194,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9998096823692322,
+    "Waistband": 0.49889132380485535,
+    "Skirt": 0.976585328578949
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 6,
+   "seams": 21,
+   "groups": 1,
+   "issues": [
+    "Conflicting seam directions (1). Check edge order and panel rotation.",
+    "3 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_45H2XRPP5S",
+  "reference": "rand_45H2XRPP5S",
+  "similarity": 0.899,
+  "used": true,
+  "hybrid": {
+   "panels": 8,
+   "seams": 32,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 10,
+  "score9": null,
+  "score11": 41.233,
+  "scoreBlind": 85.876,
+  "scoreHybrid": 85.876,
+  "seams11": [
+   19,
+   21,
+   35
+  ],
+  "seamsHybrid": [
+   16,
+   32,
+   35
+  ]
+ },
+ {
+  "id": "rand_6WCUUAV5RY",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 0.18601752817630768
+    },
+    {
+     "category": "Top",
+     "score": 6.628277333220467e-06
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.8139695525169373,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.5499188899993896,
+    "Skirt": 0.8790168166160583
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 4,
+   "seams": 9,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_2XL9FY0YW4",
+  "reference": "rand_4N9QJKOWG5",
+  "similarity": 0.8946,
+  "used": false,
+  "hybrid": {
+   "panels": 4,
+   "seams": 9,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 8,
+  "score9": null,
+  "score11": 81.428,
+  "scoreBlind": 73.367,
+  "scoreHybrid": 81.428,
+  "seams11": [
+   7,
+   9,
+   24
+  ],
+  "seamsHybrid": [
+   7,
+   9,
+   24
+  ]
+ },
+ {
+  "id": "rand_4ZBU17U56F",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top",
+     "score": 0.0017848402494564652
+    },
+    {
+     "category": "Top + legs",
+     "score": 0.0003055424022022635
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.9978289008140564,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9998034834861755,
+    "Hood": 0.2959196865558624,
+    "Waistband": 0.5780067443847656,
+    "Skirt": 0.8640168905258179
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 10,
+   "seams": 32,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_6YGLO1BHYF",
+  "reference": "rand_6YGLO1BHYF",
+  "similarity": 0.7937,
+  "used": false,
+  "hybrid": {
+   "panels": 10,
+   "seams": 32,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 10,
+  "score9": null,
+  "score11": 37.368,
+  "scoreBlind": 17.602,
+  "scoreHybrid": 37.368,
+  "seams11": [
+   5,
+   32,
+   22
+  ],
+  "seamsHybrid": [
+   5,
+   32,
+   22
+  ]
+ },
+ {
+  "id": "rand_98Z004YJBN",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.0008157380507327616
+    },
+    {
+     "category": "Skirt",
+     "score": 2.012923505390063e-05
+    }
+   ],
+   "category": "Top",
+   "score": 0.9991601705551147,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9974814057350159,
+    "Sleeves": 0.99302738904953,
+    "Sleeve cuffs": 0.6485081315040588,
+    "Waistband": 0.2979353368282318
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 8,
+   "seams": 15,
+   "groups": 1,
+   "issues": [
+    "3 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_0UAQ4EFU48",
+  "reference": "rand_5EW92XF18A",
+  "similarity": 0.8115,
+  "used": true,
+  "hybrid": {
+   "panels": 8,
+   "seams": 16,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 19,
+  "score9": null,
+  "score11": 48.362,
+  "scoreBlind": 40.652,
+  "scoreHybrid": 44.476,
+  "seams11": [
+   7,
+   15,
+   53
+  ],
+  "seamsHybrid": [
+   7,
+   16,
+   53
+  ]
+ },
+ {
+  "id": "rand_7M0F5UV2DQ",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.006870333570986986
+    },
+    {
+     "category": "Skirt",
+     "score": 0.00015994400018826127
+    }
+   ],
+   "category": "Top",
+   "score": 0.9929502010345459,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9956071972846985,
+    "Sleeves": 0.9813746809959412,
+    "Sleeve cuffs": 0.5304275155067444,
+    "Waistband": 0.36641794443130493
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 16,
+   "seams": 23,
+   "groups": 7,
+   "issues": [
+    "The pattern separates into 7 groups. 6 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_8Q72FAQVM6",
+  "reference": "rand_8Q72FAQVM6",
+  "similarity": 0.7903,
+  "used": true,
+  "hybrid": {
+   "panels": 8,
+   "seams": 32,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 12,
+  "score9": null,
+  "score11": 42.788,
+  "scoreBlind": 51.696,
+  "scoreHybrid": 51.696,
+  "seams11": [
+   22,
+   23,
+   39
+  ],
+  "seamsHybrid": [
+   15,
+   32,
+   39
+  ]
+ },
+ {
+  "id": "rand_8GBIRYQYRW",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 3.406420034934854e-07
+    },
+    {
+     "category": "Top + skirt",
+     "score": 2.5782941293073236e-07
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9999994039535522,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.4361483156681061,
+    "Skirt": 0.9424499273300171
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 4,
+   "seams": 3,
+   "groups": 2,
+   "issues": [
+    "The pattern separates into 2 groups. 0 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_8IU4GSQSBF",
+  "reference": "rand_6COKKPXXRC",
+  "similarity": 0.8205,
+  "used": true,
+  "hybrid": {
+   "panels": 4,
+   "seams": 6,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 4,
+  "score9": null,
+  "score11": 70.342,
+  "scoreBlind": 72.347,
+  "scoreHybrid": 58.184,
+  "seams11": [
+   2,
+   3,
+   6
+  ],
+  "seamsHybrid": [
+   1,
+   6,
+   6
+  ]
+ },
+ {
+  "id": "rand_8Q8OGWQLJ1",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.14843089878559113
+    },
+    {
+     "category": "Skirt",
+     "score": 0.0060343206860125065
+    }
+   ],
+   "category": "Top",
+   "score": 0.8451859354972839,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9857877492904663,
+    "Waistband": 0.4205085039138794
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 12,
+   "seams": 18,
+   "groups": 3,
+   "issues": [
+    "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups.",
+    "Conflicting seam directions (1). Check edge order and panel rotation.",
+    "3 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_7MPSDJOS26",
+  "reference": "rand_7MPSDJOS26",
+  "similarity": 0.8068,
+  "used": true,
+  "hybrid": {
+   "panels": 6,
+   "seams": 12,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 10,
+  "score9": null,
+  "score11": 46.648,
+  "scoreBlind": 68.664,
+  "scoreHybrid": 68.664,
+  "seams11": [
+   10,
+   18,
+   19
+  ],
+  "seamsHybrid": [
+   4,
+   12,
+   19
+  ]
+ },
+ {
+  "id": "rand_87G0O2RSYB",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.2720457911491394
+    },
+    {
+     "category": "Top + legs",
+     "score": 0.08426745980978012
+    }
+   ],
+   "category": "Top",
+   "score": 0.6430330276489258,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9952104687690735,
+    "Sleeves": 0.9967365860939026,
+    "Sleeve cuffs": 0.8038228154182434,
+    "Waistband": 0.38306349515914917
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 12,
+   "seams": 24,
+   "groups": 1,
+   "issues": [
+    "3 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_4ITDPJ0CQ5",
+  "reference": "rand_9LKKMFT8XC",
+  "similarity": 0.8438,
+  "used": true,
+  "hybrid": {
+   "panels": 12,
+   "seams": 24,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 8,
+  "score9": null,
+  "score11": 50.411,
+  "scoreBlind": 32.58,
+  "scoreHybrid": 74.659,
+  "seams11": [
+   14,
+   24,
+   16
+  ],
+  "seamsHybrid": [
+   12,
+   24,
+   16
+  ]
+ },
+ {
+  "id": "rand_79FB18N4KV",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Skirt",
+     "score": 0.017227381467819214
+    },
+    {
+     "category": "Top + legs",
+     "score": 9.778374987945426e-06
+    }
+   ],
+   "category": "Legs",
+   "score": 0.9827603101730347,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.49224963784217834
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 12,
+   "seams": 27,
+   "groups": 1,
+   "issues": [
+    "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_2W3JKM694L",
+  "reference": "rand_1C45W2KBUZ",
+  "similarity": 0.8728,
+  "used": true,
+  "hybrid": {
+   "panels": 10,
+   "seams": 34,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 8,
+  "score9": null,
+  "score11": 65.264,
+  "scoreBlind": 50.508,
+  "scoreHybrid": 53.379,
+  "seams11": [
+   19,
+   27,
+   22
+  ],
+  "seamsHybrid": [
+   11,
+   34,
+   22
+  ]
+ },
+ {
+  "id": "rand_6ICXDB68FO",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.017940949648618698
+    },
+    {
+     "category": "Top + legs",
+     "score": 1.6877571397344582e-05
+    }
+   ],
+   "category": "Top",
+   "score": 0.9820292592048645,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9993569254875183,
+    "Sleeves": 0.99715256690979,
+    "Sleeve cuffs": 0.6804448366165161,
+    "Collar": 0.2904355525970459
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 12,
+   "seams": 24,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_2E8HY3OO0H",
+  "reference": "rand_2E8HY3OO0H",
+  "similarity": 0.8506,
+  "used": false,
+  "hybrid": {
+   "panels": 12,
+   "seams": 24,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 14,
+  "score9": null,
+  "score11": 60.325,
+  "scoreBlind": 66.818,
+  "scoreHybrid": 60.325,
+  "seams11": [
+   10,
+   24,
+   44
+  ],
+  "seamsHybrid": [
+   10,
+   24,
+   44
+  ]
+ },
+ {
+  "id": "rand_8KSPZBRHU8",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.1385498046875
+    },
+    {
+     "category": "Top + legs",
+     "score": 0.00013025059888605028
+    }
+   ],
+   "category": "Top",
+   "score": 0.8613195419311523,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9999868869781494,
+    "Sleeves": 0.9992699027061462,
+    "Sleeve cuffs": 0.9143441915512085,
+    "Collar": 0.29638028144836426,
+    "Waistband": 0.30341604351997375
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 11,
+   "seams": 20,
+   "groups": 2,
+   "issues": [
+    "The pattern separates into 2 groups. 0 pieces have no joins to another piece. Check the seams between groups.",
+    "Conflicting seam directions (1). Check edge order and panel rotation."
+   ]
+  },
+  "blind": "rand_5559ZCUI67",
+  "reference": "rand_76XX2IRMEN",
+  "similarity": 0.7764,
+  "used": true,
+  "hybrid": {
+   "panels": 10,
+   "seams": 20,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 20,
+  "score9": null,
+  "score11": 57.199,
+  "scoreBlind": 56.508,
+  "scoreHybrid": 53.933,
+  "seams11": [
+   15,
+   20,
+   42
+  ],
+  "seamsHybrid": [
+   13,
+   20,
+   42
+  ]
+ },
+ {
+  "id": "rand_6130G2A3QF",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top",
+     "score": 0.19219470024108887
+    },
+    {
+     "category": "Top + legs",
+     "score": 0.001432418473996222
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.8063727617263794,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9999980926513672,
+    "Sleeves": 0.9993513226509094,
+    "Sleeve cuffs": 0.9355224370956421,
+    "Collar": 0.26108258962631226,
+    "Waistband": 0.3156690299510956
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 18,
+   "seams": 32,
+   "groups": 3,
+   "issues": [
+    "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups.",
+    "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_9K1SF35KU2",
+  "reference": "rand_9K1SF35KU2",
+  "similarity": 0.8854,
+  "used": true,
+  "hybrid": {
+   "panels": 14,
+   "seams": 44,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 20,
+  "score9": null,
+  "score11": 71.93,
+  "scoreBlind": 65.825,
+  "scoreHybrid": 65.825,
+  "seams11": [
+   22,
+   32,
+   42
+  ],
+  "seamsHybrid": [
+   10,
+   44,
+   42
+  ]
+ },
+ {
+  "id": "rand_7M5JV54HV1",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.2880336046218872
+    },
+    {
+     "category": "Skirt",
+     "score": 0.10040560364723206
+    }
+   ],
+   "category": "Top",
+   "score": 0.6096858978271484,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9853734970092773,
+    "Waistband": 0.4365854561328888
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 10,
+   "seams": 19,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_7UFP0P64UZ",
+  "reference": "rand_7UFP0P64UZ",
+  "similarity": 0.8829,
+  "used": false,
+  "hybrid": {
+   "panels": 10,
+   "seams": 19,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 4,
+  "score9": null,
+  "score11": 51.987,
+  "scoreBlind": 49.72,
+  "scoreHybrid": 51.987,
+  "seams11": [
+   3,
+   19,
+   6
+  ],
+  "seamsHybrid": [
+   3,
+   19,
+   6
+  ]
+ },
+ {
+  "id": "rand_6V04J0GEO6",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top",
+     "score": 0.4767795205116272
+    },
+    {
+     "category": "Top + legs",
+     "score": 0.00041851113201119006
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.5227888822555542,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9998897314071655,
+    "Sleeves": 0.9951583743095398,
+    "Sleeve cuffs": 0.6410987377166748,
+    "Waistband": 0.27882954478263855
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 16,
+   "seams": 48,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_8BJJ5DLLJR",
+  "reference": "rand_8BJJ5DLLJR",
+  "similarity": 0.882,
+  "used": false,
+  "hybrid": {
+   "panels": 16,
+   "seams": 48,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 14,
+  "score9": null,
+  "score11": 66.178,
+  "scoreBlind": 53.563,
+  "scoreHybrid": 66.178,
+  "seams11": [
+   21,
+   48,
+   46
+  ],
+  "seamsHybrid": [
+   21,
+   48,
+   46
+  ]
+ },
+ {
+  "id": "rand_4Y922GZE64",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.032821450382471085
+    },
+    {
+     "category": "Skirt",
+     "score": 0.0075140949338674545
+    }
+   ],
+   "category": "Top",
+   "score": 0.9596405625343323,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9953102469444275,
+    "Waistband": 0.4220501780509949
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 6,
+   "seams": 28,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_0UXS3J0GYN",
+  "reference": "rand_0UXS3J0GYN",
+  "similarity": 0.9294,
+  "used": false,
+  "hybrid": {
+   "panels": 6,
+   "seams": 28,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 6,
+  "score9": null,
+  "score11": 82.057,
+  "scoreBlind": 92.332,
+  "scoreHybrid": 82.057,
+  "seams11": [
+   28,
+   28,
+   28
+  ],
+  "seamsHybrid": [
+   28,
+   28,
+   28
+  ]
+ },
+ {
+  "id": "rand_6TBMWQ6LZP",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Skirt",
+     "score": 0.3331153988838196
+    },
+    {
+     "category": "Top + legs",
+     "score": 7.496092621295247e-06
+    }
+   ],
+   "category": "Legs",
+   "score": 0.6668712496757507,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.5100146532058716,
+    "Skirt": 0.9350408911705017
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 4,
+   "seams": 14,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_3X321OMA2M",
+  "reference": "rand_3X321OMA2M",
+  "similarity": 0.9584,
+  "used": false,
+  "hybrid": {
+   "panels": 4,
+   "seams": 14,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 6,
+  "score9": null,
+  "score11": 82.522,
+  "scoreBlind": 88.658,
+  "scoreHybrid": 82.522,
+  "seams11": [
+   14,
+   14,
+   24
+  ],
+  "seamsHybrid": [
+   14,
+   14,
+   24
+  ]
+ },
+ {
+  "id": "rand_93OK562EG4",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top",
+     "score": 0.1711084097623825
+    },
+    {
+     "category": "Top + legs",
+     "score": 0.04332225024700165
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.7855628728866577,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9999403953552246,
+    "Sleeves": 0.9974237680435181,
+    "Sleeve cuffs": 0.762287437915802,
+    "Waistband": 0.3771786093711853
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 14,
+   "seams": 26,
+   "groups": 2,
+   "issues": [
+    "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_3YTFHQ9LFU",
+  "reference": "rand_2OGPG824E3",
+  "similarity": 0.837,
+  "used": true,
+  "hybrid": {
+   "panels": 20,
+   "seams": 42,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 14,
+  "score9": null,
+  "score11": 67.484,
+  "scoreBlind": 57.209,
+  "scoreHybrid": 54.27,
+  "seams11": [
+   18,
+   26,
+   40
+  ],
+  "seamsHybrid": [
+   9,
+   42,
+   40
+  ]
+ },
+ {
+  "id": "rand_9C56X8BC35",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top",
+     "score": 0.021983323618769646
+    },
+    {
+     "category": "Skirt",
+     "score": 0.012053733691573143
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.9645258784294128,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9980040192604065,
+    "Waistband": 0.41527611017227173,
+    "Skirt": 0.8154775500297546
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 6,
+   "seams": 14,
+   "groups": 3,
+   "issues": [
+    "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_2H39WPJSBQ",
+  "reference": "rand_2H39WPJSBQ",
+  "similarity": 0.8539,
+  "used": true,
+  "hybrid": {
+   "panels": 6,
+   "seams": 32,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 6,
+  "score9": null,
+  "score11": 71.961,
+  "scoreBlind": 77.88,
+  "scoreHybrid": 77.88,
+  "seams11": [
+   14,
+   14,
+   32
+  ],
+  "seamsHybrid": [
+   24,
+   32,
+   32
+  ]
+ },
+ {
+  "id": "rand_8PPZ4N9M1B",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top",
+     "score": 0.01517342310398817
+    },
+    {
+     "category": "Top + legs",
+     "score": 0.00017804288654588163
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.9846482276916504,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9999860525131226,
+    "Sleeves": 0.9991627931594849,
+    "Sleeve cuffs": 0.7737780809402466,
+    "Waistband": 0.3712924122810364,
+    "Skirt": 0.8540812730789185
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 14,
+   "seams": 39,
+   "groups": 2,
+   "issues": [
+    "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_7PIGHYNRHV",
+  "reference": "rand_7PIGHYNRHV",
+  "similarity": 0.8858,
+  "used": true,
+  "hybrid": {
+   "panels": 10,
+   "seams": 36,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 16,
+  "score9": null,
+  "score11": 66.56,
+  "scoreBlind": 55.729,
+  "scoreHybrid": 55.729,
+  "seams11": [
+   15,
+   39,
+   49
+  ],
+  "seamsHybrid": [
+   14,
+   36,
+   49
+  ]
+ },
+ {
+  "id": "rand_63MJ2TYOFP",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + legs",
+     "score": 0.03691630810499191
+    },
+    {
+     "category": "Top",
+     "score": 0.0001107762727770023
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.9629212617874146,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.99979168176651,
+    "Hood": 0.8526619672775269,
+    "Waistband": 0.6278120875358582,
+    "Skirt": 0.9476383328437805
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 10,
+   "seams": 27,
+   "groups": 3,
+   "issues": [
+    "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups.",
+    "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_8SJT1WFZX2",
+  "reference": "rand_2HXLUWKM2G",
+  "similarity": 0.8721,
+  "used": true,
+  "hybrid": {
+   "panels": 10,
+   "seams": 48,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 10,
+  "score9": null,
+  "score11": 59.012,
+  "scoreBlind": 53.934,
+  "scoreHybrid": 57.672,
+  "seams11": [
+   19,
+   27,
+   46
+  ],
+  "seamsHybrid": [
+   8,
+   48,
+   46
+  ]
+ },
+ {
+  "id": "rand_9K5HBK6UIW",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + legs",
+     "score": 0.000452218868304044
+    },
+    {
+     "category": "Top",
+     "score": 8.681512554176152e-06
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.999538779258728,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9999940395355225,
+    "Sleeves": 0.9397862553596497,
+    "Sleeve cuffs": 0.3685183823108673,
+    "Waistband": 0.4929133355617523,
+    "Skirt": 0.9812912940979004
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 16,
+   "seams": 28,
+   "groups": 1,
+   "issues": [
+    "7 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_4J7HKDTEJN",
+  "reference": "rand_4KUYS1XZYZ",
+  "similarity": 0.8295,
+  "used": true,
+  "hybrid": {
+   "panels": 16,
+   "seams": 50,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 20,
+  "score9": null,
+  "score11": 82.985,
+  "scoreBlind": 82.138,
+  "scoreHybrid": 55.836,
+  "seams11": [
+   13,
+   28,
+   41
+  ],
+  "seamsHybrid": [
+   8,
+   50,
+   41
+  ]
+ },
+ {
+  "id": "rand_9IWN8XQ88U",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top",
+     "score": 0.0884270966053009
+    },
+    {
+     "category": "Top + skirt",
+     "score": 0.027720842510461807
+    }
+   ],
+   "category": "Top + legs",
+   "score": 0.8808692693710327,
+   "threshold": 0.95,
+   "review": true,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9817565679550171,
+    "Sleeves": 0.9728805422782898,
+    "Sleeve cuffs": 0.700447142124176,
+    "Waistband": 0.4840429723262787,
+    "Trouser legs": 0.509346604347229
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 20,
+   "seams": 42,
+   "groups": 4,
+   "issues": [
+    "The pattern separates into 4 groups. 2 pieces have no joins to another piece. Check the seams between groups.",
+    "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_1CC1X5R0NR",
+  "reference": "rand_8IYVAS4MDA",
+  "similarity": 0.8288,
+  "used": true,
+  "hybrid": {
+   "panels": 22,
+   "seams": 74,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 24,
+  "score9": null,
+  "score11": 59.44,
+  "scoreBlind": 64.784,
+  "scoreHybrid": 66.365,
+  "seams11": [
+   17,
+   42,
+   65
+  ],
+  "seamsHybrid": [
+   21,
+   74,
+   65
+  ]
+ },
+ {
+  "id": "rand_6NQKH6X3TL",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + legs",
+     "score": 0.0010007591918110847
+    },
+    {
+     "category": "Top",
+     "score": 0.0009517153375782073
+    }
+   ],
+   "category": "Top + skirt",
+   "score": 0.9977274537086487,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9986546039581299,
+    "Sleeves": 0.8437782526016235,
+    "Sleeve cuffs": 0.27647390961647034,
+    "Waistband": 0.48293089866638184,
+    "Skirt": 0.9141965508460999
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 10,
+   "seams": 17,
+   "groups": 2,
+   "issues": [
+    "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups.",
+    "2 paired edges differ greatly in length. Confirm gathering or correct the joins."
+   ]
+  },
+  "blind": "rand_2HQEJ5LVL4",
+  "reference": "rand_2HQEJ5LVL4",
+  "similarity": 0.824,
+  "used": true,
+  "hybrid": {
+   "panels": 17,
+   "seams": 36,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 10,
+  "score9": null,
+  "score11": 41.82,
+  "scoreBlind": 39.964,
+  "scoreHybrid": 39.964,
+  "seams11": [
+   7,
+   17,
+   22
+  ],
+  "seamsHybrid": [
+   6,
+   36,
+   22
+  ]
+ },
+ {
+  "id": "rand_8OMBHBM8MQ",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.00045435020001605153
+    },
+    {
+     "category": "Skirt",
+     "score": 0.0003410149074625224
+    }
+   ],
+   "category": "Top",
+   "score": 0.9992021918296814,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9734644293785095,
+    "Sleeves": 0.9060410261154175,
+    "Sleeve cuffs": 0.26133760809898376,
+    "Waistband": 0.25851935148239136
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 8,
+   "seams": 24,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_33K33OZ01S",
+  "reference": "rand_0UAQ4EFU48",
+  "similarity": 0.8905,
+  "used": false,
+  "hybrid": {
+   "panels": 8,
+   "seams": 24,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 8,
+  "score9": null,
+  "score11": 85.459,
+  "scoreBlind": 62.353,
+  "scoreHybrid": 85.459,
+  "seams11": [
+   24,
+   24,
+   24
+  ],
+  "seamsHybrid": [
+   24,
+   24,
+   24
+  ]
+ },
+ {
+  "id": "rand_76DXD3W8AD",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Legs",
+     "score": 0.011503261514008045
+    },
+    {
+     "category": "Top + skirt",
+     "score": 0.0026748839300125837
+    }
+   ],
+   "category": "Skirt",
+   "score": 0.9857749938964844,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Waistband": 0.5238115787506104,
+    "Skirt": 0.9539326429367065
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 4,
+   "seams": 0,
+   "groups": 4,
+   "issues": [
+    "No reliable joins. Add another view or import a pattern with stitches.",
+    "The pattern separates into 4 groups. 4 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "blind": "rand_4AM6TQUXDP",
+  "reference": "rand_4AM6TQUXDP",
+  "similarity": 0.9073,
+  "used": true,
+  "hybrid": {
+   "panels": 4,
+   "seams": 16,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 4,
+  "score9": null,
+  "score11": 65.05,
+  "scoreBlind": 79.278,
+  "scoreHybrid": 79.278,
+  "seams11": [
+   0,
+   0,
+   16
+  ],
+  "seamsHybrid": [
+   3,
+   16,
+   16
+  ]
+ },
+ {
+  "id": "rand_5DY3AIHCOT",
+  "cnn": {
+   "alternatives": [
+    {
+     "category": "Top + skirt",
+     "score": 0.0005689678364433348
+    },
+    {
+     "category": "Top + legs",
+     "score": 1.3424880762613611e-06
+    }
+   ],
+   "category": "Top",
+   "score": 0.9994295239448547,
+   "threshold": 0.95,
+   "review": false,
+   "views": 4,
+   "parts": {
+    "Bodice": 0.9999173879623413,
+    "Sleeves": 0.9912257790565491,
+    "Sleeve cuffs": 0.6740577220916748,
+    "Hood": 0.26708322763442993,
+    "Waistband": 0.5154747366905212
+   },
+   "multiple": false,
+   "unclear": false
+  },
+  "v9kind": null,
+  "v9panels": 0,
+  "v11": {
+   "panels": 10,
+   "seams": 27,
+   "groups": 1,
+   "issues": []
+  },
+  "blind": "rand_2LUN1VZLYT",
+  "reference": "rand_7FZAQG20A5",
+  "similarity": 0.86,
+  "used": false,
+  "hybrid": {
+   "panels": 10,
+   "seams": 27,
+   "groups": 1,
+   "issues": []
+  },
+  "truth": 12,
+  "score9": null,
+  "score11": 75.463,
+  "scoreBlind": 66.768,
+  "scoreHybrid": 75.463,
+  "seams11": [
+   26,
+   27,
+   42
+  ],
+  "seamsHybrid": [
+   26,
+   27,
+   42
+  ]
+ }
+]

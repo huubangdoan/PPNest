@@ -1,0 +1,47 @@
+<!doctype html><html lang="vi"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Formcut · Phòng thử đồ</title>
+<link rel=stylesheet href=/work.css>
+<script type=importmap>{"imports":{"three":"/3d/three.module.min.js"}}</script>
+<header><div class=brand><svg width=32 height=32 viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#24614f"/><path fill="#eff8ef" d="M7 7h19l-5 5H12v4h8l-5 5h-3v5H7z"/></svg>Formcut</div><span class=crumb>Phòng thử đồ</span><div class=right></div><button id=advanced>Nâng cao</button><button id=new>Dự án mới</button></header>
+<main>
+<nav id=steps><button><i>1</i>Tải ảnh</button><button><i>2</i>Kiểm tra rập <small>Tùy chọn</small></button><button><i>3</i>Số đo</button><button><i>4</i>Thử đồ 3D</button></nav>
+<div class=workspace>
+<aside>
+<section id=s1><h1>Tải ảnh trang phục</h1><p>Chụp một trang phục trên nền trơn. Hệ thống tự nhận diện từ ảnh trước. Thêm góc khác để đối chiếu.</p>
+<div id=photos></div><div id=hints class=recognition aria-live=polite hidden></div>
+<label class=import>Nhập tệp rập<input hidden id=pattern type=file accept=".json"></label>
+<div class=divider>Thử mẫu có sẵn</div>
+<div id=samples><button data-id=photo>Đầm xám</button><button data-id=joined>Đầm ráp eo</button><button data-id=continuous>Đầm liền</button><button data-id=skirt>Chân váy</button><button data-id=top>Áo kiểu</button></div>
+</section>
+<section hidden id=s2><h1>Kiểm tra các mảnh rập</h1><div id=confirmHint class=recognition hidden></div><div id=adjust hidden></div><p id=count></p><div id=problems></div><div id=fixes></div>
+<button id=patternSave>Lưu rập JSON</button><label class=import>Nhập rập đã sửa<input hidden id=replace type=file accept=".json"></label>
+</section>
+<section hidden id=s3><h1>Chọn số đo cơ thể</h1><p>Dùng số đo mẫu hoặc nhập số đo của bạn theo cm.</p>
+<fieldset id=forms><legend>Dáng người</legend>
+<label><input type=radio name=form value=female checked> Nữ</label>
+<label><input type=radio name=form value=male> Nam</label>
+</fieldset>
+<label>Bộ số đo<select id=profile></select></label>
+<div id=fields></div>
+<p>Để trống chiều cao eo để tính tự động. Khi đổi dáng người, rập vẫn giữ nguyên.</p>
+<details><summary>Cách chọn số đo</summary><p><a href="https://burdastyle-assets.s3.amazonaws.com/patterns/print_at_homes/000/006/604/Size_Chart_original.pdf?1519924865=">Bảng mẫu Burda</a> dùng đơn vị cm. <a href="https://www.burdastyle.com/how-to-take-measurements">Số đo nam</a> được ghép với chiều cao mẫu chọn riêng. <a href="https://www.sis.se/en/produkter/clothing-industry/clothes/ss-en-13402-32017/">EN 13402-3</a> quy định khoảng số đo, ví dụ vòng ngực nữ 88 cm thuộc khoảng 86–90 cm, nam 96 cm thuộc khoảng 94–98 cm. Đo chiều cao eo từ sàn. Không có quy đổi cỡ EU chung cho mọi hãng.</p></details></section>
+<section hidden id=s4><h1>Kiểm tra độ vừa</h1><p id=fitnote></p><div id=fitSummary></div>
+<div id=tools hidden><div class=divider>Hiển thị</div><label>Màu vải <input id=dye type=color value="#3a756e"></label>
+<div class=row><label><input id=manToggle checked type=checkbox> Người mẫu</label><label><input id=stitchToggle type=checkbox> Đường may</label></div>
+<div class="row exports"><button id=snapshot>Lưu ảnh PNG</button><button id=glb>Xuất GLB</button></div></div></section>
+<div class=bottom><div role=status id=msg></div><button id=primary class=go>Chọn ảnh mặt trước</button></div>
+</aside>
+<article>
+<div class=top><div><small id=kind11></small><h2 id=title11></h2></div><b id=badge></b></div>
+<div id=screen><div id=stage hidden></div><div id=still></div><div id=busy hidden><div class=ring></div><strong id=progress></strong><p>Vui lòng giữ trang này mở.</p></div></div>
+<div id=bar><div id=camera hidden><button data-view=0>Mặt trước</button><button data-view=90>Bên hông</button><button data-view=180>Mặt sau</button><button data-view=-90>Bên đối diện</button><button id=spin>Xoay tự động</button><button id=reset>Đặt lại</button></div><span id=caption></span></div>
+</article></div>
+</main>
+<dialog id=drawer><div class=top><h2>Nâng cao</h2><button id=close>Đóng</button></div>
+<details id=diag><summary>Kiểm tra đường ráp và độ vừa</summary><pre id=debug></pre></details>
+<details id=inspect><summary>Rập, đường may và đường bao</summary><div id=tabs></div><div id=output></div></details>
+<details id=bench><summary>So sánh 92 mẫu kiểm tra</summary><p id=stats></p><div class=row><a href=/results.csv download>Tải bảng so sánh CSV</a><a href=/metrics.csv download>V10 CSV</a></div><select id=order><option value=id>Thứ tự dữ liệu</option><option value=gain>Tăng nhiều nhất</option><option value=loss>Giảm nhiều nhất</option><option value=best>Điểm cao nhất</option></select><p>Chọn mẫu để xem ảnh và rập dự đoán. Điểm biểu thị độ trùng khớp rập V10 → V11.</p><div id=cases></div></details>
+<details><summary>Nhận diện tự động</summary><p id=pilot></p><a href=/recognition-report download>Tải kết quả và ma trận nhầm lẫn (JSON)</a></details>
+<details><summary>Công cụ và nguồn dữ liệu</summary><p><a href=/editor>Điều chỉnh số đo</a> · <a href=/report>Báo cáo huấn luyện V6</a> · <a href=/profiles.json>Thử nghiệm số đo</a> · <a href=/blind.json>Kiểm tra khôi phục đường may</a></p>
+<p>V11 ước lượng đường may từ đường bao ảnh. Mặt sau, tỉ lệ, đường may khuất và nếp gấp có thể sai. Các ngưỡng kiểm tra đang thử nghiệm. Mô hình cơ thể dựa trên mẫu SMPL của GarmentCode, MPI, CC BY 4.0 theo ghi chú đi kèm.</p></details></dialog>
+<script src=/work.js></script></html>

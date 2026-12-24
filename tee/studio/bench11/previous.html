@@ -1,0 +1,210 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Formcut V11 · Image to pattern</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f2;color:#19332f;font:14px/1.52 system-ui,sans-serif}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:17px 4%;background:#fff;border-bottom:1px solid #dde4df}header b{font-size:21px}small,p{color:#55716b}button,a,input,select{font:inherit;color:inherit}button,a,select{cursor:pointer;padding:8px 13px;border:1px solid #d7e0dc;background:white;border-radius:8px;text-decoration:none;font-weight:550}button:hover,a:hover,.selected{background:#ddf2ed}.go{background:#116354;color:white}.go:hover{background:#184a42}main{margin:24px auto;width:min(94%,1440px)}h1,h2,h3,p{margin:5px 0 12px}h1{font-size:30px;letter-spacing:-1px}h2{font-size:19px}.grid,.scores,.gallery,.photos{display:grid;gap:12px}.grid{grid-template-columns:296px minmax(0,1fr);align-items:start}.scores,.photos{grid-template-columns:repeat(4,minmax(0,1fr));margin:15px 0}.scores div,section,aside,dialog{background:white;padding:17px;border:1px solid #dde4df;border-radius:14px}.scores strong{display:block;font-size:23px}#cases{overflow:auto;max-height:70vh}#cases button{font-size:13px;display:flex;justify-content:space-between;width:100%;border:none;padding:11px 7px}input,select{max-width:100%}select{width:100%}.gallery{grid-template-columns:repeat(auto-fit,minmax(min(172px,100%),1fr))}article,.photos label{overflow:hidden;background:#f7f8f7;border-radius:10px;padding:12px;text-align:center;overflow-wrap:anywhere}.photos label{cursor:pointer;border:1px dashed #b4c7c2}.photos img,article img,article svg{display:block;width:100%;height:160px;object-fit:contain;margin:6px auto}.photos label:hover{background:#edf7f4}.notice{color:#7d471e;background:#fff5e5;padding:12px;border-radius:9px;margin:12px 0}.bar{justify-content:flex-start;margin:15px 0}summary{cursor:pointer;font-weight:600}details{margin:15px 0}dialog::backdrop{background:#0d302b80}.pad{padding:16px}.go:disabled{opacity:.5}#msg{color:#914a2d}.muted{color:#647b73;font-size:13px}#cases span{font-variant-numeric:tabular-nums}.score{font-size:16px;color:#196857}#stats{margin-top:20px}
+@media(max-width:1030px){.grid{grid-template-columns:1fr}#cases{max-height:145px}.scores,.photos{grid-template-columns:1fr 1fr}.scores strong{font-size:18px}.photos img{height:120px}section,aside{padding:11px}}
+</style>
+<header><b>◩ &nbsp; Formcut <small>V11</small></b><nav class=row><a href="/v10">V10 results</a><a href="/results.csv" download>Comparison CSV ↓</a><button class=go onclick="fresh()">+ New photos</button></nav></header>
+<main><h1>Image to sewing pattern</h1><p>Four-view benchmark · GarmentCodeData · 752 training designs / 117 validation / 92 test</p>
+<div class=scores id=stats></div>
+<div class=grid><aside><button style="width:100%" onclick="pick('photo')">Try the slate dress ↗</button>
+<h3 style="margin-top:18px">Test garments</h3>
+<select id=order aria-label="Sort results"><option value="id">Dataset order</option><option value="gain">Largest gains</option><option value="loss">Largest declines</option><option value="best">Highest V11 score</option></select>
+<p class=muted>ID &nbsp; · &nbsp; Pattern overlap V10 → V11</p><div id=cases></div>
+</aside><section><div class=row><h2 id=title11></h2><div class=row><button onclick="fresh()">Clear inputs</button><button class=go id=run>Predict pattern</button></div></div>
+<div id=photos class=photos></div><p id=hint></p><div role=status id=msg></div>
+<div id=result hidden>
+<div class="row bar"><button class=go onclick="fittingRoom()">3D fitting room</button><button onclick="bodyFit()">Check body fit</button><button onclick="saveDraft()">Download pattern JSON</button></div>
+<div id=status11></div><div id=warning class=notice></div><div class="row bar" id=tabs></div><div id=output></div>
+</div>
+<details><summary>How to read these results</summary>
+<p>Images are segmented on a plain background and normalized. The CNN learns panel presence, dimensions, edge types and stitch pairs. Regression in the learned image space estimates curve controls and assembly positions. Names are training annotation identifiers. No category selector is involved.</p>
+<p>Pattern overlap uses V10 area-weighted IoU with physical scale, anonymous alignment and penalties for unmatched pieces. Visual overlap averages four normalized silhouette IoUs after Warp simulation. V11 uses the V9 form with the predicted stitch graph. V10 positioned separate blocks. The fit check uses a separate body model.</p>
+<p>Seam F1 checks predicted panel IDs, edge indices and orientation against original stitching. The V10 blind seam experiment started with ground-truth pieces, so its scores are separate. Scores on individual predicted pieces are uncalibrated. A single view cannot establish scale, back construction or internal seams.</p></details></section></div></main>
+<script type="importmap">{"imports":{"three":"/3d/three.module.min.js"}}</script>
+<style>
+#fitting{width:1080px;max-width:96vw;max-height:96vh;overflow:auto;padding:0}
+#fitting header{height:auto;padding:14px 20px;gap:10px}
+#viewport{height:min(63vh,690px);min-height:320px;background:radial-gradient(ellipse at 45% 38%,#fffdfa,#eee9e3 73%,#e1dcd6);cursor:grab}
+#viewport:active{cursor:grabbing}
+#fitting .row{flex-wrap:wrap;gap:8px}#fitting button{padding:8px 11px}#fitting label{margin:0}
+#wait3{padding:20px;color:#8c4826}#meshStats{font-size:12px;color:#466077}#dye{height:34px;width:48px;padding:3px;vertical-align:middle}
+</style>
+<dialog id=fitting>
+<header class="row between"><div><h2>3D fitting room · current pattern</h2><small><span id=info8></span> · Warp CPU · drag to rotate, pinch or scroll to zoom</small></div><div class="row"><button onclick="fitting.close()">Close</button></div></header>
+<div id=wait3 role=status></div>
+<div id=loaded3 hidden>
+<div id=viewport></div>
+<div class="pad">
+<div class="row between"><div class=row><button data-angle=0>Front</button><button data-angle=90>Side</button><button data-angle=180>Back</button><button data-angle=-90>Other side</button><button id=spin>Auto rotate</button></div>
+<div class=row><label>Fabric <input type=color id=dye value="#e5a696"></label><label><input type=checkbox checked id=manToggle> Form</label><label><input type=checkbox checked id=stitchToggle> Seams</label></div></div>
+<div class="row between" style="margin-top:12px"><div id=meshStats></div><div class=row><button id=snapshot>Save PNG</button><button class=primary id=glb>Download GLB</button></div></div>
+<small>V9 fixed form · Predicted sewing graph · Unconnected pieces may fall. Review all seams before use.</small>
+</div></div></dialog>
+<script>
+function outline(p){
+ let all=[...(p.a||[]),...(p.b||[])],r=Math.max(...all.flat().map(Math.abs))*1.07
+ const poly=(v,c)=>v?'<polygon fill="'+c+'" points="'+v.join(' ')+'"/>':''
+ return '<svg viewBox="'+[-r,-r,2*r,2*r].join(' ')+'"><defs><clipPath id="mask'+p.i+'">'+poly(p.a,'black')+'</clipPath></defs>'+poly(p.a,'#de813e')+poly(p.b,'#6b66b9')+'<g clip-path="url(#mask'+p.i+')">'+poly(p.b,'#2b8374')+'</g></svg>'
+}
+const $=id=>document.getElementById(id),views=['front','back','left','right'],pct=x=>x==null?'Unavailable':x.toFixed(1)+'%',sum=(rows,k)=>rows.reduce((a,r)=>a+(r[k]||0),0)
+let rows=[],active='',images={},data,revision=0
+async function api(url,payload){
+ const r=await fetch(url,payload?{method:'POST',body:JSON.stringify(payload)}:{})
+ if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||'Could not load this example.')
+ return r.json()
+}
+function cases(){
+ let a=rows.slice(),mode=$('order').value
+ if(mode!=='id')a.sort((a,b)=>mode==='best'?b.pattern11-a.pattern11:((b.pattern11-b.pattern10)-(a.pattern11-a.pattern10))*(mode==='gain'?1:-1))
+ $('cases').innerHTML=a.map(r=>'<button class="'+(r.id===active?'selected':'')+'" onclick="pick(\''+r.id+'\')">'+r.id.slice(5)+'<span>'+pct(r.pattern10)+' → '+pct(r.pattern11)+'</span></button>').join('')
+}
+$('order').onchange=cases
+function photos(){
+ $('photos').innerHTML=views.map(k=>'<label>'+k.toUpperCase()+'<input hidden type=file accept="image/*" onchange="changeView(this,\''+k+'\')">'+(images[k]?'<img src="'+images[k]+'" alt="'+k+' input">Replace':'<div style="padding:32px 0">+ Add photo</div>')+'</label>').join('')
+ $('hint').textContent='Use one view per image against a plain background. Front required for new predictions. Click a view to replace it.'
+}
+function reset(key){
+ revision++;active=key;data=null;$('result').hidden=true;$('msg').textContent='';$('run').disabled=false;cases()
+ $('title11').textContent=key==='photo'?'Slate dress · front only':key||'New photos'
+}
+function fresh(){reset('');images={};photos()}
+function readFile(file){return new Promise((ok,no)=>{let reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=no;reader.readAsDataURL(file)})}
+async function changeView(input,k){
+ if(!input.files.length)return
+ const prev=images
+ const file=input.files[0]
+ if(!['image/png','image/jpeg','image/webp','image/avif','image/bmp'].includes(file.type)){$('msg').textContent='Use a PNG, JPEG, WebP, AVIF or BMP photo.';return}
+ const val=await readFile(file)
+ if(images!==prev)return
+ reset('');images[k]=val;photos()
+}
+async function pick(key){
+ reset(key);let seq=revision
+ images=key==='photo'?{front:'/example.jpg'}:Object.fromEntries(views.map(k=>[k,'/case/'+key+'/'+k+'.png']))
+ photos()
+ try{const r=await api('/run/'+key);if(seq!==revision)return;data=r;render()}catch(e){if(seq===revision)$('msg').textContent=e.message}
+}
+$('run').onclick=async()=>{
+ const seq=++revision;$('run').disabled=true;$('msg').textContent='Predicting contours and edge pairs…'
+ try{
+ const payload={}
+ for(let [k,v] of Object.entries(images))payload[k]=v.startsWith('/')?await readFile(await (await fetch(v)).blob()):v
+ const next=await api('/predict',payload)
+ if(seq!==revision)return
+ if(data?.record&&sameGraph(data.draft.pattern,next.draft.pattern))$('msg').textContent='Reproduced the saved graph from images alone.'
+ else{data=next;$('msg').textContent='Updated prediction · Benchmark scores apply only to saved runs.'}
+ render()
+ }catch(e){if(seq===revision)$('msg').textContent=e.message}finally{if(seq===revision)$('run').disabled=false}
+}
+function sameGraph(a,b){
+ if(typeof a==='number')return typeof b==='number'&&Math.abs(a-b)<.001
+ if(a&&typeof a==='object')return b&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>sameGraph(a[k],b[k]))
+ return a===b
+}
+function render(){
+ $('result').hidden=false
+ const r=data.record,{panels,stitches}=data.draft.pattern
+ const used=new Set(stitches.flatMap(s=>s.slice(0,2).map(a=>a.panel)))
+ const curves=Object.values(panels).reduce((n,p)=>n+p.edges.filter(e=>e.curvature).length,0)
+ $('status11').innerHTML='<b>'+data.paths.length+' panels · '+curves+' curved edges · '+stitches.length+' stitch pairs</b>'+(r?'<p class=score>Pattern '+pct(r.pattern10)+' → '+pct(r.pattern11)+' &nbsp; / &nbsp; Visual '+pct(r.visual10)+' → '+pct(r.visual11)+'</p><p>'+r.correct+' correct of '+r.proposed+' predicted stitches · '+r.actual+' original stitches · '+r.original+' original pieces</p>':'')
+ const weak=Object.values(data.draft.evidence.panel_and_schema).filter(([a,b])=>Math.min(a,b)<.5).length
+ $('warning').textContent=(Object.keys(images).length<4?'Missing views. Hidden seams, back shape and folds are hypotheses. ':'')+(used.size<data.paths.length?'Incomplete assembly. Detached panels make the 3D result unreliable. ':'')+(data.paths.length-used.size)+' pieces without stitch links · '+weak+' low-scoring boundaries. Review dimensions, openings and connections before cutting. '+(r?.stats?.error||'')
+ $('tabs').innerHTML=(r?['Pattern V11','Pattern V10','Visual comparison']:[]).concat(['Observed outlines','Predicted pieces','Stitches']).map(k=>'<button onclick="showTab(this)">'+k+'</button>').join('')
+ showTab($('tabs').firstChild)
+}
+// Display normalized image evidence independently of learned garment annotations.
+async function contours(){
+ const seq=revision
+ const charts=await Promise.all(Object.entries(images).map(async ([name,src])=>{
+  const img=new Image();img.src=src;await img.decode()
+  const canvas=document.createElement('canvas'),f=480/Math.max(img.width,img.height)
+  const w=canvas.width=Math.max(1,Math.round(img.width*f)),h=canvas.height=Math.max(1,Math.round(img.height*f))
+  const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,w,h)
+  const pixels=ctx.getImageData(0,0,w,h).data
+  const gray=(x,y)=>{const i=4*(y*w+x);return .299*pixels[i]+.587*pixels[i+1]+.114*pixels[i+2]}
+  let border=[]
+  for(let x=0;x<w;x++)border.push(gray(x,0),gray(x,h-1))
+  for(let y=0;y<h;y++)border.push(gray(0,y),gray(w-1,y))
+  border.sort((a,b)=>a-b)
+  const bg=border[w+h],mask=new Uint8Array(w*h)
+  let l=w,r=-1,t=h,b=-1
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(Math.abs(gray(x,y)-bg)>65){
+   mask[y*w+x]=1;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)
+  }
+  if(b<=t||r<=l)return '<article>Outline unavailable</article>'
+  const height=b-t+1,width=r-l+1
+  let intersection=0,union=0,path='',splitRows=0
+  const spans=[]
+  for(let y=t;y<=b;y++){
+   let first=r,last=l,runs=0,start=-1
+   for(let x=l;x<=r;x++){
+    const m=mask[y*w+x],opp=mask[y*w+r+l-x]
+    intersection+=m&opp;union+=m|opp
+    if(m){
+     first=Math.min(first,x);last=Math.max(last,x)
+     if(start<0)start=x
+    }
+    if(start>=0&&(!m||x===r)){
+     const size=x-start+m
+     if(size>=.03*width)runs++
+     path+='M'+start+' '+y+'h'+size;start=-1
+    }
+   }
+   if(runs>1)splitRows++
+   spans.push(Math.max(0,last-first+1))
+  }
+  const bands=[.1,.3,.5,.7,.9].map(u=>{
+   let i=Math.round((height-1)*u)
+   return '<tr><td>'+Math.round(100*u)+'%</td><td>'+pct(spans[i]/height*100)+'</td><td data-ratio="'+spans[i]/height+'">—</td></tr>'
+  }).join('')
+  return '<article><b>'+name.toUpperCase()+'</b><svg style="height:270px" viewBox="'+[l-4,t-4,width+8,height+8].join(' ')+'"><path d="'+path+'" fill="none" stroke="#27766d" stroke-width="1.1"/><path stroke="#efa74b" stroke-width="1.4" stroke-dasharray="5 3" d="M'+((r+l+1)/2)+' '+t+'v'+height+'"/>'+[.1,.3,.5,.7,.9].map(u=>'<path d="M'+l+' '+(t+height*u)+'h'+width+'" stroke="#a8e0ca"/>').join('')+'</svg><b>'+pct(100*intersection/union)+' mirror overlap</b><p>'+pct(100*splitRows/height)+' of rows have separated regions</p><table style="width:100%"><tr><th>Down</th><th>Span / height</th><th>cm</th></tr>'+bands+'</table></article>'
+ }))
+ if(seq!==revision||!$('trace11'))return
+ $('trace11').innerHTML=charts.join('')
+ const scale=$('scale11')
+ scale.oninput=()=>document.querySelectorAll('#trace11 [data-ratio]').forEach(el=>el.textContent=scale.valueAsNumber>0?(scale.valueAsNumber*el.dataset.ratio).toFixed(1):'—')
+}
+
+function showTab(b){
+ for(let x of $('tabs').children)x.classList.toggle('selected',x===b)
+ const key=b.textContent,r=data.record,d=data.draft,out=$('output')
+ if(key==='Observed outlines'){
+  out.innerHTML='<p>Measured silhouette spans at five heights. Separated regions can indicate openings, branches or background gaps. Front overlap cannot confirm hidden seams. Enter the known projected height to estimate flat image spans. These measurements exclude depth, stretch and seam allowances.</p><label>Projected height (cm) <input type=number min=1 step=.1 id=scale11 placeholder="Optional"></label><div class=gallery id=trace11></div>'
+  contours().catch(()=>{if($('trace11'))$('trace11').textContent='Could not measure these views.'})
+  return
+ }
+ if(key==='Stitches'){
+  out.innerHTML='<p>Panel and zero-based edge number · Uncalibrated link score</p>'+d.pattern.stitches.map((s,i)=>'<div style="border-top:1px solid #ddd;padding:8px">'+s.slice(0,2).map(x=>x.panel+' #'+x.edge).join(' ↔ ')+' &nbsp; '+pct(100*d.evidence.seams[i])+'</div>').join('')
+  return
+ }
+ let cards=[]
+ if(key==='Predicted pieces'){
+  cards=data.paths.map(({name,points})=>{
+   let [w,h]=[0,1].map(i=>points.map(p=>p[i])),x=Math.min(...w),y=Math.min(...h),a=Math.max(...w)-x,c=Math.max(...h)-y
+   return '<article><svg viewBox="'+[x-6,-y-c-6,a+12,c+12].join(' ')+'"><polygon transform="scale(1 -1)" fill="#c2e6dd" stroke="#176959" vector-effect="non-scaling-stroke" points="'+points.join(' ')+'"/></svg><b>'+name+'</b><br>'+Math.round(a)+' × '+Math.round(c)+' mm<br>Presence / boundary<br>'+d.evidence.panel_and_schema[name].map(z=>pct(100*z)).join(' / ')+'</article>'
+  })
+ }else if(key==='Visual comparison'){
+  cards=views.map((v,i)=>'<article><b>'+v+'</b><img src="'+images[v]+'">'+[data.before,r].map((z,j)=>z.views[i]?'<img src="data:image/png;base64,'+z.views[i].image+'">V'+(10+j)+' · '+pct(z.views[i].score):'<p>Simulation unavailable</p>').join('')+'</article>')
+ }else cards=(key==='Pattern V10'?data.before:r).pairs.map((p,i)=>'<article>'+outline({...p,i})+'<b>'+pct(p.score)+'</b><br>'+(p.original||'Extra piece')+'<br>'+(p.draft||'Missing piece')+'</article>')
+ out.innerHTML=(key==='Predicted pieces'?'<p>Estimated bounding dimensions · Each piece zoomed independently</p>':'<p><b style="color:#2b8374">Overlap</b> · <b style="color:#ae5d24">Original only</b> · <b style="color:#6b66b9">Prediction only</b></p>')+'<div class=gallery>'+cards.join('')+'</div>'
+}
+function download(text,type,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+function saveDraft(){download(JSON.stringify(data.draft,null,2),'application/json',(active||'prediction')+'-V11.json')}
+function bodyFit(){sessionStorage.setItem('formcut10',JSON.stringify(data.draft));window.open('/assembly?current=1','_blank')}
+async function fittingRoom(){
+ const f=$('fitting');f.showModal();$('loaded3').hidden=true;$('wait3').hidden=false;$('wait3').textContent='Sewing predicted edges on the V9 form…'
+ try{
+ const [module,mesh]=await Promise.all([import('/3d/view.js'),api('/preview11',data.draft)])
+ if(!f.open)return
+ $('loaded3').hidden=false;module.display(mesh);$('wait3').hidden=true
+ }catch(e){$('loaded3').hidden=true;$('wait3').textContent=e.message}
+}
+api('/summary.json').then(a=>{
+ rows=a;const n=a.length,ok=a.filter(r=>r.visual11!=null),wins=a.filter(r=>r.pattern11>r.pattern10).length
+ const mean=(rows,k)=>pct(sum(rows,k)/rows.length)
+ $('stats').innerHTML=[['Pattern · '+n+' cases',mean(a,'pattern10')+' → '+mean(a,'pattern11')],['Higher pattern overlap',wins+' / '+n],['Visual · '+ok.length+' paired renders',mean(ok,'visual10')+' → '+mean(ok,'visual11')],['Direct stitch F1',pct(200*sum(a,'correct')/(sum(a,'proposed')+sum(a,'actual')))]].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')
+ $('stats').insertAdjacentHTML('afterend','<p>'+ (n-ok.length)+' simulations unavailable. Counting failures as zero gives '+mean(a,'visual10')+' → '+mean(a,'visual11')+' across all '+n+'.</p>')
+ pick(location.hash==='#photo'?'photo':a[0].id)
+}).catch(e=>$('msg').textContent=e.message)
+</script></html>

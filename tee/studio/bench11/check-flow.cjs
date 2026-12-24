@@ -1,0 +1,45 @@
+const {chromium}=require('playwright'),fs=require('fs')
+;(async()=>{
+ const b=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+ try{
+ const p=await b.newPage({viewport:{width:1200,height:810}})
+ const base='http://127.0.0.1:8775'
+ p.setDefaultTimeout(30000)
+ p.on('pageerror',e=>console.log('Error',e.message))
+ const wait=async()=>p.locator('#busy').waitFor({state:'hidden'})
+ const click=async s=>{await p.locator(s).click();await wait()}
+ const shot=async name=>{await p.screenshot({path:'bench11/evidence/'+name+'.jpg',quality:86});console.log(name,await p.locator('#badge').textContent(),await p.locator('#msg').textContent())}
+ await p.goto(base)
+ await p.locator('#photos input').first().setInputFiles(process.env.HOME+'/Downloads/311001slate-1660259598.jpg')
+ await p.locator('#photos img').waitFor()
+ await click('#primary')
+ await p.locator('#problems').filter({hasText:'5 groups'}).waitFor()
+ await shot('uploaded-slate')
+ await click('#new');await click('[data-id=joined]');await click('#primary')
+ await p.locator('#profile').selectOption('Mismatch')
+ await shot('measurements')
+ await click('#primary');await shot('mismatch')
+ if(await p.isVisible('#camera'))throw Error('Expected failed fit to be blocked')
+ await p.goto(base+'/?id=rand_2C2MCFXST8')
+ await click('button[onclick="extraPairs()"]')
+ await p.getByText(/Trying 12 extra/).waitFor()
+ await click('#primary');await click('#primary')
+ await shot('suggested')
+ await p.locator('#camera').waitFor()
+ await click('#spin');await click('#reset');await click('[data-view="90"]')
+ await shot('side')
+ await click('#new')
+ await p.locator('#photos input').first().setInputFiles('/tmp/formcut-qa/pink-view.png')
+ await p.locator('#photos img').waitFor()
+ await click('#primary');await shot('pink-review')
+ if(await p.locator('#primary').textContent()==='Choose body size'){
+  await click('#primary')
+  await p.locator('#profile').selectOption('Regular')
+  await click('#primary');await shot('pink-result')
+ }
+ await click('#new')
+ await p.locator('#photos input').first().setInputFiles({name:'broken.jpg',mimeType:'image/jpeg',buffer:Buffer.from('bad image')})
+ await p.locator('#photos img').waitFor({state:'attached'})
+ await click('#primary');await shot('bad-image')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

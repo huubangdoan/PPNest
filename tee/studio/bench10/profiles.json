@@ -1,0 +1,338 @@
+[
+  {
+    "split": false,
+    "profile": "Petite",
+    "stats": {
+      "panels": 2,
+      "explicit": 6,
+      "inferred": 0,
+      "ambiguous": 0,
+      "inside": 0,
+      "strain": 8.85,
+      "placement": "supplied",
+      "nodes": 2339
+    },
+    "fit": {
+      "target": [
+        160,
+        84,
+        66,
+        90,
+        57
+      ],
+      "measured": [
+        160.0,
+        84.0,
+        66.0,
+        90.0,
+        57.0
+      ],
+      "levels": [
+        1196.3374226285052,
+        1008.2037150377323,
+        834.541831107788
+      ],
+      "ease": [
+        8.5,
+        20.3,
+        4.3
+      ],
+      "sampleHits": 0,
+      "pass": true
+    }
+  },
+  {
+    "split": false,
+    "profile": "Regular",
+    "stats": {
+      "panels": 2,
+      "explicit": 6,
+      "inferred": 0,
+      "ambiguous": 0,
+      "inside": 0,
+      "strain": 9.14,
+      "placement": "supplied",
+      "nodes": 2339
+    },
+    "fit": {
+      "target": [
+        168,
+        88,
+        70,
+        94,
+        60
+      ],
+      "measured": [
+        168.0,
+        88.0,
+        70.0,
+        94.0,
+        60.0
+      ],
+      "levels": [
+        1256.1542937599306,
+        1058.6139007896188,
+        876.2689226631774
+      ],
+      "ease": [
+        6.6,
+        15.5,
+        2.0
+      ],
+      "sampleHits": 0,
+      "pass": true
+    }
+  },
+  {
+    "split": false,
+    "profile": "Tall",
+    "stats": {
+      "panels": 2,
+      "explicit": 6,
+      "inferred": 0,
+      "ambiguous": 0,
+      "inside": 0,
+      "strain": 12.22,
+      "placement": "supplied",
+      "nodes": 2339
+    },
+    "fit": {
+      "target": [
+        176,
+        96,
+        78,
+        102,
+        62
+      ],
+      "measured": [
+        176.0,
+        96.0,
+        78.0,
+        102.0,
+        62.0
+      ],
+      "levels": [
+        1315.9711648913558,
+        1109.0240865415055,
+        917.9960142185668
+      ],
+      "ease": [
+        -1.7,
+        8.7,
+        -4.0
+      ],
+      "sampleHits": 0,
+      "pass": false
+    }
+  },
+  {
+    "split": false,
+    "profile": "Mismatch",
+    "stats": {
+      "panels": 2,
+      "explicit": 6,
+      "inferred": 0,
+      "ambiguous": 0,
+      "inside": 4,
+      "strain": 42.38,
+      "placement": "supplied",
+      "nodes": 2339
+    },
+    "fit": {
+      "target": [
+        168,
+        122,
+        104,
+        128,
+        62
+      ],
+      "measured": [
+        168.0,
+        122.0,
+        104.0,
+        128.0,
+        62.0
+      ],
+      "levels": [
+        1256.1542937599306,
+        1058.6139007896188,
+        876.2689226631774
+      ],
+      "ease": [
+        -26.6,
+        -16.3,
+        -28.8
+      ],
+      "sampleHits": 110,
+      "pass": false
+    }
+  },
+  {
+    "split": true,
+    "profile": "Petite",
+    "stats": {
+      "panels": 4,
+      "explicit": 8,
+      "inferred": 0,
+      "ambiguous": 0,
+      "inside": 0,
+      "strain": 8.95,
+      "placement": "supplied",
+      "nodes": 2352
+    },
+    "fit": {
+      "target": [
+        160,
+        84,
+        66,
+        90,
+        57
+      ],
+      "measured": [
+        160.0,
+        84.0,
+        66.0,
+        90.0,
+        57.0
+      ],
+      "levels": [
+        1196.3374226285052,
+        1008.2037150377323,
+        834.541831107788
+      ],
+      "ease": [
+        8.0,
+        20.3,
+        4.3
+      ],
+      "sampleHits": 0,
+      "pass": true
+    }
+  },
+  {
+    "split": true,
+    "profile": "Regular",
+    "stats": {
+      "panels": 4,
+      "explicit": 8,
+      "inferred": 0,
+      "ambiguous": 0,
+      "inside": 0,
+      "strain": 9.33,
+      "placement": "supplied",
+      "nodes": 2352
+    },
+    "fit": {
+      "target": [
+        168,
+        88,
+        70,
+        94,
+        60
+      ],
+      "measured": [
+        168.0,
+        88.0,
+        70.0,
+        94.0,
+        60.0
+      ],
+      "levels": [
+        1256.1542937599306,
+        1058.6139007896188,
+        876.2689226631774
+      ],
+      "ease": [
+        5.8,
+        15.7,
+        2.0
+      ],
+      "sampleHits": 0,
+      "pass": true
+    }
+  },
+  {
+    "split": true,
+    "profile": "Tall",
+    "stats": {
+      "panels": 4,
+      "explicit": 8,
+      "inferred": 0,
+      "ambiguous": 0,
+      "inside": 0,
+      "strain": 12.04,
+      "placement": "supplied",
+      "nodes": 2352
+    },
+    "fit": {
+      "target": [
+        176,
+        96,
+        78,
+        102,
+        62
+      ],
+      "measured": [
+        176.0,
+        96.0,
+        78.0,
+        102.0,
+        62.0
+      ],
+      "levels": [
+        1315.9711648913558,
+        1109.0240865415055,
+        917.9960142185668
+      ],
+      "ease": [
+        -1.9,
+        8.7,
+        -3.9
+      ],
+      "sampleHits": 0,
+      "pass": false
+    }
+  },
+  {
+    "split": true,
+    "profile": "Mismatch",
+    "stats": {
+      "panels": 4,
+      "explicit": 8,
+      "inferred": 0,
+      "ambiguous": 0,
+      "inside": 4,
+      "strain": 41.82,
+      "placement": "supplied",
+      "nodes": 2352
+    },
+    "fit": {
+      "target": [
+        168,
+        122,
+        104,
+        128,
+        62
+      ],
+      "measured": [
+        168.0,
+        122.0,
+        104.0,
+        128.0,
+        62.0
+      ],
+      "levels": [
+        1256.1542937599306,
+        1058.6139007896188,
+        876.2689226631774
+      ],
+      "ease": [
+        -26.4,
+        -16.2,
+        -28.3
+      ],
+      "sampleHits": 138,
+      "pass": false
+    }
+  }
+]

@@ -1,0 +1,27 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Formcut · 3D assembly</title>
+<script type=importmap>{"imports":{"three":"/3d/three.module.min.js"}}</script>
+<style>*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui;color:#183532;background:#eff3f1}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{background:white;border-bottom:1px solid #d5dfdc;padding:15px 4%}header b{font-size:19px}
+main{max-width:1480px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 365px;gap:16px;padding:18px 3%}
+aside,section{background:white;border-radius:16px;border:1px solid #dce6e1;min-width:0;overflow:hidden}aside,.pad{padding:16px}
+#stage{height:65vh;min-height:360px;background:radial-gradient(ellipse,#fffefa,#e3dfda);cursor:grab}
+h2,h3,p{margin:4px 0 12px}small,p{color:#55716c;font-size:12px}a,button,select,input{color:inherit;font:inherit;font-size:13px;padding:8px 10px;border:1px solid #ccd8d3;border-radius:8px;background:white;text-decoration:none;max-width:100%}button,a,select{cursor:pointer}button:hover,a:hover{border-color:teal}#sew{width:100%;font-weight:650;background:#096a5e;color:white;padding:11px}button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}label{font-size:12px}label input[type=number]{width:100%}input[type=color]{padding:2px;width:42px;height:30px;vertical-align:middle}
+#status{font-weight:600;margin-top:12px}#fit{margin:10px 0;padding:12px;border-radius:10px;background:#e6f3ec}.bad{background:#fff0da!important;color:#7b411d}summary{cursor:pointer}details{margin:14px 0}a.source{padding:0;border:0;color:#1a7069;text-decoration:underline;font-size:12px}#evidence{white-space:pre-wrap;font-size:11px;overflow-wrap:anywhere;max-height:185px;overflow:auto}table{width:100%;font-size:12px;text-align:left}td{padding:4px 0}#fit:empty{display:none}
+@media(max-width:850px){main{display:block}aside{margin-top:12px}#stage{height:54vh}}</style>
+<header><b>◩ Formcut &nbsp; / &nbsp; 3D assembly</b><div class=row><a href="/">92 results</a><a href="/studio">Pattern studio</a></div></header>
+<main><section><div class="pad row"><b id=name10>Stitched pattern</b><small>Drag to orbit · Scroll to zoom</small></div>
+<div id=stage></div><div class=pad><div class=row><div class=row><button id=front>Front</button><button id=back>Back</button><button id=side>Side</button><button id=rotate>Rotate</button></div><label>Fabric <input id=dye type=color value="#397e79"></label><label><input type=checkbox id=lines checked> Seams</label><button id=save>Save PNG</button></div>
+<div id=status role=status>Loading the pattern…</div><details><summary>Seam evidence</summary><pre id=evidence></pre></details>
+<small>Human mesh adapted from the GarmentCode <a class=source href="https://smpl.is.tue.mpg.de/">SMPL average female</a> example by MPI, under <a class=source href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> per the bundled attribution. Custom segmentation-based rig, body profiles and opaque base layer. Static fitting pose.</small></div></section>
+<aside><h3>Pattern source</h3><div class=row><button id=continuous>Continuous dress</button><button id=joined>Waist seam dress</button></div>
+<p></p><input id=file type=file accept=".json"><p>GarmentCode JSON with ordered seam lines. Supplied stitches take precedence. Omit the stitches field for automatic suggestions. Mark intentional openings with open on the edge.</p>
+<label><input type=checkbox id=blind> Blind test · ignore stitches and placements</label>
+<h3 style="margin-top:15px">Body measurements · cm</h3>
+<select id=profile><option>Petite</option><option selected>Regular</option><option>Tall</option><option>Mismatch</option></select>
+<div class=grid id=inputs></div><button id=sew>Sew on this body</button>
+<div id=fit></div>
+<details><summary>Fit checks and sources</summary><p>Experimental screen. Pass requires no sampled body hits, p95 absolute edge strain at most 15%, no ambiguous suggested seams, dimensions within 1 cm and nonnegative estimated ease. Thresholds are project choices. Ease uses seam-line lengths at horizontal body sections. Layered pieces and open cuts can distort it. No seam allowances added. Cloth self-collision is not simulated.</p>
+<p>Profiles use selected <a class=source href="https://burdastyle-assets.s3.amazonaws.com/patterns/print_at_homes/000/006/604/Size_Chart_original.pdf?1519924865=">Burda measurements</a>. <a class=source href="https://www.sis.se/en/produkter/clothing-industry/clothes/ss-en-13402-32017/">EN 13402-3</a> concerns body measurement intervals. These are example bodies, not universal EU size mappings. Arm length uses a shoulder-to-wrist proxy.</p></details>
+<details><summary>Eight dress trials</summary><table id=tests></table></details></aside></main>
+<script type=module src=/avatar.js></script></html>
