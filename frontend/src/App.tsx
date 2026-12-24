@@ -104,7 +104,17 @@ export function App() {
 
       const dbOrders = dbItems.map(mapDbOutputToOrder);
       setOrders((prev) => {
-        const merged = [...dbOrders];
+        const merged = dbOrders.map((dbOrder) => {
+          const known = prev.find((order) => order.id === dbOrder.id);
+          return known
+            ? {
+                ...dbOrder,
+                title: known.title,
+                customer: known.customer,
+                inputJson: known.inputJson,
+              }
+            : dbOrder;
+        });
         for (const existing of prev) {
           const dup = merged.some(
             (m) => m.id === existing.id || m.title === existing.title
@@ -138,7 +148,7 @@ export function App() {
     input: NestingInputJson,
     fabricType: FabricType
   ) => {
-    setNestingSeedInput(input);
+    setNestingSeedInput({ ...input });
     setNestingSeedFabric(fabricType);
     setActiveWorkspace("nesting");
   };
@@ -218,6 +228,7 @@ export function App() {
             orders={orders}
             onNavigate={setActiveWorkspace}
             onOpenOrder={handleOpenOrder}
+            onOpenInNesting={handleOpenInNesting}
           />
         ),
         nesting: (
