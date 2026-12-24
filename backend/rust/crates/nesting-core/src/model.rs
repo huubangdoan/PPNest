@@ -188,6 +188,22 @@ pub fn parse_instance_with_default_sheet(
     })
 }
 
+fn parse_angle_policy(value: Option<&Value>, id: &str) -> Result<AnglePolicy, String> {
+    let Some(value) = value else {
+        return Ok(AnglePolicy::Free);
+    };
+    let degrees = value
+        .as_array()
+        .filter(|list| !list.is_empty())
+        .ok_or_else(|| format!("piece {id}: allowedAngles must be a non-empty array"))?;
+    let mut angles = Vec::with_capacity(degrees.len());
+    for degree in degrees {
+        let angle = parse_finite_f64(degree, &format!("piece {id}: allowedAngles"))?;
+        angles.push(angle.to_radians().rem_euclid(2.0 * PI));
+    }
+    Ok(AnglePolicy::Discrete(angles))
+}
+
 fn parse_piece(p_val: &Value) -> Result<PieceType, String> {
     let p = p_val
         .as_object()
@@ -281,6 +297,7 @@ fn parse_piece(p_val: &Value) -> Result<PieceType, String> {
         .fold(0.0_f64, f64::max);
     let pole = pole_of_inaccessibility(&clean_local);
     let hull_angles = candidate_angles(&clean_local);
+    let angle_policy = parse_angle_policy(p.get("allowedAngles"), &id)?;
 
     Ok(PieceType {
         id,
@@ -296,7 +313,7 @@ fn parse_piece(p_val: &Value) -> Result<PieceType, String> {
         enclosing_radius,
         pole,
         hull_angles,
-        angle_policy: AnglePolicy::Free,
+        angle_policy,
     })
 }
 
