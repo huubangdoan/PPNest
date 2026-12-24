@@ -1,0 +1,1758 @@
+{
+ "bench11/patterns/rand_04ANOD2PBA.json": {
+  "ready": true,
+  "repair": null,
+  "issues": [],
+  "groups": 1,
+  "stats": {
+   "panels": 7,
+   "explicit": 27,
+   "inferred": 0,
+   "ambiguous": 0,
+   "inside": 0,
+   "strain": 5.76,
+   "placement": "supplied",
+   "nodes": 4422
+  },
+  "fit": {
+   "mannequin": "female",
+   "target": [
+    168,
+    88,
+    70,
+    94,
+    60
+   ],
+   "measured": [
+    168.0,
+    88.0,
+    70.0,
+    94.0,
+    60.0
+   ],
+   "levels": [
+    1256.1542937599306,
+    1058.6139007896188,
+    876.2689226631774
+   ],
+   "collisionDeltaMm": 6.0546874919964466e-05,
+   "ease": [
+    -4.8,
+    -15.1,
+    111.2
+   ],
+   "sampleHits": 0,
+   "pass": false
+  }
+ },
+ "bench11/patterns/rand_04IMMO8WDD.json": {
+  "ready": false,
+  "repair": {
+   "eligible": false,
+   "added": 6,
+   "issues": [
+    "The pattern separates into 2 groups. 0 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "issues": [
+   "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 3,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_09WQLJ3QED.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 1,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_0ADI18HWRF.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 7 groups. 5 pieces have no joins to another piece. Check the seams between groups.",
+   "Conflicting seam directions (1). Check edge order and panel rotation.",
+   "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 7,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_0B1T21D8NX.json": {
+  "ready": false,
+  "repair": {
+   "eligible": false,
+   "added": 3,
+   "issues": [
+    "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "issues": [
+   "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 3,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_0CPIL3JGXE.json": {
+  "ready": false,
+  "repair": {
+   "eligible": true,
+   "added": 8,
+   "issues": []
+  },
+  "issues": [
+   "No reliable joins. Add another view or import a pattern with stitches.",
+   "The pattern separates into 2 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 2,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_0DI5LMM8WZ.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "4 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 1,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_0EQSKZHEZF.json": {
+  "ready": true,
+  "repair": null,
+  "issues": [],
+  "groups": 1,
+  "stats": {
+   "panels": 6,
+   "explicit": 22,
+   "inferred": 0,
+   "ambiguous": 0,
+   "inside": 0,
+   "strain": 6.6,
+   "placement": "supplied",
+   "nodes": 1391
+  },
+  "fit": {
+   "mannequin": "female",
+   "target": [
+    168,
+    88,
+    70,
+    94,
+    60
+   ],
+   "measured": [
+    168.0,
+    88.0,
+    70.0,
+    94.0,
+    60.0
+   ],
+   "levels": [
+    1256.1542937599306,
+    1058.6139007896188,
+    876.2689226631774
+   ],
+   "collisionDeltaMm": 6.0546874919964466e-05,
+   "ease": [
+    -10.5,
+    20.8,
+    null
+   ],
+   "sampleHits": 0,
+   "pass": false
+  }
+ },
+ "bench11/patterns/rand_0G7I4E7FW9.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "5 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 1,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_0O0DJJWFIT.json": {
+  "ready": true,
+  "repair": null,
+  "issues": [],
+  "groups": 1,
+  "stats": {
+   "panels": 6,
+   "explicit": 21,
+   "inferred": 0,
+   "ambiguous": 0,
+   "inside": 0,
+   "strain": 6.56,
+   "placement": "supplied",
+   "nodes": 867
+  },
+  "fit": {
+   "mannequin": "female",
+   "target": [
+    168,
+    88,
+    70,
+    94,
+    60
+   ],
+   "measured": [
+    168.0,
+    88.0,
+    70.0,
+    94.0,
+    60.0
+   ],
+   "levels": [
+    1256.1542937599306,
+    1058.6139007896188,
+    876.2689226631774
+   ],
+   "collisionDeltaMm": 6.0546874919964466e-05,
+   "ease": [
+    null,
+    30.9,
+    -83.8
+   ],
+   "sampleHits": 0,
+   "pass": false
+  }
+ },
+ "bench11/patterns/rand_0O4KEYEZVM.json": {
+  "ready": true,
+  "repair": null,
+  "issues": [],
+  "groups": 1,
+  "stats": {
+   "panels": 23,
+   "explicit": 54,
+   "inferred": 0,
+   "ambiguous": 0,
+   "inside": 0,
+   "strain": 14.96,
+   "placement": "supplied",
+   "nodes": 3430
+  },
+  "fit": {
+   "mannequin": "female",
+   "target": [
+    168,
+    88,
+    70,
+    94,
+    60
+   ],
+   "measured": [
+    168.0,
+    88.0,
+    70.0,
+    94.0,
+    60.0
+   ],
+   "levels": [
+    1256.1542937599306,
+    1058.6139007896188,
+    876.2689226631774
+   ],
+   "collisionDeltaMm": 6.0546874919964466e-05,
+   "ease": [
+    105.3,
+    -12.0,
+    -21.4
+   ],
+   "sampleHits": 0,
+   "pass": false
+  }
+ },
+ "bench11/patterns/rand_0P4YK6HW9O.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 4 groups. 2 pieces have no joins to another piece. Check the seams between groups.",
+   "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 4,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_0VZLWSZ52V.json": {
+  "ready": true,
+  "repair": null,
+  "issues": [],
+  "groups": 1,
+  "stats": {
+   "panels": 4,
+   "explicit": 14,
+   "inferred": 0,
+   "ambiguous": 0,
+   "inside": 0,
+   "strain": 4.31,
+   "placement": "supplied",
+   "nodes": 721
+  },
+  "fit": {
+   "mannequin": "female",
+   "target": [
+    168,
+    88,
+    70,
+    94,
+    60
+   ],
+   "measured": [
+    168.0,
+    88.0,
+    70.0,
+    94.0,
+    60.0
+   ],
+   "levels": [
+    1256.1542937599306,
+    1058.6139007896188,
+    876.2689226631774
+   ],
+   "collisionDeltaMm": 6.0546874919964466e-05,
+   "ease": [
+    -26.8,
+    21.5,
+    null
+   ],
+   "sampleHits": 0,
+   "pass": false
+  }
+ },
+ "bench11/patterns/rand_0ZIZZVYANH.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 6 groups. 3 pieces have no joins to another piece. Check the seams between groups.",
+   "Conflicting seam directions (1). Check edge order and panel rotation."
+  ],
+  "groups": 6,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_1206DKC5IN.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 3,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_14JTBA2OBL.json": {
+  "ready": false,
+  "repair": {
+   "eligible": false,
+   "added": 2,
+   "issues": [
+    "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "issues": [
+   "The pattern separates into 4 groups. 4 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 4,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_14S3RGMSRG.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 3 groups. 1 pieces have no joins to another piece. Check the seams between groups.",
+   "4 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 3,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_176L9DT8YW.json": {
+  "ready": false,
+  "repair": {
+   "eligible": true,
+   "added": 4,
+   "issues": []
+  },
+  "issues": [
+   "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 3,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_180WC8Q5BM.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 1,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_18Y7TZFAE8.json": {
+  "ready": true,
+  "repair": null,
+  "issues": [],
+  "groups": 1,
+  "stats": {
+   "panels": 4,
+   "explicit": 7,
+   "inferred": 0,
+   "ambiguous": 0,
+   "inside": 1,
+   "strain": 13.5,
+   "placement": "supplied",
+   "nodes": 1762
+  },
+  "fit": {
+   "mannequin": "female",
+   "target": [
+    168,
+    88,
+    70,
+    94,
+    60
+   ],
+   "measured": [
+    168.0,
+    88.0,
+    70.0,
+    94.0,
+    60.0
+   ],
+   "levels": [
+    1256.1542937599306,
+    1058.6139007896188,
+    876.2689226631774
+   ],
+   "collisionDeltaMm": 6.0546874919964466e-05,
+   "ease": [
+    null,
+    13.3,
+    67.0
+   ],
+   "sampleHits": 0,
+   "pass": false
+  }
+ },
+ "bench11/patterns/rand_194LO8IL86.json": {
+  "ready": false,
+  "repair": {
+   "eligible": true,
+   "added": 7,
+   "issues": []
+  },
+  "issues": [
+   "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 3,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_197UV7D7Y9.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups.",
+   "Conflicting seam directions (1). Check edge order and panel rotation."
+  ],
+  "groups": 2,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_1B6Q1C1662.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 6 groups. 2 pieces have no joins to another piece. Check the seams between groups.",
+   "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 6,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_1CFUGK0B0G.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups.",
+   "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 3,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_1DGYFK46D0.json": {
+  "ready": true,
+  "repair": null,
+  "issues": [],
+  "groups": 1,
+  "stats": {
+   "panels": 12,
+   "explicit": 24,
+   "inferred": 0,
+   "ambiguous": 0,
+   "inside": 0,
+   "strain": 13.13,
+   "placement": "supplied",
+   "nodes": 1747
+  },
+  "fit": {
+   "mannequin": "female",
+   "target": [
+    168,
+    88,
+    70,
+    94,
+    60
+   ],
+   "measured": [
+    168.0,
+    88.0,
+    70.0,
+    94.0,
+    60.0
+   ],
+   "levels": [
+    1256.1542937599306,
+    1058.6139007896188,
+    876.2689226631774
+   ],
+   "collisionDeltaMm": 6.0546874919964466e-05,
+   "ease": [
+    135.5,
+    49.8,
+    null
+   ],
+   "sampleHits": 1,
+   "pass": false
+  }
+ },
+ "bench11/patterns/rand_1H4FZDX1GV.json": {
+  "ready": false,
+  "repair": {
+   "eligible": false,
+   "added": 4,
+   "issues": [
+    "The pattern separates into 3 groups. 0 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "issues": [
+   "The pattern separates into 6 groups. 6 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 6,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_1HVSA5XZI5.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 4 groups. 3 pieces have no joins to another piece. Check the seams between groups.",
+   "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 4,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_1LBQ0YSHNA.json": {
+  "ready": true,
+  "repair": null,
+  "issues": [],
+  "groups": 1,
+  "stats": {
+   "panels": 6,
+   "explicit": 24,
+   "inferred": 0,
+   "ambiguous": 0,
+   "inside": 0,
+   "strain": 4.2,
+   "placement": "supplied",
+   "nodes": 2891
+  },
+  "fit": {
+   "mannequin": "female",
+   "target": [
+    168,
+    88,
+    70,
+    94,
+    60
+   ],
+   "measured": [
+    168.0,
+    88.0,
+    70.0,
+    94.0,
+    60.0
+   ],
+   "levels": [
+    1256.1542937599306,
+    1058.6139007896188,
+    876.2689226631774
+   ],
+   "collisionDeltaMm": 6.0546874919964466e-05,
+   "ease": [
+    null,
+    -56.8,
+    4.3
+   ],
+   "sampleHits": 0,
+   "pass": false
+  }
+ },
+ "bench11/patterns/rand_1LVXR8X01T.json": {
+  "ready": false,
+  "repair": {
+   "eligible": false,
+   "added": 2,
+   "issues": [
+    "The pattern separates into 2 groups. 0 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "issues": [
+   "The pattern separates into 4 groups. 1 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 4,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_1RZCYWNNZU.json": {
+  "ready": false,
+  "repair": {
+   "eligible": false,
+   "added": 14,
+   "issues": [
+    "The pattern separates into 3 groups. 1 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "issues": [
+   "The pattern separates into 5 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 5,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_1SE6KLSL01.json": {
+  "ready": true,
+  "repair": null,
+  "issues": [],
+  "groups": 1,
+  "stats": {
+   "panels": 16,
+   "explicit": 32,
+   "inferred": 0,
+   "ambiguous": 0,
+   "inside": 0,
+   "strain": 12.37,
+   "placement": "supplied",
+   "nodes": 4454
+  },
+  "fit": {
+   "mannequin": "female",
+   "target": [
+    168,
+    88,
+    70,
+    94,
+    60
+   ],
+   "measured": [
+    168.0,
+    88.0,
+    70.0,
+    94.0,
+    60.0
+   ],
+   "levels": [
+    1256.1542937599306,
+    1058.6139007896188,
+    876.2689226631774
+   ],
+   "collisionDeltaMm": 6.0546874919964466e-05,
+   "ease": [
+    41.0,
+    181.7,
+    103.7
+   ],
+   "sampleHits": 54,
+   "pass": false
+  }
+ },
+ "bench11/patterns/rand_1SR34YTITJ.json": {
+  "ready": true,
+  "repair": null,
+  "issues": [],
+  "groups": 1,
+  "stats": {
+   "panels": 8,
+   "explicit": 14,
+   "inferred": 0,
+   "ambiguous": 0,
+   "inside": 0,
+   "strain": 8.65,
+   "placement": "supplied",
+   "nodes": 3807
+  },
+  "fit": {
+   "mannequin": "female",
+   "target": [
+    168,
+    88,
+    70,
+    94,
+    60
+   ],
+   "measured": [
+    168.0,
+    88.0,
+    70.0,
+    94.0,
+    60.0
+   ],
+   "levels": [
+    1256.1542937599306,
+    1058.6139007896188,
+    876.2689226631774
+   ],
+   "collisionDeltaMm": 6.0546874919964466e-05,
+   "ease": [
+    null,
+    7.8,
+    10.5
+   ],
+   "sampleHits": 0,
+   "pass": false
+  }
+ },
+ "bench11/patterns/rand_1UUYHHN5U4.json": {
+  "ready": false,
+  "repair": {
+   "eligible": false,
+   "added": 5,
+   "issues": [
+    "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "issues": [
+   "The pattern separates into 4 groups. 3 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 4,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_1VTJGQ86O0.json": {
+  "ready": true,
+  "repair": null,
+  "issues": [],
+  "groups": 1,
+  "stats": {
+   "panels": 10,
+   "explicit": 28,
+   "inferred": 0,
+   "ambiguous": 0,
+   "inside": 0,
+   "strain": 9.74,
+   "placement": "supplied",
+   "nodes": 2121
+  },
+  "fit": {
+   "mannequin": "female",
+   "target": [
+    168,
+    88,
+    70,
+    94,
+    60
+   ],
+   "measured": [
+    168.0,
+    88.0,
+    70.0,
+    94.0,
+    60.0
+   ],
+   "levels": [
+    1256.1542937599306,
+    1058.6139007896188,
+    876.2689226631774
+   ],
+   "collisionDeltaMm": 6.0546874919964466e-05,
+   "ease": [
+    106.5,
+    67.6,
+    -89.2
+   ],
+   "sampleHits": 0,
+   "pass": false
+  }
+ },
+ "bench11/patterns/rand_1Y0YQ93QE1.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "3 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 1,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_1Z4IMKM9ZT.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups.",
+   "3 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 3,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_20YLSURI6L.json": {
+  "ready": true,
+  "repair": null,
+  "issues": [],
+  "groups": 1,
+  "stats": {
+   "panels": 4,
+   "explicit": 14,
+   "inferred": 0,
+   "ambiguous": 0,
+   "inside": 2,
+   "strain": 14.55,
+   "placement": "supplied",
+   "nodes": 1472
+  },
+  "fit": {
+   "mannequin": "female",
+   "target": [
+    168,
+    88,
+    70,
+    94,
+    60
+   ],
+   "measured": [
+    168.0,
+    88.0,
+    70.0,
+    94.0,
+    60.0
+   ],
+   "levels": [
+    1256.1542937599306,
+    1058.6139007896188,
+    876.2689226631774
+   ],
+   "collisionDeltaMm": 6.0546874919964466e-05,
+   "ease": [
+    null,
+    null,
+    3.8
+   ],
+   "sampleHits": 0,
+   "pass": false
+  }
+ },
+ "bench11/patterns/rand_21WX4KSQA2.json": {
+  "ready": false,
+  "repair": {
+   "eligible": false,
+   "added": 5,
+   "issues": [
+    "The pattern separates into 2 groups. 0 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "issues": [
+   "The pattern separates into 4 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 4,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_22I0Y5JF41.json": {
+  "ready": false,
+  "repair": {
+   "eligible": true,
+   "added": 1,
+   "issues": []
+  },
+  "issues": [
+   "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 2,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_249RUXCM75.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 4 groups. 2 pieces have no joins to another piece. Check the seams between groups.",
+   "3 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 4,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_29EZKNAJZD.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "3 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 1,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_2A9V8WHFA1.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "Conflicting seam directions (1). Check edge order and panel rotation.",
+   "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 1,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_2C2MCFXST8.json": {
+  "ready": false,
+  "repair": {
+   "eligible": true,
+   "added": 12,
+   "issues": []
+  },
+  "issues": [
+   "No reliable joins. Add another view or import a pattern with stitches.",
+   "The pattern separates into 4 groups. 4 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 4,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_2DM6VZ6T6I.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups.",
+   "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 2,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_2DN6RRJLGF.json": {
+  "ready": false,
+  "repair": {
+   "eligible": true,
+   "added": 9,
+   "issues": []
+  },
+  "issues": [
+   "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 3,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_2EO973YGBD.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups.",
+   "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 2,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_2ETYQSPPS0.json": {
+  "ready": false,
+  "repair": {
+   "eligible": false,
+   "added": 1,
+   "issues": [
+    "The pattern separates into 2 groups. 0 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "issues": [
+   "The pattern separates into 3 groups. 0 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 3,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_2G33DY0PDF.json": {
+  "ready": false,
+  "repair": {
+   "eligible": true,
+   "added": 1,
+   "issues": []
+  },
+  "issues": [
+   "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 2,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_2I6VFET8AY.json": {
+  "ready": true,
+  "repair": null,
+  "issues": [],
+  "groups": 1,
+  "stats": {
+   "panels": 22,
+   "explicit": 59,
+   "inferred": 0,
+   "ambiguous": 0,
+   "inside": 0,
+   "strain": 15.73,
+   "placement": "supplied",
+   "nodes": 2022
+  },
+  "fit": {
+   "mannequin": "female",
+   "target": [
+    168,
+    88,
+    70,
+    94,
+    60
+   ],
+   "measured": [
+    168.0,
+    88.0,
+    70.0,
+    94.0,
+    60.0
+   ],
+   "levels": [
+    1256.1542937599306,
+    1058.6139007896188,
+    876.2689226631774
+   ],
+   "collisionDeltaMm": 6.0546874919964466e-05,
+   "ease": [
+    114.8,
+    71.3,
+    null
+   ],
+   "sampleHits": 0,
+   "pass": false
+  }
+ },
+ "bench11/patterns/rand_2M8H83CQJP.json": {
+  "ready": false,
+  "repair": {
+   "eligible": false,
+   "added": 2,
+   "issues": [
+    "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "issues": [
+   "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 2,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_2NAQR4I752.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 6 groups. 3 pieces have no joins to another piece. Check the seams between groups.",
+   "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 6,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_2O342R1R14.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 2 groups. 0 pieces have no joins to another piece. Check the seams between groups.",
+   "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 2,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_2OT2X0E1RR.json": {
+  "ready": true,
+  "repair": null,
+  "issues": [],
+  "groups": 1,
+  "stats": {
+   "panels": 6,
+   "explicit": 24,
+   "inferred": 0,
+   "ambiguous": 0,
+   "inside": 0,
+   "strain": 9.26,
+   "placement": "supplied",
+   "nodes": 2093
+  },
+  "fit": {
+   "mannequin": "female",
+   "target": [
+    168,
+    88,
+    70,
+    94,
+    60
+   ],
+   "measured": [
+    168.0,
+    88.0,
+    70.0,
+    94.0,
+    60.0
+   ],
+   "levels": [
+    1256.1542937599306,
+    1058.6139007896188,
+    876.2689226631774
+   ],
+   "collisionDeltaMm": 6.0546874919964466e-05,
+   "ease": [
+    null,
+    null,
+    -5.4
+   ],
+   "sampleHits": 0,
+   "pass": false
+  }
+ },
+ "bench11/patterns/rand_2R4A43ANWV.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "Conflicting seam directions (1). Check edge order and panel rotation."
+  ],
+  "groups": 1,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_2SKQXSTILZ.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 1,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_2TK7168Z18.json": {
+  "ready": false,
+  "repair": {
+   "eligible": false,
+   "added": 4,
+   "issues": [
+    "The pattern separates into 3 groups. 0 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "issues": [
+   "The pattern separates into 5 groups. 4 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 5,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_2UQETXGXYZ.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "2 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 1,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_2X54AJDWLR.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The surface has missing or overlapping joins. Check seam directions, duplicate edges and narrow corners in the pattern.",
+   "Fabric moved outside the body area. Check placement and support.",
+   "A body section is largely uncovered. Check missing joins and the selected size.",
+   "The garment slipped down the body. Check upper support, openings and size."
+  ],
+  "groups": 1,
+  "stats": {
+   "panels": 2,
+   "explicit": 6,
+   "inferred": 0,
+   "ambiguous": 0,
+   "inside": 0,
+   "strain": 4.39,
+   "placement": "supplied",
+   "nodes": 2333
+  },
+  "fit": {
+   "mannequin": "female",
+   "target": [
+    168,
+    88,
+    70,
+    94,
+    60
+   ],
+   "measured": [
+    168.0,
+    88.0,
+    70.0,
+    94.0,
+    60.0
+   ],
+   "levels": [
+    1256.1542937599306,
+    1058.6139007896188,
+    876.2689226631774
+   ],
+   "collisionDeltaMm": 6.0546874919964466e-05,
+   "ease": [
+    null,
+    null,
+    -46.6
+   ],
+   "sampleHits": 0,
+   "pass": false
+  }
+ },
+ "bench11/patterns/rand_2XGUYOFFG6.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 1,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_2XXVP4IOR8.json": {
+  "ready": true,
+  "repair": null,
+  "issues": [],
+  "groups": 1,
+  "stats": {
+   "panels": 4,
+   "explicit": 12,
+   "inferred": 0,
+   "ambiguous": 0,
+   "inside": 0,
+   "strain": 5.86,
+   "placement": "supplied",
+   "nodes": 2443
+  },
+  "fit": {
+   "mannequin": "female",
+   "target": [
+    168,
+    88,
+    70,
+    94,
+    60
+   ],
+   "measured": [
+    168.0,
+    88.0,
+    70.0,
+    94.0,
+    60.0
+   ],
+   "levels": [
+    1256.1542937599306,
+    1058.6139007896188,
+    876.2689226631774
+   ],
+   "collisionDeltaMm": 6.0546874919964466e-05,
+   "ease": [
+    null,
+    37.9,
+    26.5
+   ],
+   "sampleHits": 0,
+   "pass": false
+  }
+ },
+ "bench11/patterns/rand_300PM233IZ.json": {
+  "ready": false,
+  "repair": {
+   "eligible": true,
+   "added": 1,
+   "issues": []
+  },
+  "issues": [
+   "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 2,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_347RAO249O.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 2 groups. 0 pieces have no joins to another piece. Check the seams between groups.",
+   "2 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 2,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_367JBXWQ86.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "No reliable joins. Add another view or import a pattern with stitches."
+  ],
+  "groups": 1,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_399TIJMYW1.json": {
+  "ready": false,
+  "repair": {
+   "eligible": false,
+   "added": 9,
+   "issues": [
+    "The pattern separates into 2 groups. 0 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "issues": [
+   "The pattern separates into 7 groups. 6 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 7,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_3AU8D8P2KL.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 2 groups. 0 pieces have no joins to another piece. Check the seams between groups.",
+   "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 2,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_3CBW1KTWDB.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 2 groups. 0 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 2,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_3D5WGR1NHO.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 1,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_3DSCJVZ2EU.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "2 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 1,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_3EB8RXSAXH.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 2 groups. 0 pieces have no joins to another piece. Check the seams between groups.",
+   "4 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 2,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_3EKI1N6XTZ.json": {
+  "ready": false,
+  "repair": {
+   "eligible": false,
+   "added": 3,
+   "issues": [
+    "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "issues": [
+   "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 3,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_3GPEVJPK61.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 1,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_3LB6N6HXAQ.json": {
+  "ready": false,
+  "repair": {
+   "eligible": false,
+   "added": 5,
+   "issues": [
+    "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "issues": [
+   "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 3,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_3LCZK44LMF.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "3 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 1,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_3LO1N1TSJC.json": {
+  "ready": false,
+  "repair": {
+   "eligible": false,
+   "added": 2,
+   "issues": [
+    "The pattern separates into 3 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "issues": [
+   "No reliable joins. Add another view or import a pattern with stitches.",
+   "The pattern separates into 4 groups. 4 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 4,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_3NEKBHD8Q9.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 4 groups. 3 pieces have no joins to another piece. Check the seams between groups.",
+   "Conflicting seam directions (2). Check edge order and panel rotation."
+  ],
+  "groups": 4,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_3R1WNNCX6K.json": {
+  "ready": true,
+  "repair": null,
+  "issues": [],
+  "groups": 1,
+  "stats": {
+   "panels": 11,
+   "explicit": 51,
+   "inferred": 0,
+   "ambiguous": 0,
+   "inside": 0,
+   "strain": 13.22,
+   "placement": "supplied",
+   "nodes": 3044
+  },
+  "fit": {
+   "mannequin": "female",
+   "target": [
+    168,
+    88,
+    70,
+    94,
+    60
+   ],
+   "measured": [
+    168.0,
+    88.0,
+    70.0,
+    94.0,
+    60.0
+   ],
+   "levels": [
+    1256.1542937599306,
+    1058.6139007896188,
+    876.2689226631774
+   ],
+   "collisionDeltaMm": 6.0546874919964466e-05,
+   "ease": [
+    19.0,
+    26.0,
+    -0.4
+   ],
+   "sampleHits": 0,
+   "pass": false
+  }
+ },
+ "bench11/patterns/rand_3SXGFM7CM0.json": {
+  "ready": false,
+  "repair": {
+   "eligible": true,
+   "added": 2,
+   "issues": []
+  },
+  "issues": [
+   "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 2,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_3T332IGW7Y.json": {
+  "ready": true,
+  "repair": null,
+  "issues": [],
+  "groups": 1,
+  "stats": {
+   "panels": 10,
+   "explicit": 22,
+   "inferred": 0,
+   "ambiguous": 0,
+   "inside": 0,
+   "strain": 8.73,
+   "placement": "supplied",
+   "nodes": 2205
+  },
+  "fit": {
+   "mannequin": "female",
+   "target": [
+    168,
+    88,
+    70,
+    94,
+    60
+   ],
+   "measured": [
+    168.0,
+    88.0,
+    70.0,
+    94.0,
+    60.0
+   ],
+   "levels": [
+    1256.1542937599306,
+    1058.6139007896188,
+    876.2689226631774
+   ],
+   "collisionDeltaMm": 6.0546874919964466e-05,
+   "ease": [
+    106.5,
+    47.5,
+    null
+   ],
+   "sampleHits": 0,
+   "pass": false
+  }
+ },
+ "bench11/patterns/rand_3VVEOIHDZD.json": {
+  "ready": false,
+  "repair": {
+   "eligible": false,
+   "added": 8,
+   "issues": [
+    "The surface has missing or overlapping joins. Check seam directions, duplicate edges and narrow corners in the pattern.",
+    "A body section is largely uncovered. Check missing joins and the selected size.",
+    "The garment slipped down the body. Check upper support, openings and size."
+   ]
+  },
+  "issues": [
+   "The pattern separates into 5 groups. 2 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 5,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_3XZRYX5914.json": {
+  "ready": false,
+  "repair": {
+   "eligible": false,
+   "added": 3,
+   "issues": [
+    "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "issues": [
+   "No reliable joins. Add another view or import a pattern with stitches.",
+   "The pattern separates into 4 groups. 4 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 4,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_3YC9BIL38W.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 1,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_40B81PVUQ2.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups.",
+   "3 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 2,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_4239SVY6UL.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups.",
+   "Conflicting seam directions (1). Check edge order and panel rotation.",
+   "2 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 2,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_485J9YNDZM.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "2 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 1,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_4D67COCM29.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 5 groups. 3 pieces have no joins to another piece. Check the seams between groups.",
+   "2 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 5,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_4FE0FNMZCC.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 2 groups. 0 pieces have no joins to another piece. Check the seams between groups.",
+   "3 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 2,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_4FIT41GWOP.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 2 groups. 0 pieces have no joins to another piece. Check the seams between groups.",
+   "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 2,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_4GO7AFBF2I.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 3 groups. 1 pieces have no joins to another piece. Check the seams between groups.",
+   "2 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 3,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_4J6SQ3YX1G.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 4 groups. 3 pieces have no joins to another piece. Check the seams between groups.",
+   "1 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 4,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_4LAR840DIU.json": {
+  "ready": false,
+  "repair": null,
+  "issues": [
+   "The pattern separates into 2 groups. 1 pieces have no joins to another piece. Check the seams between groups.",
+   "3 paired edges differ greatly in length. Confirm gathering or correct the joins."
+  ],
+  "groups": 2,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_4LSKPDQ9KS.json": {
+  "ready": false,
+  "repair": {
+   "eligible": true,
+   "added": 7,
+   "issues": []
+  },
+  "issues": [
+   "The pattern separates into 5 groups. 4 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 5,
+  "stats": null,
+  "fit": null
+ },
+ "bench11/patterns/rand_4QB6DLW48G.json": {
+  "ready": false,
+  "repair": {
+   "eligible": false,
+   "added": 5,
+   "issues": [
+    "The pattern separates into 2 groups. 0 pieces have no joins to another piece. Check the seams between groups."
+   ]
+  },
+  "issues": [
+   "The pattern separates into 3 groups. 1 pieces have no joins to another piece. Check the seams between groups."
+  ],
+  "groups": 3,
+  "stats": null,
+  "fit": null
+ }
+}

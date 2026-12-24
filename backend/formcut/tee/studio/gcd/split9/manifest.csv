@@ -1,0 +1,962 @@
+split,id,category,folder,Bodice,Sleeves,Sleeve cuffs,Collar,Hood,Waistband,Skirt,Trouser legs
+train,rand_273QADAK6Z,Top,train/rand_273QADAK6Z,1,1,1,0,0,1,0,0
+train,rand_3KT4Q4TMFH,Top,train/rand_3KT4Q4TMFH,1,1,1,0,0,1,0,0
+train,rand_1MEK9KSFTO,Top,train/rand_1MEK9KSFTO,1,0,0,0,0,0,0,0
+train,rand_3LBFUDUO14,Skirt,train/rand_3LBFUDUO14,0,0,0,0,0,1,1,0
+train,rand_2HZSKQKFVI,Top,train/rand_2HZSKQKFVI,1,1,0,1,0,0,0,0
+train,rand_4V4JEZCR4J,Top + skirt,train/rand_4V4JEZCR4J,1,0,0,0,0,1,1,0
+train,rand_0BD28UCVO8,Top + legs,train/rand_0BD28UCVO8,1,1,1,0,0,1,0,1
+train,rand_05H6WP8PJX,Top,train/rand_05H6WP8PJX,1,1,0,0,0,1,0,0
+train,rand_0IO1V3IZIB,Top + skirt,train/rand_0IO1V3IZIB,1,0,0,0,0,0,1,0
+train,rand_1Q7SCGVCYH,Top + skirt,train/rand_1Q7SCGVCYH,1,0,0,0,0,1,1,0
+train,rand_0OSTSX60RA,Top,train/rand_0OSTSX60RA,1,1,1,0,0,0,0,0
+train,rand_23BLKKML24,Top,train/rand_23BLKKML24,1,0,0,0,0,0,0,0
+train,rand_4GQXDPSCGI,Top,train/rand_4GQXDPSCGI,1,0,0,0,0,1,0,0
+train,rand_41A6FAQQ89,Top + skirt,train/rand_41A6FAQQ89,1,1,1,0,0,0,1,0
+train,rand_3JJHIC8L2N,Top,train/rand_3JJHIC8L2N,1,0,0,0,0,0,0,0
+train,rand_26MVPPWEWX,Skirt,train/rand_26MVPPWEWX,0,0,0,0,0,0,1,0
+train,rand_4L2CG2L5K8,Top + skirt,train/rand_4L2CG2L5K8,1,0,0,0,0,0,1,0
+train,rand_24Y2XIXKSB,Top,train/rand_24Y2XIXKSB,1,1,0,0,0,0,0,0
+train,rand_0AAY3NQH8J,Top + skirt,train/rand_0AAY3NQH8J,1,1,1,1,0,1,1,0
+train,rand_1CC1X5R0NR,Top + legs,train/rand_1CC1X5R0NR,1,1,1,0,0,1,0,1
+train,rand_2CRQTA16NZ,Top + skirt,train/rand_2CRQTA16NZ,1,0,0,0,0,0,1,0
+train,rand_1B61MYVOGI,Legs,train/rand_1B61MYVOGI,0,0,0,0,0,0,0,1
+train,rand_2YK3BLMWEE,Top + skirt,train/rand_2YK3BLMWEE,1,1,0,0,0,0,1,0
+train,rand_47RRUKY8WP,Skirt,train/rand_47RRUKY8WP,0,0,0,0,0,1,1,0
+train,rand_1NKG6I69HH,Top + skirt,train/rand_1NKG6I69HH,1,1,1,0,0,0,1,0
+train,rand_16W8ARYM6G,Top + skirt,train/rand_16W8ARYM6G,1,1,1,0,0,0,1,0
+train,rand_3WXW2CMXST,Legs,train/rand_3WXW2CMXST,0,0,0,0,0,1,0,1
+train,rand_3GHUL45Y8O,Top,train/rand_3GHUL45Y8O,1,1,0,1,0,1,0,0
+train,rand_0DKUIPHO4V,Top + skirt,train/rand_0DKUIPHO4V,1,0,0,0,0,1,1,0
+train,rand_0OCUW7VTOG,Skirt,train/rand_0OCUW7VTOG,0,0,0,0,0,1,1,0
+train,rand_0YN1FIW5GU,Legs,train/rand_0YN1FIW5GU,0,0,0,0,0,1,0,1
+train,rand_1PSXI9D50T,Top + skirt,train/rand_1PSXI9D50T,1,0,0,0,0,0,1,0
+train,rand_2H39WPJSBQ,Top + skirt,train/rand_2H39WPJSBQ,1,0,0,0,0,0,1,0
+train,rand_37I2VB79C3,Skirt,train/rand_37I2VB79C3,0,0,0,0,0,1,1,0
+train,rand_4ER1Z3CQI6,Top,train/rand_4ER1Z3CQI6,1,0,0,0,1,0,0,0
+train,rand_3GJXQI6PO0,Top,train/rand_3GJXQI6PO0,1,1,1,0,0,1,0,0
+train,rand_1PPVP6035I,Top + skirt,train/rand_1PPVP6035I,1,0,0,0,0,0,1,0
+train,rand_21W1T04R59,Top + skirt,train/rand_21W1T04R59,1,0,0,0,0,0,1,0
+train,rand_0BYYF4ET0T,Top + skirt,train/rand_0BYYF4ET0T,1,1,1,0,0,1,1,0
+train,rand_0UHSE020SQ,Top + skirt,train/rand_0UHSE020SQ,1,0,0,0,0,1,1,0
+train,rand_4NB51KJC65,Top,train/rand_4NB51KJC65,1,1,1,0,0,1,0,0
+train,rand_2S62Y2DTMT,Skirt,train/rand_2S62Y2DTMT,0,0,0,0,0,1,1,0
+train,rand_0PVUPT1AP8,Skirt,train/rand_0PVUPT1AP8,0,0,0,0,0,1,1,0
+train,rand_4KYFCF656T,Top,train/rand_4KYFCF656T,1,0,0,0,0,1,0,0
+train,rand_3SA4C3I2T2,Top,train/rand_3SA4C3I2T2,1,1,1,0,0,0,0,0
+train,rand_4H29SLGZ0Z,Top + skirt,train/rand_4H29SLGZ0Z,1,0,0,0,0,1,1,0
+train,rand_0C4I1ENEGQ,Top + skirt,train/rand_0C4I1ENEGQ,1,0,0,0,0,1,1,0
+train,rand_3YTFHQ9LFU,Top + legs,train/rand_3YTFHQ9LFU,1,1,1,0,0,1,0,1
+train,rand_09RJPU2VKT,Top + skirt,train/rand_09RJPU2VKT,1,0,0,0,0,1,1,0
+train,rand_3CELEO1YL4,Top,train/rand_3CELEO1YL4,1,1,1,1,0,0,0,0
+train,rand_2LUN1VZLYT,Top,train/rand_2LUN1VZLYT,1,1,1,0,1,0,0,0
+train,rand_4VC2YTSS7G,Top + skirt,train/rand_4VC2YTSS7G,1,1,0,0,0,0,1,0
+train,rand_2G80H1KMSG,Skirt,train/rand_2G80H1KMSG,0,0,0,0,0,0,1,0
+train,rand_4M2IM1ZCSG,Top + skirt,train/rand_4M2IM1ZCSG,1,1,1,1,0,0,1,0
+train,rand_0DR6EJTF04,Skirt,train/rand_0DR6EJTF04,0,0,0,0,0,1,1,0
+train,rand_4FOO9FLG7S,Skirt,train/rand_4FOO9FLG7S,0,0,0,0,0,1,1,0
+train,rand_0FU48H5R3N,Skirt,train/rand_0FU48H5R3N,0,0,0,0,0,1,1,0
+train,rand_0KPIEGFOIJ,Top,train/rand_0KPIEGFOIJ,1,1,1,0,0,0,0,0
+train,rand_1YCCFBNB8K,Top,train/rand_1YCCFBNB8K,1,1,1,1,0,0,0,0
+train,rand_1ZTLDGVYXC,Top + skirt,train/rand_1ZTLDGVYXC,1,1,1,0,0,0,1,0
+train,rand_2GHA0IM46G,Skirt,train/rand_2GHA0IM46G,0,0,0,0,0,0,1,0
+train,rand_0YROZT130H,Top + skirt,train/rand_0YROZT130H,1,0,0,0,0,1,1,0
+train,rand_0N2HFRGRNV,Top + skirt,train/rand_0N2HFRGRNV,1,0,0,1,0,0,1,0
+train,rand_0LPITGY2ZB,Top + legs,train/rand_0LPITGY2ZB,1,0,0,0,0,0,0,1
+train,rand_403L3EDLPI,Top + skirt,train/rand_403L3EDLPI,1,0,0,1,0,1,1,0
+train,rand_1BWZ5ZSN0I,Top,train/rand_1BWZ5ZSN0I,1,1,1,0,0,0,0,0
+train,rand_1MDU61713G,Skirt,train/rand_1MDU61713G,0,0,0,0,0,1,1,0
+train,rand_2FMG6OJW42,Top + legs,train/rand_2FMG6OJW42,1,0,0,0,0,0,0,1
+train,rand_4AM6TQUXDP,Skirt,train/rand_4AM6TQUXDP,0,0,0,0,0,1,1,0
+train,rand_3F83YWFDRI,Top + legs,train/rand_3F83YWFDRI,1,1,0,0,0,1,0,1
+train,rand_2JAPDBM8ES,Top + skirt,train/rand_2JAPDBM8ES,1,0,0,0,0,0,1,0
+train,rand_1RXTBHEXZS,Top,train/rand_1RXTBHEXZS,1,0,0,0,0,1,0,0
+train,rand_2HQEJ5LVL4,Top + skirt,train/rand_2HQEJ5LVL4,1,1,1,0,0,1,1,0
+train,rand_3N6BYSEDT2,Top + skirt,train/rand_3N6BYSEDT2,1,1,1,1,0,0,1,0
+train,rand_4TDRM5ETJZ,Top + skirt,train/rand_4TDRM5ETJZ,1,1,1,0,1,0,1,0
+train,rand_33SS1J68DG,Skirt,train/rand_33SS1J68DG,0,0,0,0,0,0,1,0
+train,rand_1HVSYIRHH1,Top + skirt,train/rand_1HVSYIRHH1,1,1,0,0,0,0,1,0
+train,rand_2ZZFSDFHM4,Top,train/rand_2ZZFSDFHM4,1,1,0,0,0,0,0,0
+train,rand_4FFCYFB46W,Top + skirt,train/rand_4FFCYFB46W,1,1,1,0,0,1,1,0
+train,rand_2FRK437VBO,Top + skirt,train/rand_2FRK437VBO,1,1,1,0,0,0,1,0
+train,rand_2PYUV79RBI,Skirt,train/rand_2PYUV79RBI,0,0,0,0,0,0,1,0
+train,rand_3AKUJSCM6T,Top + skirt,train/rand_3AKUJSCM6T,1,1,1,0,0,1,1,0
+train,rand_1YMR466YTG,Top + skirt,train/rand_1YMR466YTG,1,1,1,0,0,0,1,0
+train,rand_1G5JOWHP6L,Skirt,train/rand_1G5JOWHP6L,0,0,0,0,0,0,1,0
+train,rand_1ZDEOMUKAJ,Top + skirt,train/rand_1ZDEOMUKAJ,1,1,1,0,0,0,1,0
+train,rand_1226AZVFJZ,Skirt,train/rand_1226AZVFJZ,0,0,0,0,0,0,1,0
+train,rand_3ZCIR6ILWW,Top + legs,train/rand_3ZCIR6ILWW,1,1,1,1,0,1,0,1
+train,rand_2OGPG824E3,Top + skirt,train/rand_2OGPG824E3,1,1,1,0,0,0,1,0
+train,rand_1R0Z915QZV,Top,train/rand_1R0Z915QZV,1,1,1,0,0,0,0,0
+train,rand_072Z1RD0W5,Top + skirt,train/rand_072Z1RD0W5,1,1,1,0,0,0,1,0
+train,rand_4MIL6LW35N,Top + skirt,train/rand_4MIL6LW35N,1,1,1,0,0,1,1,0
+train,rand_1HDVM3S25V,Top + skirt,train/rand_1HDVM3S25V,1,0,0,0,0,0,1,0
+train,rand_3CWAI3O3ZZ,Top + skirt,train/rand_3CWAI3O3ZZ,1,1,1,0,0,1,1,0
+train,rand_0CD8GFOYI4,Legs,train/rand_0CD8GFOYI4,0,0,0,0,0,1,0,1
+train,rand_3I08EKHVFP,Top + skirt,train/rand_3I08EKHVFP,1,0,0,0,1,0,1,0
+train,rand_03EQU44RFB,Top + skirt,train/rand_03EQU44RFB,1,0,0,0,1,1,1,0
+train,rand_3Q1TNL7ED8,Top,train/rand_3Q1TNL7ED8,1,0,0,0,0,0,0,0
+train,rand_0TLHSUGZMH,Skirt,train/rand_0TLHSUGZMH,0,0,0,0,0,1,1,0
+train,rand_2Y5K74W50F,Top + skirt,train/rand_2Y5K74W50F,1,0,0,0,0,1,1,0
+train,rand_3BZARB9MX5,Top + skirt,train/rand_3BZARB9MX5,1,1,0,0,0,1,1,0
+train,rand_0UXS3J0GYN,Top,train/rand_0UXS3J0GYN,1,0,0,0,0,1,0,0
+train,rand_1GX01N1DUS,Top + skirt,train/rand_1GX01N1DUS,1,0,0,0,0,1,1,0
+train,rand_0V45X4ELM8,Top + skirt,train/rand_0V45X4ELM8,1,1,0,0,0,0,1,0
+train,rand_2VXT84EGA1,Top,train/rand_2VXT84EGA1,1,1,0,1,0,0,0,0
+train,rand_0BLQXC4Z8F,Top,train/rand_0BLQXC4Z8F,1,0,0,0,0,1,0,0
+train,rand_220SN1V21T,Top,train/rand_220SN1V21T,1,0,0,0,0,0,0,0
+train,rand_2ZRIC1YOF9,Top,train/rand_2ZRIC1YOF9,1,1,0,1,0,0,0,0
+train,rand_2K0HNUW53N,Skirt,train/rand_2K0HNUW53N,0,0,0,0,0,0,1,0
+train,rand_2E2EL4UZUS,Skirt,train/rand_2E2EL4UZUS,0,0,0,0,0,1,1,0
+train,rand_2DTO226KCB,Top + skirt,train/rand_2DTO226KCB,1,1,0,0,0,1,1,0
+train,rand_3PIV6QX2K8,Top + skirt,train/rand_3PIV6QX2K8,1,1,1,0,1,1,1,0
+train,rand_2J1J37Q62M,Skirt,train/rand_2J1J37Q62M,0,0,0,0,0,0,1,0
+train,rand_1ROH7FK4DC,Legs,train/rand_1ROH7FK4DC,0,0,0,0,0,1,0,1
+train,rand_47XXKGSCCO,Top + skirt,train/rand_47XXKGSCCO,1,1,1,0,0,0,1,0
+train,rand_0CQVYOX5F6,Top + legs,train/rand_0CQVYOX5F6,1,1,1,1,0,0,0,1
+train,rand_1V8RADMOM3,Top + skirt,train/rand_1V8RADMOM3,1,1,1,1,0,0,1,0
+train,rand_2XHO4MYZMQ,Top,train/rand_2XHO4MYZMQ,1,1,0,0,0,0,0,0
+train,rand_07LSZ9ASL3,Skirt,train/rand_07LSZ9ASL3,0,0,0,0,0,1,1,0
+train,rand_4IV046C01B,Top + skirt,train/rand_4IV046C01B,1,0,0,0,0,1,1,0
+train,rand_4CZ61SD6AE,Legs,train/rand_4CZ61SD6AE,0,0,0,0,0,1,0,1
+train,rand_2NVRAS2YQA,Top + legs,train/rand_2NVRAS2YQA,1,0,0,0,0,0,0,1
+train,rand_05PQL1BU0S,Top,train/rand_05PQL1BU0S,1,1,0,1,0,1,0,0
+train,rand_442JHWNKNM,Top + skirt,train/rand_442JHWNKNM,1,1,1,0,0,1,1,0
+train,rand_0RB48NAGMQ,Top,train/rand_0RB48NAGMQ,1,1,0,1,0,0,0,0
+train,rand_1328ERLDIC,Legs,train/rand_1328ERLDIC,0,0,0,0,0,1,0,1
+train,rand_0O9URARTRE,Top,train/rand_0O9URARTRE,1,1,1,0,1,1,0,0
+train,rand_0BYSXIM9OF,Top + skirt,train/rand_0BYSXIM9OF,1,0,0,0,0,0,1,0
+train,rand_0DJ4LQD99C,Skirt,train/rand_0DJ4LQD99C,0,0,0,0,0,1,1,0
+train,rand_2XL9FY0YW4,Legs,train/rand_2XL9FY0YW4,0,0,0,0,0,0,0,1
+train,rand_0SE5EJ3EPT,Top,train/rand_0SE5EJ3EPT,1,1,1,1,0,0,0,0
+train,rand_3O3ES1EI08,Top + skirt,train/rand_3O3ES1EI08,1,0,0,1,0,1,1,0
+train,rand_33K33OZ01S,Top,train/rand_33K33OZ01S,1,1,1,0,0,0,0,0
+train,rand_19JCDVRTTX,Skirt,train/rand_19JCDVRTTX,0,0,0,0,0,1,1,0
+train,rand_0BC49T2K2O,Legs,train/rand_0BC49T2K2O,0,0,0,0,0,1,0,1
+train,rand_4FXF7QRLDX,Legs,train/rand_4FXF7QRLDX,0,0,0,0,0,1,0,1
+train,rand_3LJXT22NL0,Top + skirt,train/rand_3LJXT22NL0,1,0,0,0,0,1,1,0
+train,rand_2FPTWA78B3,Skirt,train/rand_2FPTWA78B3,0,0,0,0,0,0,1,0
+train,rand_0R4HWHVY97,Legs,train/rand_0R4HWHVY97,0,0,0,0,0,0,0,1
+train,rand_137HY61SUA,Top,train/rand_137HY61SUA,1,1,1,0,0,0,0,0
+train,rand_4ISCWBGC6A,Skirt,train/rand_4ISCWBGC6A,0,0,0,0,0,0,1,0
+train,rand_373313JRSO,Top + legs,train/rand_373313JRSO,1,1,1,1,0,0,0,1
+train,rand_0VETSMXGD4,Top + skirt,train/rand_0VETSMXGD4,1,1,1,0,0,1,1,0
+train,rand_0CHR1E6MTT,Skirt,train/rand_0CHR1E6MTT,0,0,0,0,0,1,1,0
+train,rand_1TI733OBE8,Legs,train/rand_1TI733OBE8,0,0,0,0,0,1,0,1
+train,rand_2OPP4EQLWG,Top,train/rand_2OPP4EQLWG,1,1,1,0,0,1,0,0
+train,rand_1KMN65OI4O,Top,train/rand_1KMN65OI4O,1,1,1,1,0,0,0,0
+train,rand_30C6IS8VRS,Legs,train/rand_30C6IS8VRS,0,0,0,0,0,1,0,1
+train,rand_0FRNVLDXLN,Skirt,train/rand_0FRNVLDXLN,0,0,0,0,0,1,1,0
+train,rand_4LW1MMEV0T,Top + skirt,train/rand_4LW1MMEV0T,1,1,1,0,0,1,1,0
+train,rand_0MQTO8DP3W,Top,train/rand_0MQTO8DP3W,1,1,1,1,0,0,0,0
+train,rand_2QPNU9PXFC,Skirt,train/rand_2QPNU9PXFC,0,0,0,0,0,0,1,0
+train,rand_3NEP05MKI0,Top + skirt,train/rand_3NEP05MKI0,1,0,0,0,0,0,1,0
+train,rand_4SPB8SQ4AP,Top + legs,train/rand_4SPB8SQ4AP,1,0,0,1,0,1,0,1
+train,rand_3AUY9EZOOK,Top,train/rand_3AUY9EZOOK,1,0,0,0,0,1,0,0
+train,rand_3IX65MMCE3,Top + skirt,train/rand_3IX65MMCE3,1,1,1,0,0,0,1,0
+train,rand_1D8YZD1UAG,Top,train/rand_1D8YZD1UAG,1,1,1,0,1,0,0,0
+train,rand_45H2XRPP5S,Top + skirt,train/rand_45H2XRPP5S,1,0,0,0,0,1,1,0
+train,rand_4IPL5PFBM7,Top,train/rand_4IPL5PFBM7,1,1,1,1,0,1,0,0
+train,rand_401VZK3IHN,Top + skirt,train/rand_401VZK3IHN,1,1,0,1,0,1,1,0
+train,rand_07EKIQJMNA,Top + legs,train/rand_07EKIQJMNA,1,1,1,0,0,0,0,1
+train,rand_24C0WR5YIG,Top + skirt,train/rand_24C0WR5YIG,1,1,1,0,0,1,1,0
+train,rand_3T2IO849QH,Top,train/rand_3T2IO849QH,1,1,0,0,0,1,0,0
+train,rand_2DKYG37GB5,Top + skirt,train/rand_2DKYG37GB5,1,0,0,0,1,0,1,0
+train,rand_0IQLMC4K63,Top + skirt,train/rand_0IQLMC4K63,1,1,1,0,0,1,1,0
+train,rand_1ESK65WTJJ,Top + legs,train/rand_1ESK65WTJJ,1,1,0,0,0,0,0,1
+train,rand_0GB8PUBD0H,Skirt,train/rand_0GB8PUBD0H,0,0,0,0,0,1,1,0
+train,rand_4KO3BTAM2E,Top + legs,train/rand_4KO3BTAM2E,1,0,0,0,0,0,0,1
+train,rand_0FE3K0A2FM,Top,train/rand_0FE3K0A2FM,1,1,1,0,0,1,0,0
+train,rand_3MX8P0MTR6,Legs,train/rand_3MX8P0MTR6,0,0,0,0,0,1,0,1
+train,rand_38JJ3T92JE,Top + skirt,train/rand_38JJ3T92JE,1,1,0,1,0,0,1,0
+train,rand_252P4L6VD8,Top + skirt,train/rand_252P4L6VD8,1,1,0,0,0,0,1,0
+train,rand_3KSJEODMAJ,Skirt,train/rand_3KSJEODMAJ,0,0,0,0,0,1,1,0
+train,rand_2A3XWY62XY,Top + skirt,train/rand_2A3XWY62XY,1,1,0,0,0,0,1,0
+train,rand_2SAKGSOY25,Top + skirt,train/rand_2SAKGSOY25,1,1,1,0,0,1,1,0
+train,rand_3PEK775TQV,Skirt,train/rand_3PEK775TQV,0,0,0,0,0,1,1,0
+train,rand_2YV0SWYVC9,Skirt,train/rand_2YV0SWYVC9,0,0,0,0,0,0,1,0
+train,rand_3X321OMA2M,Legs,train/rand_3X321OMA2M,0,0,0,0,0,0,0,1
+train,rand_2HW0KFJ49O,Top + skirt,train/rand_2HW0KFJ49O,1,1,0,0,0,0,1,0
+train,rand_4DMWMGJKA2,Top,train/rand_4DMWMGJKA2,1,1,0,0,0,0,0,0
+train,rand_1RNARIKK4P,Top,train/rand_1RNARIKK4P,1,0,0,0,0,1,0,0
+train,rand_3TJXPEM7V2,Skirt,train/rand_3TJXPEM7V2,0,0,0,0,0,0,1,0
+train,rand_3G1DDHTG0K,Top + skirt,train/rand_3G1DDHTG0K,1,1,1,0,0,1,1,0
+train,rand_2WFM2BO7V4,Top + skirt,train/rand_2WFM2BO7V4,1,0,0,0,1,0,1,0
+train,rand_2Y69CQ08JE,Skirt,train/rand_2Y69CQ08JE,0,0,0,0,0,0,1,0
+train,rand_0MB6TJ5KYI,Top + skirt,train/rand_0MB6TJ5KYI,1,1,1,0,1,1,1,0
+train,rand_2EJ1B8VRYH,Top + skirt,train/rand_2EJ1B8VRYH,1,1,1,0,0,1,1,0
+train,rand_0883WEOFDQ,Top + skirt,train/rand_0883WEOFDQ,1,1,1,0,0,1,1,0
+train,rand_1PNPWQMOVD,Skirt,train/rand_1PNPWQMOVD,0,0,0,0,0,0,1,0
+train,rand_2D2CCSSKBJ,Top + skirt,train/rand_2D2CCSSKBJ,1,1,0,1,0,0,1,0
+train,rand_1FD5WAL3V5,Top + skirt,train/rand_1FD5WAL3V5,1,1,1,0,1,1,1,0
+train,rand_39XGZEX36T,Top + skirt,train/rand_39XGZEX36T,1,0,0,0,0,1,1,0
+train,rand_0UFNU9Z3I9,Top + skirt,train/rand_0UFNU9Z3I9,1,0,0,0,0,1,1,0
+train,rand_0YUFS79FZF,Skirt,train/rand_0YUFS79FZF,0,0,0,0,0,1,1,0
+train,rand_4N9QJKOWG5,Skirt,train/rand_4N9QJKOWG5,0,0,0,0,0,0,1,0
+train,rand_0FEH12CSYX,Skirt,train/rand_0FEH12CSYX,0,0,0,0,0,1,1,0
+train,rand_0VX7RDL1S4,Skirt,train/rand_0VX7RDL1S4,0,0,0,0,0,1,1,0
+train,rand_2E8HY3OO0H,Top,train/rand_2E8HY3OO0H,1,1,1,0,0,1,0,0
+train,rand_0F3JY14RT0,Top + skirt,train/rand_0F3JY14RT0,1,0,0,0,0,0,1,0
+train,rand_4EL34FAZY6,Top + skirt,train/rand_4EL34FAZY6,1,1,1,0,0,1,1,0
+train,rand_3K0MXD21SA,Top,train/rand_3K0MXD21SA,1,0,0,0,0,0,0,0
+train,rand_0UWAC9MSFE,Top + skirt,train/rand_0UWAC9MSFE,1,1,1,0,0,0,1,0
+train,rand_1W5S805WDS,Top,train/rand_1W5S805WDS,1,1,1,0,0,0,0,0
+train,rand_3H7FLKJJ77,Legs,train/rand_3H7FLKJJ77,0,0,0,0,0,0,0,1
+train,rand_4FYOMXLSSQ,Top + skirt,train/rand_4FYOMXLSSQ,1,0,0,0,0,0,1,0
+train,rand_10XSDFMD58,Skirt,train/rand_10XSDFMD58,0,0,0,0,0,1,1,0
+train,rand_3VR3D7FSY2,Top,train/rand_3VR3D7FSY2,1,1,1,0,0,0,0,0
+train,rand_1JGSONFALQ,Top,train/rand_1JGSONFALQ,1,1,0,0,0,0,0,0
+train,rand_4DFJ1G28K5,Top + skirt,train/rand_4DFJ1G28K5,1,0,0,1,0,0,1,0
+train,rand_29WUGOU1FQ,Legs,train/rand_29WUGOU1FQ,0,0,0,0,0,1,0,1
+train,rand_2BKK8VHKI8,Top + skirt,train/rand_2BKK8VHKI8,1,0,0,0,0,0,1,0
+train,rand_3CK8VQZJLR,Skirt,train/rand_3CK8VQZJLR,0,0,0,0,0,0,1,0
+train,rand_30ZEKRUXS9,Skirt,train/rand_30ZEKRUXS9,0,0,0,0,0,0,1,0
+train,rand_1726G5NVB5,Skirt,train/rand_1726G5NVB5,0,0,0,0,0,1,1,0
+train,rand_0UXY3D0GCQ,Top + skirt,train/rand_0UXY3D0GCQ,1,0,0,0,0,1,1,0
+train,rand_2J9KEEMC5R,Top + skirt,train/rand_2J9KEEMC5R,1,0,0,0,0,1,1,0
+train,rand_4NO8R0JW64,Top + skirt,train/rand_4NO8R0JW64,1,1,0,1,0,0,1,0
+train,rand_2V6PI0FOKB,Top,train/rand_2V6PI0FOKB,1,1,1,0,0,1,0,0
+train,rand_0BVS2KDJ6H,Skirt,train/rand_0BVS2KDJ6H,0,0,0,0,0,0,1,0
+train,rand_3YD6H3PQVH,Skirt,train/rand_3YD6H3PQVH,0,0,0,0,0,0,1,0
+train,rand_4QGUDABBVM,Legs,train/rand_4QGUDABBVM,0,0,0,0,0,0,0,1
+train,rand_49Z2PVELJU,Skirt,train/rand_49Z2PVELJU,0,0,0,0,0,1,1,0
+train,rand_13LULYLXAN,Top + skirt,train/rand_13LULYLXAN,1,1,1,0,0,1,1,0
+train,rand_10IA5WJSMP,Skirt,train/rand_10IA5WJSMP,0,0,0,0,0,0,1,0
+train,rand_2ML679GZ53,Top,train/rand_2ML679GZ53,1,1,1,0,1,1,0,0
+train,rand_05V1M7JE75,Top,train/rand_05V1M7JE75,1,0,0,1,0,0,0,0
+train,rand_2G3NXUWEZY,Top + skirt,train/rand_2G3NXUWEZY,1,1,1,0,0,0,1,0
+train,rand_0HO5R8VDXW,Top + legs,train/rand_0HO5R8VDXW,1,1,0,0,0,0,0,1
+train,rand_2I4VZ4SXFX,Skirt,train/rand_2I4VZ4SXFX,0,0,0,0,0,1,1,0
+train,rand_07XRPZ49VR,Skirt,train/rand_07XRPZ49VR,0,0,0,0,0,1,1,0
+train,rand_2UKFBAWXX1,Top + skirt,train/rand_2UKFBAWXX1,1,0,0,0,0,0,1,0
+train,rand_2CCHI27600,Top,train/rand_2CCHI27600,1,1,1,0,1,1,0,0
+train,rand_0UAQ4EFU48,Top,train/rand_0UAQ4EFU48,1,1,0,0,0,1,0,0
+train,rand_27M4ZGSYSP,Top + skirt,train/rand_27M4ZGSYSP,1,1,1,0,0,0,1,0
+train,rand_1DPMDA5NNT,Top + skirt,train/rand_1DPMDA5NNT,1,1,0,0,0,0,1,0
+train,rand_033UAN6C0K,Legs,train/rand_033UAN6C0K,0,0,0,0,0,0,0,1
+train,rand_1Q0BXPCP7B,Skirt,train/rand_1Q0BXPCP7B,0,0,0,0,0,1,1,0
+train,rand_3DW1G2C07M,Skirt,train/rand_3DW1G2C07M,0,0,0,0,0,0,1,0
+train,rand_2AA45WT99M,Top + skirt,train/rand_2AA45WT99M,1,1,1,0,0,0,1,0
+train,rand_3SO4WIR3E2,Top,train/rand_3SO4WIR3E2,1,1,1,1,0,1,0,0
+train,rand_1O0EBQ9N4C,Skirt,train/rand_1O0EBQ9N4C,0,0,0,0,0,0,1,0
+train,rand_1FZV40D0UQ,Skirt,train/rand_1FZV40D0UQ,0,0,0,0,0,1,1,0
+train,rand_1XMAKOTWNU,Top + legs,train/rand_1XMAKOTWNU,1,1,1,0,0,0,0,1
+train,rand_4K05ULD7F5,Skirt,train/rand_4K05ULD7F5,0,0,0,0,0,1,1,0
+train,rand_1LEED0NHXS,Top + legs,train/rand_1LEED0NHXS,1,1,0,0,0,1,0,1
+train,rand_34PEDT1KW8,Top + skirt,train/rand_34PEDT1KW8,1,1,1,0,0,0,1,0
+train,rand_3NJCAZUH8Y,Top,train/rand_3NJCAZUH8Y,1,1,1,0,0,1,0,0
+train,rand_4AWOJKG56P,Skirt,train/rand_4AWOJKG56P,0,0,0,0,0,0,1,0
+train,rand_2S4A98TVEC,Top,train/rand_2S4A98TVEC,1,1,0,0,0,0,0,0
+train,rand_1X5ZRKGBJ9,Legs,train/rand_1X5ZRKGBJ9,0,0,0,0,0,1,0,1
+train,rand_4RCQXGOIF9,Top + legs,train/rand_4RCQXGOIF9,1,0,0,0,0,1,0,1
+train,rand_18Z21K9QY9,Skirt,train/rand_18Z21K9QY9,0,0,0,0,0,0,1,0
+train,rand_2OPSLPOO9Z,Top + skirt,train/rand_2OPSLPOO9Z,1,1,0,0,0,0,1,0
+train,rand_3ESFYUM3LF,Top,train/rand_3ESFYUM3LF,1,0,0,0,0,0,0,0
+train,rand_3ZECUVVJVR,Top + skirt,train/rand_3ZECUVVJVR,1,0,0,0,0,1,1,0
+train,rand_258W5BARKH,Top + skirt,train/rand_258W5BARKH,1,1,1,0,0,1,1,0
+train,rand_4CISXXKXN5,Skirt,train/rand_4CISXXKXN5,0,0,0,0,0,1,1,0
+train,rand_07SXFM3OXA,Top,train/rand_07SXFM3OXA,1,0,0,0,0,0,0,0
+train,rand_4GAT9MN762,Legs,train/rand_4GAT9MN762,0,0,0,0,0,1,0,1
+train,rand_4HA65J35I0,Top,train/rand_4HA65J35I0,1,1,1,0,0,0,0,0
+train,rand_0R3KEWI7YP,Top + skirt,train/rand_0R3KEWI7YP,1,1,0,0,0,1,1,0
+train,rand_0KIRQ2KQZJ,Top,train/rand_0KIRQ2KQZJ,1,1,1,0,0,0,0,0
+train,rand_4CW5BC4E6L,Top,train/rand_4CW5BC4E6L,1,0,0,0,0,0,0,0
+train,rand_4UPXJZYWQ3,Top + skirt,train/rand_4UPXJZYWQ3,1,1,1,0,1,0,1,0
+train,rand_3V8VJJ5GXL,Top + skirt,train/rand_3V8VJJ5GXL,1,1,1,0,0,1,1,0
+train,rand_3PMR52UWHN,Top + skirt,train/rand_3PMR52UWHN,1,0,0,1,0,0,1,0
+train,rand_0RVA0ARGLW,Skirt,train/rand_0RVA0ARGLW,0,0,0,0,0,1,1,0
+train,rand_1MNU6T6EX1,Top,train/rand_1MNU6T6EX1,1,1,0,0,0,1,0,0
+train,rand_3WE35GMQ8C,Top,train/rand_3WE35GMQ8C,1,1,1,0,0,1,0,0
+train,rand_3M2ONX1D40,Top,train/rand_3M2ONX1D40,1,0,0,0,0,0,0,0
+train,rand_4FBSLB6A97,Skirt,train/rand_4FBSLB6A97,0,0,0,0,0,0,1,0
+train,rand_2EC2BSFPMT,Skirt,train/rand_2EC2BSFPMT,0,0,0,0,0,1,1,0
+train,rand_4SW9OFG7CG,Top,train/rand_4SW9OFG7CG,1,1,0,0,0,0,0,0
+train,rand_2BWWUFZYF0,Legs,train/rand_2BWWUFZYF0,0,0,0,0,0,1,0,1
+train,rand_1VZ53LXQND,Top + skirt,train/rand_1VZ53LXQND,1,1,1,0,0,1,1,0
+train,rand_2SOPYKSZ5F,Top + skirt,train/rand_2SOPYKSZ5F,1,0,0,1,0,1,1,0
+train,rand_17OFXQ6IZF,Top + skirt,train/rand_17OFXQ6IZF,1,1,1,1,0,1,1,0
+train,rand_0RDMQNX4M4,Top,train/rand_0RDMQNX4M4,1,1,0,0,0,0,0,0
+train,rand_0XE7PZWP00,Top + skirt,train/rand_0XE7PZWP00,1,1,0,0,0,0,1,0
+train,rand_4ITDPJ0CQ5,Top + skirt,train/rand_4ITDPJ0CQ5,1,1,1,0,0,0,1,0
+train,rand_4H7PWUVOS9,Top,train/rand_4H7PWUVOS9,1,0,0,0,0,0,0,0
+train,rand_36BCSWBUBV,Top + legs,train/rand_36BCSWBUBV,1,1,0,0,0,0,0,1
+train,rand_2HXLUWKM2G,Top + skirt,train/rand_2HXLUWKM2G,1,0,0,0,1,1,1,0
+train,rand_1IUGN6FAZ3,Top + skirt,train/rand_1IUGN6FAZ3,1,1,0,0,0,1,1,0
+train,rand_07JYAR0G1P,Skirt,train/rand_07JYAR0G1P,0,0,0,0,0,0,1,0
+train,rand_1YDZJDD70B,Top + skirt,train/rand_1YDZJDD70B,1,1,1,0,0,0,1,0
+train,rand_2UO1IZ4GYS,Skirt,train/rand_2UO1IZ4GYS,0,0,0,0,0,1,1,0
+train,rand_1TDTWJLQZ9,Skirt,train/rand_1TDTWJLQZ9,0,0,0,0,0,0,1,0
+train,rand_1HF52EAFZ4,Skirt,train/rand_1HF52EAFZ4,0,0,0,0,0,1,1,0
+train,rand_2DFFMJHIW4,Top,train/rand_2DFFMJHIW4,1,1,1,0,0,1,0,0
+train,rand_4J7HKDTEJN,Top + skirt,train/rand_4J7HKDTEJN,1,0,0,1,0,1,1,0
+train,rand_08JNMI8ORP,Skirt,train/rand_08JNMI8ORP,0,0,0,0,0,1,1,0
+train,rand_4UNNOBHCOD,Skirt,train/rand_4UNNOBHCOD,0,0,0,0,0,1,1,0
+train,rand_2W5DPAO0PS,Top + skirt,train/rand_2W5DPAO0PS,1,1,1,1,0,0,1,0
+train,rand_1FW5IXBE6J,Top + skirt,train/rand_1FW5IXBE6J,1,0,0,0,0,1,1,0
+train,rand_3O6NDT95XY,Top + skirt,train/rand_3O6NDT95XY,1,1,1,0,0,1,1,0
+train,rand_44V8ZSPGWA,Top + skirt,train/rand_44V8ZSPGWA,1,0,0,1,0,1,1,0
+train,rand_2BLEZG2MQG,Top + skirt,train/rand_2BLEZG2MQG,1,1,1,1,0,0,1,0
+train,rand_0JVMGTZZ5G,Top + skirt,train/rand_0JVMGTZZ5G,1,1,1,0,0,0,1,0
+train,rand_2CCCFHC6CM,Top + skirt,train/rand_2CCCFHC6CM,1,1,0,0,0,1,1,0
+train,rand_3MMOMSBIVY,Top + skirt,train/rand_3MMOMSBIVY,1,1,1,1,0,1,1,0
+train,rand_1E57OJZ96D,Top + skirt,train/rand_1E57OJZ96D,1,0,0,0,1,0,1,0
+train,rand_3HKSI5OSB3,Skirt,train/rand_3HKSI5OSB3,0,0,0,0,0,1,1,0
+train,rand_36A69R6WUN,Legs,train/rand_36A69R6WUN,0,0,0,0,0,1,0,1
+train,rand_11BCYICJ0Y,Top + skirt,train/rand_11BCYICJ0Y,1,1,1,1,0,1,1,0
+train,rand_34PN3WYU4G,Top + skirt,train/rand_34PN3WYU4G,1,1,1,0,0,1,1,0
+train,rand_4KUYS1XZYZ,Top + skirt,train/rand_4KUYS1XZYZ,1,1,0,1,0,1,1,0
+train,rand_080HTM498A,Top,train/rand_080HTM498A,1,0,0,0,1,1,0,0
+train,rand_3ERASJCTK2,Skirt,train/rand_3ERASJCTK2,0,0,0,0,0,0,1,0
+train,rand_4TCLGET64H,Top,train/rand_4TCLGET64H,1,1,0,0,0,1,0,0
+train,rand_3DA2V47R4H,Legs,train/rand_3DA2V47R4H,0,0,0,0,0,1,0,1
+train,rand_0TWSSDSLJ4,Top + legs,train/rand_0TWSSDSLJ4,1,1,1,1,0,1,0,1
+train,rand_1CD3YYRON6,Top,train/rand_1CD3YYRON6,1,0,0,0,0,1,0,0
+train,rand_04EGGDPALT,Top + skirt,train/rand_04EGGDPALT,1,0,0,0,0,0,1,0
+train,rand_37U9JO4J4E,Skirt,train/rand_37U9JO4J4E,0,0,0,0,0,0,1,0
+train,rand_4IGHP655P3,Legs,train/rand_4IGHP655P3,0,0,0,0,0,0,0,1
+train,rand_1UFGA8AAGP,Top,train/rand_1UFGA8AAGP,1,0,0,0,0,1,0,0
+train,rand_1FN3SRD0XR,Top + skirt,train/rand_1FN3SRD0XR,1,1,1,1,0,1,1,0
+train,rand_1A8YV15ISI,Skirt,train/rand_1A8YV15ISI,0,0,0,0,0,1,1,0
+train,rand_2DJZ3O3NFE,Legs,train/rand_2DJZ3O3NFE,0,0,0,0,0,0,0,1
+train,rand_0ILCE4RBCG,Top + skirt,train/rand_0ILCE4RBCG,1,1,1,0,0,0,1,0
+train,rand_1NU9QBCEPW,Top + skirt,train/rand_1NU9QBCEPW,1,1,1,0,0,0,1,0
+train,rand_39ZLUIAEKE,Top,train/rand_39ZLUIAEKE,1,0,0,0,0,0,0,0
+train,rand_34TTYVCY2G,Legs,train/rand_34TTYVCY2G,0,0,0,0,0,0,0,1
+train,rand_265AEA87Y9,Top,train/rand_265AEA87Y9,1,0,0,0,1,0,0,0
+train,rand_30G6XUUNDI,Top + legs,train/rand_30G6XUUNDI,1,0,0,0,0,0,0,1
+train,rand_1COM1DGIXJ,Top + skirt,train/rand_1COM1DGIXJ,1,1,1,0,0,0,1,0
+train,rand_2I37YZH8J2,Top + skirt,train/rand_2I37YZH8J2,1,0,0,1,0,0,1,0
+train,rand_418S7BZ4CR,Legs,train/rand_418S7BZ4CR,0,0,0,0,0,0,0,1
+train,rand_4IJPPX3FPH,Top,train/rand_4IJPPX3FPH,1,0,0,0,0,1,0,0
+train,rand_3KMTQ4ACUF,Top,train/rand_3KMTQ4ACUF,1,1,1,0,0,1,0,0
+train,rand_1NYTRRWAKM,Top + skirt,train/rand_1NYTRRWAKM,1,1,0,0,0,1,1,0
+train,rand_1Z16MBE9UZ,Skirt,train/rand_1Z16MBE9UZ,0,0,0,0,0,0,1,0
+train,rand_0734NLMRN9,Top,train/rand_0734NLMRN9,1,1,1,0,0,0,0,0
+train,rand_314WIE6LW0,Top,train/rand_314WIE6LW0,1,1,1,0,0,0,0,0
+train,rand_47HE31BIWB,Skirt,train/rand_47HE31BIWB,0,0,0,0,0,1,1,0
+train,rand_09OHSXSIJE,Skirt,train/rand_09OHSXSIJE,0,0,0,0,0,0,1,0
+train,rand_1GRF3I4SCU,Top + skirt,train/rand_1GRF3I4SCU,1,1,1,0,0,1,1,0
+train,rand_2YHHRBPQ1C,Top,train/rand_2YHHRBPQ1C,1,1,1,0,0,0,0,0
+train,rand_0ST16BRT1M,Skirt,train/rand_0ST16BRT1M,0,0,0,0,0,0,1,0
+train,rand_36D606JHXB,Top,train/rand_36D606JHXB,1,0,0,0,1,0,0,0
+train,rand_18E0T3SGPK,Skirt,train/rand_18E0T3SGPK,0,0,0,0,0,0,1,0
+train,rand_4ICDWOB7TV,Top + skirt,train/rand_4ICDWOB7TV,1,1,1,0,0,0,1,0
+train,rand_4KHDR3L9GP,Skirt,train/rand_4KHDR3L9GP,0,0,0,0,0,0,1,0
+train,rand_0LQ33XZVP8,Top + legs,train/rand_0LQ33XZVP8,1,1,1,1,0,1,0,1
+train,rand_30AXIXV08B,Skirt,train/rand_30AXIXV08B,0,0,0,0,0,1,1,0
+train,rand_20UC4LE2AX,Top + skirt,train/rand_20UC4LE2AX,1,0,0,0,0,1,1,0
+train,rand_19V3TE2OTT,Top + legs,train/rand_19V3TE2OTT,1,0,0,0,0,1,0,1
+train,rand_2W3JKM694L,Legs,train/rand_2W3JKM694L,0,0,0,0,0,0,0,1
+train,rand_1C45W2KBUZ,Legs,train/rand_1C45W2KBUZ,0,0,0,0,0,1,0,1
+train,rand_1HYC1IS9KL,Top + skirt,train/rand_1HYC1IS9KL,1,0,0,0,0,0,1,0
+train,rand_3X0YZL0ED2,Top + skirt,train/rand_3X0YZL0ED2,1,1,1,1,0,0,1,0
+train,rand_1NCR15V3Q7,Skirt,train/rand_1NCR15V3Q7,0,0,0,0,0,0,1,0
+train,rand_3DU4H85FWN,Skirt,train/rand_3DU4H85FWN,0,0,0,0,0,0,1,0
+train,rand_2IOVWQGJNP,Top + skirt,train/rand_2IOVWQGJNP,1,0,0,0,0,1,1,0
+train,rand_0A36YXPNV0,Top + skirt,train/rand_0A36YXPNV0,1,1,1,0,0,0,1,0
+train,rand_18GU2GADHJ,Top + skirt,train/rand_18GU2GADHJ,1,0,0,0,0,0,1,0
+train,rand_3SVCRTSEGG,Skirt,train/rand_3SVCRTSEGG,0,0,0,0,0,1,1,0
+train,rand_7MPSDJOS26,Top,train/rand_7MPSDJOS26,1,0,0,0,0,1,0,0
+train,rand_8E20IU2H9F,Top + legs,train/rand_8E20IU2H9F,1,0,0,0,0,1,0,1
+train,rand_5SOOG4W8QL,Top,train/rand_5SOOG4W8QL,1,1,1,1,0,0,0,0
+train,rand_7USD8IOR7Z,Top + skirt,train/rand_7USD8IOR7Z,1,0,0,0,0,1,1,0
+train,rand_7Q1IIBDMHG,Top + skirt,train/rand_7Q1IIBDMHG,1,1,0,0,0,0,1,0
+train,rand_9GQD7W63XM,Skirt,train/rand_9GQD7W63XM,0,0,0,0,0,0,1,0
+train,rand_8XNSZGK39J,Top + skirt,train/rand_8XNSZGK39J,1,1,0,1,0,1,1,0
+train,rand_8GV3IX1FOJ,Skirt,train/rand_8GV3IX1FOJ,0,0,0,0,0,0,1,0
+train,rand_6DKNGPSX1B,Skirt,train/rand_6DKNGPSX1B,0,0,0,0,0,0,1,0
+train,rand_87JJXP78TI,Skirt,train/rand_87JJXP78TI,0,0,0,0,0,0,1,0
+train,rand_7AXBQ9TRL9,Skirt,train/rand_7AXBQ9TRL9,0,0,0,0,0,1,1,0
+train,rand_8Q72FAQVM6,Top,train/rand_8Q72FAQVM6,1,1,0,0,0,1,0,0
+train,rand_68BJYXWFMS,Skirt,train/rand_68BJYXWFMS,0,0,0,0,0,0,1,0
+train,rand_5YQLFR28XL,Top,train/rand_5YQLFR28XL,1,1,1,0,0,0,0,0
+train,rand_9ALZV7HLNF,Skirt,train/rand_9ALZV7HLNF,0,0,0,0,0,1,1,0
+train,rand_5KD8O0JKR5,Skirt,train/rand_5KD8O0JKR5,0,0,0,0,0,0,1,0
+train,rand_8OBB8DISVB,Skirt,train/rand_8OBB8DISVB,0,0,0,0,0,0,1,0
+train,rand_5FHPHDE1JU,Top + skirt,train/rand_5FHPHDE1JU,1,1,1,0,0,0,1,0
+train,rand_6D15IYOYDP,Top + skirt,train/rand_6D15IYOYDP,1,0,0,0,0,0,1,0
+train,rand_6DCP0UAOZL,Top,train/rand_6DCP0UAOZL,1,0,0,0,0,0,0,0
+train,rand_9K4MVNMNN9,Top,train/rand_9K4MVNMNN9,1,1,1,0,0,1,0,0
+train,rand_86YMBN1O4S,Top + skirt,train/rand_86YMBN1O4S,1,0,0,0,0,0,1,0
+train,rand_7TYHTZRDKW,Top,train/rand_7TYHTZRDKW,1,0,0,0,0,1,0,0
+train,rand_8IYVAS4MDA,Top + legs,train/rand_8IYVAS4MDA,1,1,1,0,0,1,0,1
+train,rand_5M024N6GM5,Top + skirt,train/rand_5M024N6GM5,1,1,1,0,1,1,1,0
+train,rand_6ASN15QTDF,Skirt,train/rand_6ASN15QTDF,0,0,0,0,0,1,1,0
+train,rand_7FZAQG20A5,Top,train/rand_7FZAQG20A5,1,1,1,0,1,0,0,0
+train,rand_8DLUVPOI9D,Top + skirt,train/rand_8DLUVPOI9D,1,1,1,0,0,0,1,0
+train,rand_4ZYO2O5IL0,Top,train/rand_4ZYO2O5IL0,1,0,0,1,0,1,0,0
+train,rand_684WV57YK5,Top + skirt,train/rand_684WV57YK5,1,1,0,0,0,0,1,0
+train,rand_5ELIO91V7N,Legs,train/rand_5ELIO91V7N,0,0,0,0,0,1,0,1
+train,rand_6TA0QKGOU6,Skirt,train/rand_6TA0QKGOU6,0,0,0,0,0,0,1,0
+train,rand_7EGKGR5KZ0,Top,train/rand_7EGKGR5KZ0,1,1,0,0,0,0,0,0
+train,rand_5ELMDJW7TD,Top,train/rand_5ELMDJW7TD,1,1,1,0,0,0,0,0
+train,rand_7GNHE0WX2E,Top + skirt,train/rand_7GNHE0WX2E,1,0,0,0,0,1,1,0
+train,rand_99BXFR426U,Legs,train/rand_99BXFR426U,0,0,0,0,0,0,0,1
+train,rand_6WO1N1ORUD,Skirt,train/rand_6WO1N1ORUD,0,0,0,0,0,1,1,0
+train,rand_8BZPOXIO58,Top + skirt,train/rand_8BZPOXIO58,1,0,0,1,0,0,1,0
+train,rand_7OIAYPLS8E,Top + skirt,train/rand_7OIAYPLS8E,1,1,1,1,0,0,1,0
+train,rand_632J39T40I,Legs,train/rand_632J39T40I,0,0,0,0,0,1,0,1
+train,rand_6HHP248EDQ,Top + skirt,train/rand_6HHP248EDQ,1,1,1,0,0,0,1,0
+train,rand_90GH84B1UQ,Top,train/rand_90GH84B1UQ,1,1,0,1,0,1,0,0
+train,rand_8H79UC7IKK,Top + skirt,train/rand_8H79UC7IKK,1,0,0,1,0,0,1,0
+train,rand_5UVLXM048D,Legs,train/rand_5UVLXM048D,0,0,0,0,0,1,0,1
+train,rand_6A6NZ7VDV5,Top + legs,train/rand_6A6NZ7VDV5,1,1,1,0,0,1,0,1
+train,rand_8B3H7HM0DY,Top,train/rand_8B3H7HM0DY,1,1,0,0,0,0,0,0
+train,rand_7KLCX4UIO8,Top,train/rand_7KLCX4UIO8,1,1,1,0,0,0,0,0
+train,rand_63ZC07PQTP,Top,train/rand_63ZC07PQTP,1,1,0,0,0,0,0,0
+train,rand_8PETK28LAN,Top,train/rand_8PETK28LAN,1,0,0,0,0,0,0,0
+train,rand_5YCQ2ECILG,Top + skirt,train/rand_5YCQ2ECILG,1,1,0,0,1,0,1,0
+train,rand_80IZY08DVZ,Top + skirt,train/rand_80IZY08DVZ,1,1,1,0,0,0,1,0
+train,rand_5O73X5BYGW,Top + skirt,train/rand_5O73X5BYGW,1,1,0,0,1,0,1,0
+train,rand_7E15O3SB5F,Skirt,train/rand_7E15O3SB5F,0,0,0,0,0,1,1,0
+train,rand_8MT3IZ7EAG,Top,train/rand_8MT3IZ7EAG,1,0,0,0,0,0,0,0
+train,rand_8V41MBE2LX,Top,train/rand_8V41MBE2LX,1,1,1,1,0,0,0,0
+train,rand_5LHWEKGT70,Top,train/rand_5LHWEKGT70,1,0,0,0,0,0,0,0
+train,rand_9KI2BEV8O7,Top + skirt,train/rand_9KI2BEV8O7,1,0,0,0,0,0,1,0
+train,rand_7P198F53ZL,Top + skirt,train/rand_7P198F53ZL,1,1,0,0,0,1,1,0
+train,rand_5RA99K4SER,Top + skirt,train/rand_5RA99K4SER,1,0,0,1,0,0,1,0
+train,rand_8N7M0JYBAD,Top + skirt,train/rand_8N7M0JYBAD,1,1,0,0,0,0,1,0
+train,rand_7BDSK9UJ2F,Top + legs,train/rand_7BDSK9UJ2F,1,1,1,0,0,0,0,1
+train,rand_5HP0TX7W4A,Top + skirt,train/rand_5HP0TX7W4A,1,0,0,0,1,1,1,0
+train,rand_8SWG3RNIQZ,Top + skirt,train/rand_8SWG3RNIQZ,1,1,0,1,0,1,1,0
+train,rand_51618UUNJY,Top,train/rand_51618UUNJY,1,1,1,1,0,1,0,0
+train,rand_7II4SVEFJS,Top,train/rand_7II4SVEFJS,1,1,1,1,0,0,0,0
+train,rand_5ZE7JGRD4Y,Legs,train/rand_5ZE7JGRD4Y,0,0,0,0,0,1,0,1
+train,rand_8DXQ97Q4Y6,Legs,train/rand_8DXQ97Q4Y6,0,0,0,0,0,0,0,1
+train,rand_52EP4QJLGQ,Top,train/rand_52EP4QJLGQ,1,1,0,0,0,1,0,0
+train,rand_9CL4DU4AJI,Top + skirt,train/rand_9CL4DU4AJI,1,1,1,0,0,0,1,0
+train,rand_5EUREMVS4V,Skirt,train/rand_5EUREMVS4V,0,0,0,0,0,1,1,0
+train,rand_72PKKZ7KQO,Top + skirt,train/rand_72PKKZ7KQO,1,0,0,0,0,1,1,0
+train,rand_662XCMYYPZ,Top + skirt,train/rand_662XCMYYPZ,1,1,1,0,0,1,1,0
+train,rand_8VKRH4GRFM,Top,train/rand_8VKRH4GRFM,1,1,1,1,0,0,0,0
+train,rand_5POH1MHN4D,Top,train/rand_5POH1MHN4D,1,0,0,0,0,0,0,0
+train,rand_5SBAIJBN1Z,Top + skirt,train/rand_5SBAIJBN1Z,1,0,0,0,0,0,1,0
+train,rand_8GB5MO0OH8,Top + skirt,train/rand_8GB5MO0OH8,1,0,0,1,0,0,1,0
+train,rand_7IIGCJ9CZB,Top + skirt,train/rand_7IIGCJ9CZB,1,0,0,0,0,0,1,0
+train,rand_86FVEW6IHM,Top,train/rand_86FVEW6IHM,1,0,0,0,0,1,0,0
+train,rand_5DVS167AF5,Top + skirt,train/rand_5DVS167AF5,1,1,1,0,0,1,1,0
+train,rand_514BM55PGT,Top,train/rand_514BM55PGT,1,1,1,1,0,0,0,0
+train,rand_8PQU0MNP60,Legs,train/rand_8PQU0MNP60,0,0,0,0,0,0,0,1
+train,rand_6B1DRJ8GPA,Top,train/rand_6B1DRJ8GPA,1,1,1,1,0,0,0,0
+train,rand_6N8ZV0QG6S,Top + skirt,train/rand_6N8ZV0QG6S,1,0,0,0,0,0,1,0
+train,rand_6AGC4UHTDZ,Skirt,train/rand_6AGC4UHTDZ,0,0,0,0,0,1,1,0
+train,rand_7JW3QMSKDB,Skirt,train/rand_7JW3QMSKDB,0,0,0,0,0,1,1,0
+train,rand_81XJWYQHRK,Skirt,train/rand_81XJWYQHRK,0,0,0,0,0,1,1,0
+train,rand_769JIMP3RB,Top + skirt,train/rand_769JIMP3RB,1,1,1,0,0,0,1,0
+train,rand_5HOXN2348P,Top + skirt,train/rand_5HOXN2348P,1,0,0,0,0,0,1,0
+train,rand_68UKUQ6KVZ,Skirt,train/rand_68UKUQ6KVZ,0,0,0,0,0,1,1,0
+train,rand_84UVQAMR86,Top,train/rand_84UVQAMR86,1,1,1,0,1,0,0,0
+train,rand_5FGHQVYZPU,Top + skirt,train/rand_5FGHQVYZPU,1,1,1,0,0,1,1,0
+train,rand_8SQBBOGB69,Skirt,train/rand_8SQBBOGB69,0,0,0,0,0,1,1,0
+train,rand_97ABI9ORNR,Top + skirt,train/rand_97ABI9ORNR,1,1,0,0,0,1,1,0
+train,rand_8OFBWHKMNI,Top,train/rand_8OFBWHKMNI,1,0,0,0,1,1,0,0
+train,rand_75XLQL73JN,Top + skirt,train/rand_75XLQL73JN,1,1,1,0,0,0,1,0
+train,rand_8ECY54AG4D,Top,train/rand_8ECY54AG4D,1,0,0,0,0,0,0,0
+train,rand_723HSIFW4A,Skirt,train/rand_723HSIFW4A,0,0,0,0,0,0,1,0
+train,rand_6XEAYD7M11,Skirt,train/rand_6XEAYD7M11,0,0,0,0,0,0,1,0
+train,rand_8FRBW85OVH,Top,train/rand_8FRBW85OVH,1,1,1,0,0,1,0,0
+train,rand_8SJT1WFZX2,Top + skirt,train/rand_8SJT1WFZX2,1,0,0,0,1,0,1,0
+train,rand_58UVOG2DIK,Skirt,train/rand_58UVOG2DIK,0,0,0,0,0,0,1,0
+train,rand_6125D60EDP,Top,train/rand_6125D60EDP,1,0,0,1,0,1,0,0
+train,rand_8A0C5VBTES,Skirt,train/rand_8A0C5VBTES,0,0,0,0,0,1,1,0
+train,rand_51LYDA80CJ,Skirt,train/rand_51LYDA80CJ,0,0,0,0,0,1,1,0
+train,rand_8PBBNDRGJK,Legs,train/rand_8PBBNDRGJK,0,0,0,0,0,1,0,1
+train,rand_6FC6LBJ811,Top,train/rand_6FC6LBJ811,1,0,0,0,0,1,0,0
+train,rand_8FXYQW8GJ9,Top + legs,train/rand_8FXYQW8GJ9,1,0,0,0,0,0,0,1
+train,rand_5EDATMDK7M,Top,train/rand_5EDATMDK7M,1,1,1,0,0,1,0,0
+train,rand_6PHU80SN8U,Skirt,train/rand_6PHU80SN8U,0,0,0,0,0,0,1,0
+train,rand_6YGLO1BHYF,Top + skirt,train/rand_6YGLO1BHYF,1,0,0,0,0,1,1,0
+train,rand_86FF7HFBGU,Top + skirt,train/rand_86FF7HFBGU,1,0,0,0,0,0,1,0
+train,rand_93OEEYP09C,Top + skirt,train/rand_93OEEYP09C,1,1,1,0,0,1,1,0
+train,rand_7VHJKFAJQW,Top,train/rand_7VHJKFAJQW,1,0,0,0,0,0,0,0
+train,rand_73QYHJJHM2,Top + legs,train/rand_73QYHJJHM2,1,0,0,1,0,1,0,1
+train,rand_8DR2RJGRPI,Top + skirt,train/rand_8DR2RJGRPI,1,0,0,0,0,1,1,0
+train,rand_8TL4C2FDT9,Skirt,train/rand_8TL4C2FDT9,0,0,0,0,0,1,1,0
+train,rand_9M5184S49F,Skirt,train/rand_9M5184S49F,0,0,0,0,0,1,1,0
+train,rand_6XAZFGC96Y,Top,train/rand_6XAZFGC96Y,1,1,0,0,0,0,0,0
+train,rand_5Y2IH6K5KG,Top + skirt,train/rand_5Y2IH6K5KG,1,0,0,0,0,1,1,0
+train,rand_8PUVF2SX8C,Skirt,train/rand_8PUVF2SX8C,0,0,0,0,0,0,1,0
+train,rand_9ERQUJ88SN,Skirt,train/rand_9ERQUJ88SN,0,0,0,0,0,1,1,0
+train,rand_7RXTK6IU7K,Skirt,train/rand_7RXTK6IU7K,0,0,0,0,0,0,1,0
+train,rand_7QPGFVS5SM,Top,train/rand_7QPGFVS5SM,1,1,1,1,0,1,0,0
+train,rand_6BTHRRKREG,Skirt,train/rand_6BTHRRKREG,0,0,0,0,0,1,1,0
+train,rand_5KZXZMQ0Z6,Top + skirt,train/rand_5KZXZMQ0Z6,1,1,0,0,0,0,1,0
+train,rand_8MOOWKV6X8,Top,train/rand_8MOOWKV6X8,1,1,0,0,0,0,0,0
+train,rand_95A62XA4PM,Top + skirt,train/rand_95A62XA4PM,1,1,1,0,0,1,1,0
+train,rand_647A07GX6X,Top + skirt,train/rand_647A07GX6X,1,0,0,0,1,1,1,0
+train,rand_6CR3Z6G0YX,Skirt,train/rand_6CR3Z6G0YX,0,0,0,0,0,0,1,0
+train,rand_8LRWRUERKZ,Top + legs,train/rand_8LRWRUERKZ,1,1,1,0,0,0,0,1
+train,rand_6HWBJ1ZUK2,Top,train/rand_6HWBJ1ZUK2,1,1,0,0,0,0,0,0
+train,rand_7EJ4P4YZRG,Top,train/rand_7EJ4P4YZRG,1,1,1,0,0,0,0,0
+train,rand_7ZUMM30J5I,Skirt,train/rand_7ZUMM30J5I,0,0,0,0,0,1,1,0
+train,rand_69JE3NBZQ6,Top + skirt,train/rand_69JE3NBZQ6,1,0,0,0,0,1,1,0
+train,rand_7FN9GKW8QO,Skirt,train/rand_7FN9GKW8QO,0,0,0,0,0,1,1,0
+train,rand_4YUSBEKIEW,Top,train/rand_4YUSBEKIEW,1,1,1,0,0,1,0,0
+train,rand_8LVMKSJ7JQ,Skirt,train/rand_8LVMKSJ7JQ,0,0,0,0,0,1,1,0
+train,rand_9D87B5F7XY,Top + skirt,train/rand_9D87B5F7XY,1,1,1,0,0,0,1,0
+train,rand_8PY4ZMX2VC,Top + skirt,train/rand_8PY4ZMX2VC,1,0,0,0,0,1,1,0
+train,rand_9LKKMFT8XC,Top,train/rand_9LKKMFT8XC,1,1,1,0,0,0,0,0
+train,rand_9048W5H2M7,Top,train/rand_9048W5H2M7,1,0,0,0,0,0,0,0
+train,rand_53QD6WH0ST,Top,train/rand_53QD6WH0ST,1,1,1,0,0,0,0,0
+train,rand_9ANMJ5F2U5,Top,train/rand_9ANMJ5F2U5,1,0,0,0,0,1,0,0
+train,rand_6MP2NQ9OYW,Top,train/rand_6MP2NQ9OYW,1,1,1,0,0,1,0,0
+train,rand_6KQQIZWB4F,Skirt,train/rand_6KQQIZWB4F,0,0,0,0,0,1,1,0
+train,rand_53NVJMUKBJ,Legs,train/rand_53NVJMUKBJ,0,0,0,0,0,0,0,1
+train,rand_9D90JSDGQ0,Top + legs,train/rand_9D90JSDGQ0,1,0,0,0,0,1,0,1
+train,rand_9L1XAX7SLU,Top,train/rand_9L1XAX7SLU,1,0,0,0,0,0,0,0
+train,rand_9ASV2R4AWZ,Top,train/rand_9ASV2R4AWZ,1,1,1,0,0,0,0,0
+train,rand_7A5FEFHQFY,Top + skirt,train/rand_7A5FEFHQFY,1,0,0,1,0,0,1,0
+train,rand_5BJA8OGKMN,Top,train/rand_5BJA8OGKMN,1,0,0,0,0,1,0,0
+train,rand_6TV00BGVH2,Top + skirt,train/rand_6TV00BGVH2,1,0,0,0,0,0,1,0
+train,rand_9CRUC9U7IO,Skirt,train/rand_9CRUC9U7IO,0,0,0,0,0,1,1,0
+train,rand_90N7WHKXJH,Top,train/rand_90N7WHKXJH,1,0,0,0,0,1,0,0
+train,rand_8BJJ5DLLJR,Top + skirt,train/rand_8BJJ5DLLJR,1,1,1,0,0,0,1,0
+train,rand_7E0577ELSM,Skirt,train/rand_7E0577ELSM,0,0,0,0,0,1,1,0
+train,rand_9H4XJNUDVF,Legs,train/rand_9H4XJNUDVF,0,0,0,0,0,0,0,1
+train,rand_64YHOMW1ME,Skirt,train/rand_64YHOMW1ME,0,0,0,0,0,1,1,0
+train,rand_7S4K67RQ8D,Top + skirt,train/rand_7S4K67RQ8D,1,1,1,0,0,1,1,0
+train,rand_89BU5D7HT9,Skirt,train/rand_89BU5D7HT9,0,0,0,0,0,1,1,0
+train,rand_6EMVS2569O,Top + skirt,train/rand_6EMVS2569O,1,0,0,0,1,0,1,0
+train,rand_7GILJDQPYH,Top + skirt,train/rand_7GILJDQPYH,1,1,1,0,0,1,1,0
+train,rand_57E7VGS0Z2,Top,train/rand_57E7VGS0Z2,1,1,0,0,1,0,0,0
+train,rand_93EBUQZ29E,Top + skirt,train/rand_93EBUQZ29E,1,0,0,0,0,0,1,0
+train,rand_6CU2RXV7R5,Top + skirt,train/rand_6CU2RXV7R5,1,0,0,0,0,0,1,0
+train,rand_695XA0LM9T,Top + skirt,train/rand_695XA0LM9T,1,0,0,0,0,0,1,0
+train,rand_51B0FPGZIU,Legs,train/rand_51B0FPGZIU,0,0,0,0,0,1,0,1
+train,rand_5QICXEOM7K,Top + skirt,train/rand_5QICXEOM7K,1,1,0,0,0,0,1,0
+train,rand_5OO1IJNXE3,Skirt,train/rand_5OO1IJNXE3,0,0,0,0,0,0,1,0
+train,rand_8IGZ94923O,Top + skirt,train/rand_8IGZ94923O,1,1,1,0,1,0,1,0
+train,rand_678V09IK4Y,Skirt,train/rand_678V09IK4Y,0,0,0,0,0,0,1,0
+train,rand_5KLHCM8KH7,Top + skirt,train/rand_5KLHCM8KH7,1,0,0,0,0,0,1,0
+train,rand_5VX3XTSVF5,Top + skirt,train/rand_5VX3XTSVF5,1,1,0,1,0,1,1,0
+train,rand_8A4A0RZU6Z,Skirt,train/rand_8A4A0RZU6Z,0,0,0,0,0,0,1,0
+train,rand_7QB4UNV7V0,Top + skirt,train/rand_7QB4UNV7V0,1,1,1,0,0,0,1,0
+train,rand_5EOU6FNRWE,Top + skirt,train/rand_5EOU6FNRWE,1,0,0,0,0,1,1,0
+train,rand_7E6XT3NDIY,Top + skirt,train/rand_7E6XT3NDIY,1,0,0,0,0,0,1,0
+train,rand_70M0P3RB7I,Top + legs,train/rand_70M0P3RB7I,1,0,0,0,0,1,0,1
+train,rand_6SGZ01ZBYC,Skirt,train/rand_6SGZ01ZBYC,0,0,0,0,0,0,1,0
+train,rand_61KRISBRVQ,Top + legs,train/rand_61KRISBRVQ,1,0,0,0,0,1,0,1
+train,rand_8Q5G2N95KP,Top + skirt,train/rand_8Q5G2N95KP,1,1,0,0,0,1,1,0
+train,rand_7EH5EMJZPM,Top + skirt,train/rand_7EH5EMJZPM,1,0,0,0,0,1,1,0
+train,rand_6J4GAWQW9G,Top + skirt,train/rand_6J4GAWQW9G,1,0,0,0,0,0,1,0
+train,rand_6UROTSLW28,Top,train/rand_6UROTSLW28,1,1,0,0,0,1,0,0
+train,rand_5U2NQK2T1D,Top + skirt,train/rand_5U2NQK2T1D,1,1,1,0,0,0,1,0
+train,rand_8CBI2P6WO2,Top,train/rand_8CBI2P6WO2,1,0,0,0,0,0,0,0
+train,rand_71I4K8S021,Top,train/rand_71I4K8S021,1,1,1,0,0,0,0,0
+train,rand_74Q6AYBVG8,Skirt,train/rand_74Q6AYBVG8,0,0,0,0,0,0,1,0
+train,rand_6LR6H9TY6O,Top + skirt,train/rand_6LR6H9TY6O,1,0,0,0,0,0,1,0
+train,rand_90U6MDVOEH,Top + skirt,train/rand_90U6MDVOEH,1,0,0,0,0,0,1,0
+train,rand_8251MKZX0G,Top + legs,train/rand_8251MKZX0G,1,1,1,0,0,1,0,1
+train,rand_5V883QD4U2,Top + skirt,train/rand_5V883QD4U2,1,1,1,0,0,0,1,0
+train,rand_6ZKH5D0WA4,Skirt,train/rand_6ZKH5D0WA4,0,0,0,0,0,1,1,0
+train,rand_76LZJ4RFN9,Top + skirt,train/rand_76LZJ4RFN9,1,0,0,0,0,0,1,0
+train,rand_9J51BL12AD,Skirt,train/rand_9J51BL12AD,0,0,0,0,0,0,1,0
+train,rand_88Q9IL37IV,Top + skirt,train/rand_88Q9IL37IV,1,1,0,0,0,1,1,0
+train,rand_88BJ44D9K1,Top + legs,train/rand_88BJ44D9K1,1,0,0,0,0,1,0,1
+train,rand_5MDZPIMMP1,Skirt,train/rand_5MDZPIMMP1,0,0,0,0,0,0,1,0
+train,rand_80WLCY6UC1,Legs,train/rand_80WLCY6UC1,0,0,0,0,0,1,0,1
+train,rand_5LUXAE7G4C,Top + skirt,train/rand_5LUXAE7G4C,1,1,1,0,0,1,1,0
+train,rand_4VVG1KAW6V,Top + skirt,train/rand_4VVG1KAW6V,1,0,0,0,0,1,1,0
+train,rand_5H7PUJOC09,Top,train/rand_5H7PUJOC09,1,1,1,0,0,0,0,0
+train,rand_5X6X8RTZJK,Skirt,train/rand_5X6X8RTZJK,0,0,0,0,0,1,1,0
+train,rand_6AFUZ6N9B1,Top + skirt,train/rand_6AFUZ6N9B1,1,1,1,0,1,1,1,0
+train,rand_81CEBSN61J,Legs,train/rand_81CEBSN61J,0,0,0,0,0,0,0,1
+train,rand_6C2BYV1W52,Skirt,train/rand_6C2BYV1W52,0,0,0,0,0,1,1,0
+train,rand_72NUHHXO3T,Skirt,train/rand_72NUHHXO3T,0,0,0,0,0,1,1,0
+train,rand_69A2XLU96A,Top + skirt,train/rand_69A2XLU96A,1,1,1,0,0,0,1,0
+train,rand_9BSWTO4AQE,Legs,train/rand_9BSWTO4AQE,0,0,0,0,0,1,0,1
+train,rand_6JV04MYCOE,Top + skirt,train/rand_6JV04MYCOE,1,0,0,0,0,0,1,0
+train,rand_7A0A1SPI8N,Top + legs,train/rand_7A0A1SPI8N,1,1,1,0,0,1,0,1
+train,rand_5559ZCUI67,Top + skirt,train/rand_5559ZCUI67,1,1,1,0,0,0,1,0
+train,rand_8WLNCFL4I6,Top,train/rand_8WLNCFL4I6,1,0,0,0,0,0,0,0
+train,rand_9E7F8XWFC4,Top + skirt,train/rand_9E7F8XWFC4,1,0,0,0,0,1,1,0
+train,rand_5LHOAGDQ1Q,Skirt,train/rand_5LHOAGDQ1Q,0,0,0,0,0,0,1,0
+train,rand_675RNMBU0L,Top + skirt,train/rand_675RNMBU0L,1,1,0,0,0,1,1,0
+train,rand_4ZM6Q1MTTJ,Top,train/rand_4ZM6Q1MTTJ,1,1,0,0,0,0,0,0
+train,rand_5BFNO0SL5V,Top + skirt,train/rand_5BFNO0SL5V,1,1,1,0,1,0,1,0
+train,rand_8IPHKO2YFF,Skirt,train/rand_8IPHKO2YFF,0,0,0,0,0,1,1,0
+train,rand_7AM13NAOF5,Top,train/rand_7AM13NAOF5,1,1,1,0,1,0,0,0
+train,rand_7DIJPRMP68,Legs,train/rand_7DIJPRMP68,0,0,0,0,0,1,0,1
+train,rand_7CN2LNTO9H,Top + legs,train/rand_7CN2LNTO9H,1,1,1,0,0,1,0,1
+train,rand_73KXGP02ED,Legs,train/rand_73KXGP02ED,0,0,0,0,0,0,0,1
+train,rand_66SX1GDMT7,Top,train/rand_66SX1GDMT7,1,0,0,0,0,1,0,0
+train,rand_5GSD1XUGAL,Top,train/rand_5GSD1XUGAL,1,0,0,1,0,0,0,0
+train,rand_6OFCDCD1N4,Top + skirt,train/rand_6OFCDCD1N4,1,0,0,0,0,0,1,0
+train,rand_7QB2PSIT9P,Legs,train/rand_7QB2PSIT9P,0,0,0,0,0,1,0,1
+train,rand_5Q24JVIYFD,Top + skirt,train/rand_5Q24JVIYFD,1,0,0,0,0,1,1,0
+train,rand_7OUPQ20XGR,Top,train/rand_7OUPQ20XGR,1,0,0,0,0,1,0,0
+train,rand_5M9KOKO7IP,Top + skirt,train/rand_5M9KOKO7IP,1,1,1,0,0,0,1,0
+train,rand_8L5C2F28RH,Skirt,train/rand_8L5C2F28RH,0,0,0,0,0,1,1,0
+train,rand_6VBCSAIJZ3,Skirt,train/rand_6VBCSAIJZ3,0,0,0,0,0,1,1,0
+train,rand_6GDQKVAYKU,Skirt,train/rand_6GDQKVAYKU,0,0,0,0,0,1,1,0
+train,rand_55H5KUSB5U,Skirt,train/rand_55H5KUSB5U,0,0,0,0,0,1,1,0
+train,rand_7ST06O54OC,Skirt,train/rand_7ST06O54OC,0,0,0,0,0,1,1,0
+train,rand_8WIH8JNTPQ,Skirt,train/rand_8WIH8JNTPQ,0,0,0,0,0,1,1,0
+train,rand_5VQB41E4W8,Top + skirt,train/rand_5VQB41E4W8,1,1,1,1,0,1,1,0
+train,rand_7WTLIRGG9Y,Top + legs,train/rand_7WTLIRGG9Y,1,1,1,0,0,0,0,1
+train,rand_6QSDWGCIZC,Top,train/rand_6QSDWGCIZC,1,0,0,0,0,1,0,0
+train,rand_7N4O68KK4H,Top + skirt,train/rand_7N4O68KK4H,1,0,0,0,0,1,1,0
+train,rand_7W3LZED1C2,Skirt,train/rand_7W3LZED1C2,0,0,0,0,0,1,1,0
+train,rand_95UFHO561C,Legs,train/rand_95UFHO561C,0,0,0,0,0,0,0,1
+train,rand_5SCX792FAB,Top + skirt,train/rand_5SCX792FAB,1,1,1,0,0,1,1,0
+train,rand_6JJTJBYY7P,Skirt,train/rand_6JJTJBYY7P,0,0,0,0,0,0,1,0
+train,rand_6IVUY27J83,Top,train/rand_6IVUY27J83,1,1,1,1,0,0,0,0
+train,rand_79GC0Z8RWM,Top + skirt,train/rand_79GC0Z8RWM,1,0,0,0,0,0,1,0
+train,rand_74S737VXV3,Top + skirt,train/rand_74S737VXV3,1,0,0,0,0,1,1,0
+train,rand_5X4CLJ0RSD,Skirt,train/rand_5X4CLJ0RSD,0,0,0,0,0,1,1,0
+train,rand_9IU6MWTHG3,Legs,train/rand_9IU6MWTHG3,0,0,0,0,0,0,0,1
+train,rand_6UVBMJ5MUU,Top,train/rand_6UVBMJ5MUU,1,0,0,0,0,0,0,0
+train,rand_6COKKPXXRC,Skirt,train/rand_6COKKPXXRC,0,0,0,0,0,1,1,0
+train,rand_4XCU32VYML,Skirt,train/rand_4XCU32VYML,0,0,0,0,0,1,1,0
+train,rand_68WDG0T2BL,Top,train/rand_68WDG0T2BL,1,1,0,0,1,1,0,0
+train,rand_6RUHV3GT5Q,Top,train/rand_6RUHV3GT5Q,1,0,0,0,0,1,0,0
+train,rand_7AAFIIX57Y,Top + skirt,train/rand_7AAFIIX57Y,1,1,0,1,0,0,1,0
+train,rand_6VFYUI3EF9,Top + skirt,train/rand_6VFYUI3EF9,1,1,1,0,0,1,1,0
+train,rand_79KZIMQ3I1,Top,train/rand_79KZIMQ3I1,1,0,0,0,0,1,0,0
+train,rand_63ULCZ9SP8,Top + skirt,train/rand_63ULCZ9SP8,1,1,0,0,0,1,1,0
+train,rand_60EZTBLFK6,Top + skirt,train/rand_60EZTBLFK6,1,0,0,0,0,0,1,0
+train,rand_8CM6BN2FQK,Legs,train/rand_8CM6BN2FQK,0,0,0,0,0,1,0,1
+train,rand_7UHCFD1S6Y,Top + skirt,train/rand_7UHCFD1S6Y,1,1,0,0,0,0,1,0
+train,rand_5DC7RFDCTA,Skirt,train/rand_5DC7RFDCTA,0,0,0,0,0,1,1,0
+train,rand_6160KRKLN3,Top,train/rand_6160KRKLN3,1,0,0,1,0,0,0,0
+train,rand_59GP8HRFAY,Top + skirt,train/rand_59GP8HRFAY,1,1,0,0,0,0,1,0
+train,rand_8IEIMCYLEE,Skirt,train/rand_8IEIMCYLEE,0,0,0,0,0,1,1,0
+train,rand_90EXM8GJ5B,Top + skirt,train/rand_90EXM8GJ5B,1,1,1,0,0,0,1,0
+train,rand_902U5GMH91,Top + skirt,train/rand_902U5GMH91,1,1,1,1,0,1,1,0
+train,rand_95PWO420LM,Top + skirt,train/rand_95PWO420LM,1,1,1,0,0,0,1,0
+train,rand_6DK2DL62ET,Top + skirt,train/rand_6DK2DL62ET,1,0,0,0,0,1,1,0
+train,rand_58G4XF3COA,Top,train/rand_58G4XF3COA,1,1,1,0,0,0,0,0
+train,rand_5RSD26FL6L,Top + skirt,train/rand_5RSD26FL6L,1,1,0,0,0,1,1,0
+train,rand_5LNA3DD267,Skirt,train/rand_5LNA3DD267,0,0,0,0,0,1,1,0
+train,rand_69JHJM5C7S,Top + skirt,train/rand_69JHJM5C7S,1,1,1,1,0,0,1,0
+train,rand_6BUD2SSB87,Legs,train/rand_6BUD2SSB87,0,0,0,0,0,1,0,1
+train,rand_9AHITVQTHL,Legs,train/rand_9AHITVQTHL,0,0,0,0,0,0,0,1
+train,rand_7H3QYO8I3D,Top + skirt,train/rand_7H3QYO8I3D,1,0,0,1,0,1,1,0
+train,rand_8COMMSM0D9,Skirt,train/rand_8COMMSM0D9,0,0,0,0,0,0,1,0
+train,rand_8M04KRM76C,Top + skirt,train/rand_8M04KRM76C,1,1,1,0,0,1,1,0
+train,rand_7ZAFTOHL3E,Top,train/rand_7ZAFTOHL3E,1,0,0,0,0,0,0,0
+train,rand_5QAGF6FMUC,Top,train/rand_5QAGF6FMUC,1,1,1,1,0,0,0,0
+train,rand_83B0M3Z1BI,Top + skirt,train/rand_83B0M3Z1BI,1,0,0,0,0,0,1,0
+train,rand_8HGR12JXX8,Skirt,train/rand_8HGR12JXX8,0,0,0,0,0,1,1,0
+train,rand_7QI5T2VU4S,Skirt,train/rand_7QI5T2VU4S,0,0,0,0,0,0,1,0
+train,rand_5U1MNXY6D1,Skirt,train/rand_5U1MNXY6D1,0,0,0,0,0,0,1,0
+train,rand_8KK1Z0KLZE,Skirt,train/rand_8KK1Z0KLZE,0,0,0,0,0,0,1,0
+train,rand_8P8FI31LJ9,Top + skirt,train/rand_8P8FI31LJ9,1,1,1,0,0,0,1,0
+train,rand_8RCYUWXHAW,Top + skirt,train/rand_8RCYUWXHAW,1,1,1,0,0,0,1,0
+train,rand_6DAJ9S54CB,Top + skirt,train/rand_6DAJ9S54CB,1,0,0,0,0,0,1,0
+train,rand_5ZEZU0WOPA,Top + legs,train/rand_5ZEZU0WOPA,1,1,1,1,0,0,0,1
+train,rand_7VAFW5M1C2,Top,train/rand_7VAFW5M1C2,1,0,0,0,0,0,0,0
+train,rand_8H4WCW8PX7,Top + skirt,train/rand_8H4WCW8PX7,1,1,1,0,0,1,1,0
+train,rand_85TVJLMFGP,Top,train/rand_85TVJLMFGP,1,0,0,0,0,1,0,0
+train,rand_89D7BS639K,Top + legs,train/rand_89D7BS639K,1,1,1,0,0,0,0,1
+train,rand_8SW5ONTTX8,Top + skirt,train/rand_8SW5ONTTX8,1,1,0,0,1,1,1,0
+train,rand_6FA0WDJOAB,Skirt,train/rand_6FA0WDJOAB,0,0,0,0,0,1,1,0
+train,rand_7SU8KTXKEV,Top + skirt,train/rand_7SU8KTXKEV,1,0,0,0,0,1,1,0
+train,rand_5QJXNHYMAH,Top + skirt,train/rand_5QJXNHYMAH,1,1,1,1,0,1,1,0
+train,rand_7PYIP67HEM,Top,train/rand_7PYIP67HEM,1,1,1,0,0,0,0,0
+train,rand_51QQ6LC2BK,Top + skirt,train/rand_51QQ6LC2BK,1,1,0,0,0,1,1,0
+train,rand_8URJ9QQCVT,Top + skirt,train/rand_8URJ9QQCVT,1,1,0,1,0,0,1,0
+train,rand_72LASZW93A,Top + skirt,train/rand_72LASZW93A,1,1,1,0,0,1,1,0
+train,rand_5HP8QWC5A2,Skirt,train/rand_5HP8QWC5A2,0,0,0,0,0,1,1,0
+train,rand_9A84WJ2CZE,Top + skirt,train/rand_9A84WJ2CZE,1,0,0,1,0,0,1,0
+train,rand_9E8A7WJR03,Top + skirt,train/rand_9E8A7WJR03,1,0,0,0,0,0,1,0
+train,rand_7UFP0P64UZ,Top,train/rand_7UFP0P64UZ,1,0,0,1,0,1,0,0
+train,rand_7SUHORO96H,Top + skirt,train/rand_7SUHORO96H,1,1,1,0,0,1,1,0
+train,rand_7QUPVGLVPI,Skirt,train/rand_7QUPVGLVPI,0,0,0,0,0,1,1,0
+train,rand_6U96U8BHBG,Skirt,train/rand_6U96U8BHBG,0,0,0,0,0,1,1,0
+train,rand_71ZY8DV67E,Top + skirt,train/rand_71ZY8DV67E,1,1,0,0,0,1,1,0
+train,rand_98C62478ZT,Top + skirt,train/rand_98C62478ZT,1,1,1,0,0,0,1,0
+train,rand_6MANVAZAI3,Top,train/rand_6MANVAZAI3,1,1,1,0,0,1,0,0
+train,rand_63PFHMQZI4,Top + skirt,train/rand_63PFHMQZI4,1,0,0,0,0,0,1,0
+train,rand_8J2FANKZH5,Top,train/rand_8J2FANKZH5,1,1,1,0,0,1,0,0
+train,rand_5LR7Q171V5,Top + skirt,train/rand_5LR7Q171V5,1,1,1,1,0,0,1,0
+train,rand_8NLUTX9ULE,Top + skirt,train/rand_8NLUTX9ULE,1,1,0,0,0,1,1,0
+train,rand_7G2D48P95M,Top,train/rand_7G2D48P95M,1,1,1,0,1,1,0,0
+train,rand_94ZFVT5ZK1,Top + skirt,train/rand_94ZFVT5ZK1,1,0,0,0,0,0,1,0
+train,rand_92VAONKM53,Top,train/rand_92VAONKM53,1,0,0,0,1,0,0,0
+train,rand_8WDOLHY1YM,Top,train/rand_8WDOLHY1YM,1,1,1,0,0,1,0,0
+train,rand_78R7RUWMTZ,Skirt,train/rand_78R7RUWMTZ,0,0,0,0,0,1,1,0
+train,rand_7M8ODRJHY1,Top + skirt,train/rand_7M8ODRJHY1,1,1,1,0,0,1,1,0
+train,rand_921EAEVOC8,Skirt,train/rand_921EAEVOC8,0,0,0,0,0,1,1,0
+train,rand_5KV3GIRI8U,Top + legs,train/rand_5KV3GIRI8U,1,1,1,0,0,0,0,1
+train,rand_6JYNJXWNIU,Top + skirt,train/rand_6JYNJXWNIU,1,0,0,0,0,1,1,0
+train,rand_69DBMTU8C2,Top + skirt,train/rand_69DBMTU8C2,1,1,0,1,0,0,1,0
+train,rand_9JN6KDVCUQ,Top + skirt,train/rand_9JN6KDVCUQ,1,0,0,0,0,0,1,0
+train,rand_5EW92XF18A,Top,train/rand_5EW92XF18A,1,1,0,0,0,0,0,0
+train,rand_8OE3KD4JQN,Skirt,train/rand_8OE3KD4JQN,0,0,0,0,0,0,1,0
+train,rand_9EZ8BCKQCH,Top,train/rand_9EZ8BCKQCH,1,1,1,0,0,0,0,0
+train,rand_50U8VNEVXT,Top,train/rand_50U8VNEVXT,1,0,0,0,0,1,0,0
+train,rand_502UI3ELOJ,Top,train/rand_502UI3ELOJ,1,1,0,0,0,0,0,0
+train,rand_7PYM6E8T7E,Skirt,train/rand_7PYM6E8T7E,0,0,0,0,0,0,1,0
+train,rand_757UA22T1I,Top + skirt,train/rand_757UA22T1I,1,1,1,0,0,0,1,0
+train,rand_60VYUXY2L6,Top + legs,train/rand_60VYUXY2L6,1,0,0,0,0,1,0,1
+train,rand_57NZEOIBHZ,Top,train/rand_57NZEOIBHZ,1,1,0,1,0,0,0,0
+train,rand_5OLD04AHZD,Legs,train/rand_5OLD04AHZD,0,0,0,0,0,1,0,1
+train,rand_7AHFJ222RA,Top + skirt,train/rand_7AHFJ222RA,1,0,0,0,0,0,1,0
+train,rand_7U31RWQEE4,Top + skirt,train/rand_7U31RWQEE4,1,1,0,1,0,0,1,0
+train,rand_7WG2VRLCBK,Skirt,train/rand_7WG2VRLCBK,0,0,0,0,0,1,1,0
+train,rand_7PIGHYNRHV,Top + skirt,train/rand_7PIGHYNRHV,1,1,0,0,0,0,1,0
+train,rand_76XX2IRMEN,Top,train/rand_76XX2IRMEN,1,1,1,0,0,0,0,0
+train,rand_957NUNBXGW,Legs,train/rand_957NUNBXGW,0,0,0,0,0,0,0,1
+train,rand_78U1WXAQBS,Top + legs,train/rand_78U1WXAQBS,1,1,1,0,0,0,0,1
+train,rand_69LB9LNXAJ,Top + legs,train/rand_69LB9LNXAJ,1,1,1,0,1,1,0,1
+train,rand_8UD2D9WFQQ,Skirt,train/rand_8UD2D9WFQQ,0,0,0,0,0,0,1,0
+train,rand_8G7N6W7FC4,Legs,train/rand_8G7N6W7FC4,0,0,0,0,0,0,0,1
+train,rand_5EUWU7HX5E,Top + skirt,train/rand_5EUWU7HX5E,1,1,1,0,0,0,1,0
+train,rand_6A3P0TIRME,Top + skirt,train/rand_6A3P0TIRME,1,1,1,0,1,1,1,0
+train,rand_8GZRWADBZY,Top,train/rand_8GZRWADBZY,1,0,0,0,0,1,0,0
+train,rand_8DAJ68PSC6,Top + skirt,train/rand_8DAJ68PSC6,1,1,1,0,0,0,1,0
+train,rand_873QYY5JPZ,Top + skirt,train/rand_873QYY5JPZ,1,1,1,0,0,0,1,0
+train,rand_6DCUK1D2AA,Top + skirt,train/rand_6DCUK1D2AA,1,1,1,0,0,1,1,0
+train,rand_535NNJLYAE,Top,train/rand_535NNJLYAE,1,0,0,0,0,0,0,0
+train,rand_7BVD6VBECY,Top + skirt,train/rand_7BVD6VBECY,1,1,1,0,0,1,1,0
+train,rand_6MXE7SCOLP,Top,train/rand_6MXE7SCOLP,1,0,0,0,0,1,0,0
+train,rand_7ZMOQC8LBF,Skirt,train/rand_7ZMOQC8LBF,0,0,0,0,0,0,1,0
+train,rand_4YD41BKDQR,Top + skirt,train/rand_4YD41BKDQR,1,1,0,0,1,0,1,0
+train,rand_6LT99DFIQY,Legs,train/rand_6LT99DFIQY,0,0,0,0,0,0,0,1
+train,rand_80CXQ1WFF0,Top,train/rand_80CXQ1WFF0,1,0,0,0,0,0,0,0
+train,rand_54OITX2QAT,Top + skirt,train/rand_54OITX2QAT,1,1,1,0,0,0,1,0
+train,rand_97I0G2FIR5,Top + skirt,train/rand_97I0G2FIR5,1,1,0,0,0,0,1,0
+train,rand_8NH99JCQTQ,Top + skirt,train/rand_8NH99JCQTQ,1,1,0,0,0,1,1,0
+train,rand_7TN4B9F2PR,Top,train/rand_7TN4B9F2PR,1,0,0,1,0,1,0,0
+train,rand_5NLGN0KWO1,Legs,train/rand_5NLGN0KWO1,0,0,0,0,0,0,0,1
+train,rand_53VIR9DPAS,Top,train/rand_53VIR9DPAS,1,0,0,1,0,0,0,0
+train,rand_8COHTY2K7H,Top + legs,train/rand_8COHTY2K7H,1,0,0,1,0,0,0,1
+train,rand_8IX3GAA7IP,Top,train/rand_8IX3GAA7IP,1,1,1,0,0,1,0,0
+train,rand_5W8D2GOBW3,Skirt,train/rand_5W8D2GOBW3,0,0,0,0,0,1,1,0
+train,rand_8JSNO3U4D3,Top + skirt,train/rand_8JSNO3U4D3,1,1,1,0,0,0,1,0
+train,rand_81M5CTE9FG,Legs,train/rand_81M5CTE9FG,0,0,0,0,0,0,0,1
+train,rand_5H1L7BJTON,Skirt,train/rand_5H1L7BJTON,0,0,0,0,0,1,1,0
+train,rand_5UTI4KFRVK,Top + skirt,train/rand_5UTI4KFRVK,1,0,0,0,0,1,1,0
+train,rand_7URPB3H9NR,Top,train/rand_7URPB3H9NR,1,1,1,0,0,0,0,0
+train,rand_83CN4XI20L,Skirt,train/rand_83CN4XI20L,0,0,0,0,0,0,1,0
+train,rand_97J3ZJ3Q9C,Top + skirt,train/rand_97J3ZJ3Q9C,1,1,0,0,0,1,1,0
+train,rand_7W4YTLE7IM,Legs,train/rand_7W4YTLE7IM,0,0,0,0,0,1,0,1
+train,rand_8IU4GSQSBF,Skirt,train/rand_8IU4GSQSBF,0,0,0,0,0,1,1,0
+train,rand_85288YGONP,Skirt,train/rand_85288YGONP,0,0,0,0,0,0,1,0
+train,rand_6YR5QJ6KOY,Skirt,train/rand_6YR5QJ6KOY,0,0,0,0,0,0,1,0
+train,rand_5MWIJLRPVS,Top,train/rand_5MWIJLRPVS,1,1,1,1,0,1,0,0
+train,rand_9AMGIX80X1,Top + skirt,train/rand_9AMGIX80X1,1,0,0,0,0,1,1,0
+train,rand_4ZNOB7VOHP,Top + skirt,train/rand_4ZNOB7VOHP,1,1,1,1,0,0,1,0
+train,rand_8XXMSSIB7Q,Top,train/rand_8XXMSSIB7Q,1,0,0,0,0,0,0,0
+train,rand_5QJHO24LA4,Legs,train/rand_5QJHO24LA4,0,0,0,0,0,1,0,1
+train,rand_71OM3ZML81,Skirt,train/rand_71OM3ZML81,0,0,0,0,0,0,1,0
+train,rand_9K1SF35KU2,Top + skirt,train/rand_9K1SF35KU2,1,1,1,0,0,0,1,0
+train,rand_6PM8VFY4JE,Skirt,train/rand_6PM8VFY4JE,0,0,0,0,0,1,1,0
+train,rand_7FS8V6301Y,Legs,train/rand_7FS8V6301Y,0,0,0,0,0,0,0,1
+train,rand_8MQB4VY3K0,Top + skirt,train/rand_8MQB4VY3K0,1,0,0,0,0,0,1,0
+train,rand_7GDKBHU7W4,Skirt,train/rand_7GDKBHU7W4,0,0,0,0,0,1,1,0
+train,rand_828KKFL4TS,Top + skirt,train/rand_828KKFL4TS,1,1,1,0,0,0,1,0
+train,rand_87DZXC0RPK,Top + skirt,train/rand_87DZXC0RPK,1,1,1,0,0,1,1,0
+train,rand_72MOWOL0WM,Skirt,train/rand_72MOWOL0WM,0,0,0,0,0,0,1,0
+train,rand_96N2WCHS4U,Skirt,train/rand_96N2WCHS4U,0,0,0,0,0,0,1,0
+train,rand_6W3XGQZOE9,Top + skirt,train/rand_6W3XGQZOE9,1,0,0,0,0,0,1,0
+validation,rand_1YOLRT1MYV,Top,validation/rand_1YOLRT1MYV,1,1,1,0,0,1,0,0
+validation,rand_05AG183QLC,Top + skirt,validation/rand_05AG183QLC,1,1,0,0,0,0,1,0
+validation,rand_4TRJ5YJIR5,Top + skirt,validation/rand_4TRJ5YJIR5,1,1,1,0,0,1,1,0
+validation,rand_36T7IK65B4,Top,validation/rand_36T7IK65B4,1,1,1,1,0,0,0,0
+validation,rand_023FMIGQK0,Top + skirt,validation/rand_023FMIGQK0,1,0,0,1,0,0,1,0
+validation,rand_4D1FWCDWVQ,Top,validation/rand_4D1FWCDWVQ,1,1,1,0,0,0,0,0
+validation,rand_2O3YZJHJYB,Top + skirt,validation/rand_2O3YZJHJYB,1,1,1,0,1,0,1,0
+validation,rand_3R8JB1W3P1,Skirt,validation/rand_3R8JB1W3P1,0,0,0,0,0,1,1,0
+validation,rand_2ZCXETMKX9,Skirt,validation/rand_2ZCXETMKX9,0,0,0,0,0,1,1,0
+validation,rand_3MN40XII0W,Skirt,validation/rand_3MN40XII0W,0,0,0,0,0,1,1,0
+validation,rand_3LW3GGSJD5,Top,validation/rand_3LW3GGSJD5,1,1,0,1,0,1,0,0
+validation,rand_2N12212IZW,Top + skirt,validation/rand_2N12212IZW,1,0,0,0,0,1,1,0
+validation,rand_2GPE6KEZUG,Legs,validation/rand_2GPE6KEZUG,0,0,0,0,0,1,0,1
+validation,rand_3Y02FST152,Top,validation/rand_3Y02FST152,1,1,1,0,0,1,0,0
+validation,rand_1M2JK33RS6,Skirt,validation/rand_1M2JK33RS6,0,0,0,0,0,0,1,0
+validation,rand_2E7LYE4R51,Top,validation/rand_2E7LYE4R51,1,0,0,0,0,0,0,0
+validation,rand_0WZDTSY8BE,Top + skirt,validation/rand_0WZDTSY8BE,1,1,1,0,0,1,1,0
+validation,rand_2R2FIAM9KA,Skirt,validation/rand_2R2FIAM9KA,0,0,0,0,0,1,1,0
+validation,rand_00YONAPXZE,Top + skirt,validation/rand_00YONAPXZE,1,1,1,0,1,1,1,0
+validation,rand_1W40JIGSUA,Top,validation/rand_1W40JIGSUA,1,1,1,0,0,1,0,0
+validation,rand_140SIPQZRC,Top + skirt,validation/rand_140SIPQZRC,1,1,1,0,0,1,1,0
+validation,rand_49LBT1FE8X,Top,validation/rand_49LBT1FE8X,1,0,0,0,1,0,0,0
+validation,rand_0QNHDB0D2H,Top + legs,validation/rand_0QNHDB0D2H,1,0,0,1,0,0,0,1
+validation,rand_1HQAX4I58N,Top,validation/rand_1HQAX4I58N,1,1,1,0,0,1,0,0
+validation,rand_4JWGB0GOEW,Top + skirt,validation/rand_4JWGB0GOEW,1,1,1,0,0,1,1,0
+validation,rand_2GG2Q1BZGY,Skirt,validation/rand_2GG2Q1BZGY,0,0,0,0,0,0,1,0
+validation,rand_0Q1ZZAS60M,Top,validation/rand_0Q1ZZAS60M,1,1,1,0,0,1,0,0
+validation,rand_28T397A12V,Top,validation/rand_28T397A12V,1,0,0,0,0,1,0,0
+validation,rand_4KA3S9QXN4,Top + skirt,validation/rand_4KA3S9QXN4,1,0,0,0,0,0,1,0
+validation,rand_2OJGLLAH3H,Top + skirt,validation/rand_2OJGLLAH3H,1,1,1,0,0,0,1,0
+validation,rand_1DK7P8PVXM,Skirt,validation/rand_1DK7P8PVXM,0,0,0,0,0,1,1,0
+validation,rand_3NLA679VJF,Skirt,validation/rand_3NLA679VJF,0,0,0,0,0,1,1,0
+validation,rand_3F1POG2JXT,Skirt,validation/rand_3F1POG2JXT,0,0,0,0,0,0,1,0
+validation,rand_3IE1SL43UW,Top,validation/rand_3IE1SL43UW,1,0,0,0,0,1,0,0
+validation,rand_2YQZ16SQM1,Top + legs,validation/rand_2YQZ16SQM1,1,0,0,0,0,1,0,1
+validation,rand_1HX9UGCJ83,Legs,validation/rand_1HX9UGCJ83,0,0,0,0,0,1,0,1
+validation,rand_1SMCHYUXER,Top + skirt,validation/rand_1SMCHYUXER,1,1,1,0,0,1,1,0
+validation,rand_3DHJZFTR03,Top + skirt,validation/rand_3DHJZFTR03,1,0,0,0,1,0,1,0
+validation,rand_1H2R2PGFTC,Top,validation/rand_1H2R2PGFTC,1,1,0,0,0,0,0,0
+validation,rand_4B8HNSVBK1,Skirt,validation/rand_4B8HNSVBK1,0,0,0,0,0,1,1,0
+validation,rand_1Y2QJ8G6JP,Top + legs,validation/rand_1Y2QJ8G6JP,1,1,1,0,0,1,0,1
+validation,rand_305NUK0EVL,Skirt,validation/rand_305NUK0EVL,0,0,0,0,0,0,1,0
+validation,rand_1MQJR75Q15,Top + skirt,validation/rand_1MQJR75Q15,1,1,1,0,0,0,1,0
+validation,rand_1IPAPWY5UN,Top,validation/rand_1IPAPWY5UN,1,0,0,0,0,1,0,0
+validation,rand_422ZHLMV9X,Skirt,validation/rand_422ZHLMV9X,0,0,0,0,0,1,1,0
+validation,rand_3W3DXKRE0V,Skirt,validation/rand_3W3DXKRE0V,0,0,0,0,0,1,1,0
+validation,rand_3K71N2J4TJ,Top + skirt,validation/rand_3K71N2J4TJ,1,1,0,1,0,1,1,0
+validation,rand_1AD5HC7AU7,Skirt,validation/rand_1AD5HC7AU7,0,0,0,0,0,0,1,0
+validation,rand_3D3J8H7262,Top,validation/rand_3D3J8H7262,1,0,0,0,0,1,0,0
+validation,rand_1ERK7VFD1Y,Top + skirt,validation/rand_1ERK7VFD1Y,1,0,0,1,0,0,1,0
+validation,rand_2UT239WX5N,Top + legs,validation/rand_2UT239WX5N,1,1,1,0,0,0,0,1
+validation,rand_3NO2HOEP2T,Legs,validation/rand_3NO2HOEP2T,0,0,0,0,0,1,0,1
+validation,rand_3LFR3G4DLP,Top + skirt,validation/rand_3LFR3G4DLP,1,0,0,0,0,1,1,0
+validation,rand_0NQZUVZTQO,Skirt,validation/rand_0NQZUVZTQO,0,0,0,0,0,1,1,0
+validation,rand_10XH29Y2CT,Skirt,validation/rand_10XH29Y2CT,0,0,0,0,0,0,1,0
+validation,rand_1H61FM17LX,Top,validation/rand_1H61FM17LX,1,0,0,0,0,0,0,0
+validation,rand_2M8JA3LPWR,Top + skirt,validation/rand_2M8JA3LPWR,1,1,1,0,1,0,1,0
+validation,rand_3Q47520F48,Skirt,validation/rand_3Q47520F48,0,0,0,0,0,1,1,0
+validation,rand_3ZB2Y0BEP3,Skirt,validation/rand_3ZB2Y0BEP3,0,0,0,0,0,0,1,0
+validation,rand_166TVX8TI3,Top,validation/rand_166TVX8TI3,1,1,1,0,0,1,0,0
+validation,rand_2CGKDFGAON,Top,validation/rand_2CGKDFGAON,1,0,0,0,0,1,0,0
+validation,rand_7K7EWWCX9K,Top,validation/rand_7K7EWWCX9K,1,1,1,0,0,0,0,0
+validation,rand_51RI3MN5OP,Skirt,validation/rand_51RI3MN5OP,0,0,0,0,0,0,1,0
+validation,rand_5ON35A4S6N,Top + skirt,validation/rand_5ON35A4S6N,1,1,0,0,1,1,1,0
+validation,rand_63ZNGGQ76X,Skirt,validation/rand_63ZNGGQ76X,0,0,0,0,0,1,1,0
+validation,rand_6MUPZKEEPD,Skirt,validation/rand_6MUPZKEEPD,0,0,0,0,0,1,1,0
+validation,rand_8CI4BKALGP,Top + skirt,validation/rand_8CI4BKALGP,1,1,1,0,0,0,1,0
+validation,rand_87JG48QGU5,Top,validation/rand_87JG48QGU5,1,1,0,0,0,0,0,0
+validation,rand_9IOH5E43L5,Top + skirt,validation/rand_9IOH5E43L5,1,1,1,0,1,1,1,0
+validation,rand_7YYNTF2WZ6,Legs,validation/rand_7YYNTF2WZ6,0,0,0,0,0,1,0,1
+validation,rand_8A2HPHT43Y,Top + skirt,validation/rand_8A2HPHT43Y,1,1,1,0,0,0,1,0
+validation,rand_8OQZ6ECR8Q,Top + skirt,validation/rand_8OQZ6ECR8Q,1,0,0,0,0,1,1,0
+validation,rand_821FGATVKJ,Skirt,validation/rand_821FGATVKJ,0,0,0,0,0,1,1,0
+validation,rand_8SZBAG6VT5,Top + skirt,validation/rand_8SZBAG6VT5,1,1,1,0,0,0,1,0
+validation,rand_6HOJ5E0QLT,Top,validation/rand_6HOJ5E0QLT,1,0,0,0,0,0,0,0
+validation,rand_4XEYDSRD1E,Top + skirt,validation/rand_4XEYDSRD1E,1,0,0,1,0,0,1,0
+validation,rand_6TEST4GISE,Top + skirt,validation/rand_6TEST4GISE,1,1,0,0,1,0,1,0
+validation,rand_95ZHS2B4AF,Top + skirt,validation/rand_95ZHS2B4AF,1,1,1,0,0,1,1,0
+validation,rand_6WCUUAV5RY,Legs,validation/rand_6WCUUAV5RY,0,0,0,0,0,0,0,1
+validation,rand_86SYAWQH83,Top,validation/rand_86SYAWQH83,1,1,1,1,0,0,0,0
+validation,rand_4ZBU17U56F,Top + skirt,validation/rand_4ZBU17U56F,1,0,0,0,1,1,1,0
+validation,rand_8JFMS7054B,Top,validation/rand_8JFMS7054B,1,0,0,1,0,1,0,0
+validation,rand_98Z004YJBN,Top + skirt,validation/rand_98Z004YJBN,1,1,0,0,0,0,1,0
+validation,rand_7M0F5UV2DQ,Top,validation/rand_7M0F5UV2DQ,1,1,1,0,0,1,0,0
+validation,rand_73F0N2Z9UQ,Top + skirt,validation/rand_73F0N2Z9UQ,1,1,1,0,1,0,1,0
+validation,rand_8Y4D85ACW7,Top,validation/rand_8Y4D85ACW7,1,1,1,0,0,0,0,0
+validation,rand_8GBIRYQYRW,Skirt,validation/rand_8GBIRYQYRW,0,0,0,0,0,1,1,0
+validation,rand_8Q8OGWQLJ1,Top,validation/rand_8Q8OGWQLJ1,1,0,0,1,0,1,0,0
+validation,rand_5HJO6RALMU,Top,validation/rand_5HJO6RALMU,1,1,1,1,0,0,0,0
+validation,rand_5030KZKJS7,Top + skirt,validation/rand_5030KZKJS7,1,0,0,0,0,0,1,0
+validation,rand_87G0O2RSYB,Top,validation/rand_87G0O2RSYB,1,1,0,0,0,0,0,0
+validation,rand_79FB18N4KV,Legs,validation/rand_79FB18N4KV,0,0,0,0,0,0,0,1
+validation,rand_6ICXDB68FO,Top + skirt,validation/rand_6ICXDB68FO,1,1,1,0,0,0,1,0
+validation,rand_8KSPZBRHU8,Top + skirt,validation/rand_8KSPZBRHU8,1,1,0,0,0,0,1,0
+validation,rand_6130G2A3QF,Top + skirt,validation/rand_6130G2A3QF,1,1,1,0,0,1,1,0
+validation,rand_94TH2RGV66,Top + skirt,validation/rand_94TH2RGV66,1,0,0,0,0,1,1,0
+validation,rand_7M5JV54HV1,Top,validation/rand_7M5JV54HV1,1,0,0,0,0,0,0,0
+validation,rand_6V04J0GEO6,Top + skirt,validation/rand_6V04J0GEO6,1,1,1,0,0,0,1,0
+validation,rand_8N01GIXAPV,Top + skirt,validation/rand_8N01GIXAPV,1,1,1,0,0,1,1,0
+validation,rand_6BI9U56FFF,Top + skirt,validation/rand_6BI9U56FFF,1,0,0,0,0,0,1,0
+validation,rand_4Y922GZE64,Top,validation/rand_4Y922GZE64,1,0,0,0,0,1,0,0
+validation,rand_6TBMWQ6LZP,Legs,validation/rand_6TBMWQ6LZP,0,0,0,0,0,1,0,1
+validation,rand_93OK562EG4,Top + skirt,validation/rand_93OK562EG4,1,1,0,0,0,0,1,0
+validation,rand_88URSAGCQ4,Top,validation/rand_88URSAGCQ4,1,0,0,0,0,0,0,0
+validation,rand_4ZKQS3WBKP,Top + skirt,validation/rand_4ZKQS3WBKP,1,1,1,0,0,0,1,0
+validation,rand_9C56X8BC35,Top + skirt,validation/rand_9C56X8BC35,1,0,0,0,0,0,1,0
+validation,rand_8PPZ4N9M1B,Top + skirt,validation/rand_8PPZ4N9M1B,1,1,0,1,0,1,1,0
+validation,rand_63MJ2TYOFP,Top + legs,validation/rand_63MJ2TYOFP,1,0,0,0,1,0,0,1
+validation,rand_9K5HBK6UIW,Top + skirt,validation/rand_9K5HBK6UIW,1,1,1,1,0,1,1,0
+validation,rand_5LSN9RF38E,Top,validation/rand_5LSN9RF38E,1,1,1,0,0,0,0,0
+validation,rand_84S0X0BUH1,Top + skirt,validation/rand_84S0X0BUH1,1,1,1,0,0,1,1,0
+validation,rand_9IWN8XQ88U,Top + legs,validation/rand_9IWN8XQ88U,1,1,1,1,0,0,0,1
+validation,rand_6NQKH6X3TL,Top + skirt,validation/rand_6NQKH6X3TL,1,1,1,0,0,0,1,0
+validation,rand_8OMBHBM8MQ,Top,validation/rand_8OMBHBM8MQ,1,1,0,0,0,0,0,0
+validation,rand_76DXD3W8AD,Skirt,validation/rand_76DXD3W8AD,0,0,0,0,0,1,1,0
+validation,rand_5DY3AIHCOT,Top,validation/rand_5DY3AIHCOT,1,1,0,0,1,1,0,0
+validation,rand_873KMDM5Y5,Legs,validation/rand_873KMDM5Y5,0,0,0,0,0,1,0,1
+test,rand_4D67COCM29,Top + skirt,test/rand_4D67COCM29,1,1,0,0,0,1,1,0
+test,rand_197UV7D7Y9,Legs,test/rand_197UV7D7Y9,0,0,0,0,0,1,0,1
+test,rand_2C2MCFXST8,Skirt,test/rand_2C2MCFXST8,0,0,0,0,0,0,1,0
+test,rand_29EZKNAJZD,Top,test/rand_29EZKNAJZD,1,1,1,0,0,1,0,0
+test,rand_14S3RGMSRG,Top + skirt,test/rand_14S3RGMSRG,1,1,1,1,0,1,1,0
+test,rand_1LVXR8X01T,Top + skirt,test/rand_1LVXR8X01T,1,1,1,0,0,1,1,0
+test,rand_0EQSKZHEZF,Top,test/rand_0EQSKZHEZF,1,0,0,0,1,0,0,0
+test,rand_1206DKC5IN,Top + skirt,test/rand_1206DKC5IN,1,1,1,0,0,0,1,0
+test,rand_1B6Q1C1662,Top + skirt,test/rand_1B6Q1C1662,1,1,1,0,0,0,1,0
+test,rand_2DN6RRJLGF,Top + skirt,test/rand_2DN6RRJLGF,1,1,0,0,0,1,1,0
+test,rand_2X54AJDWLR,Skirt,test/rand_2X54AJDWLR,0,0,0,0,0,1,1,0
+test,rand_2ETYQSPPS0,Legs,test/rand_2ETYQSPPS0,0,0,0,0,0,1,0,1
+test,rand_2XXVP4IOR8,Skirt,test/rand_2XXVP4IOR8,0,0,0,0,0,0,1,0
+test,rand_20YLSURI6L,Legs,test/rand_20YLSURI6L,0,0,0,0,0,1,0,1
+test,rand_3EB8RXSAXH,Top,test/rand_3EB8RXSAXH,1,1,1,1,0,0,0,0
+test,rand_1HVSA5XZI5,Top + skirt,test/rand_1HVSA5XZI5,1,0,0,0,0,1,1,0
+test,rand_0P4YK6HW9O,Skirt,test/rand_0P4YK6HW9O,0,0,0,0,0,0,1,0
+test,rand_0DI5LMM8WZ,Top + skirt,test/rand_0DI5LMM8WZ,1,0,0,0,0,1,1,0
+test,rand_14JTBA2OBL,Legs,test/rand_14JTBA2OBL,0,0,0,0,0,1,0,1
+test,rand_2OT2X0E1RR,Legs,test/rand_2OT2X0E1RR,0,0,0,0,0,1,0,1
+test,rand_3EKI1N6XTZ,Top + skirt,test/rand_3EKI1N6XTZ,1,0,0,1,0,0,1,0
+test,rand_194LO8IL86,Top,test/rand_194LO8IL86,1,0,0,0,0,0,0,0
+test,rand_3T332IGW7Y,Top,test/rand_3T332IGW7Y,1,1,0,0,1,0,0,0
+test,rand_0CPIL3JGXE,Skirt,test/rand_0CPIL3JGXE,0,0,0,0,0,0,1,0
+test,rand_4FE0FNMZCC,Legs,test/rand_4FE0FNMZCC,0,0,0,0,0,0,0,1
+test,rand_2DM6VZ6T6I,Skirt,test/rand_2DM6VZ6T6I,0,0,0,0,0,1,1,0
+test,rand_0O0DJJWFIT,Top + legs,test/rand_0O0DJJWFIT,1,0,0,0,0,1,0,1
+test,rand_347RAO249O,Top + skirt,test/rand_347RAO249O,1,1,1,0,0,0,1,0
+test,rand_1DGYFK46D0,Top,test/rand_1DGYFK46D0,1,1,1,1,0,0,0,0
+test,rand_3LO1N1TSJC,Skirt,test/rand_3LO1N1TSJC,0,0,0,0,0,0,1,0
+test,rand_3D5WGR1NHO,Top + skirt,test/rand_3D5WGR1NHO,1,1,0,0,0,1,1,0
+test,rand_1SE6KLSL01,Top + legs,test/rand_1SE6KLSL01,1,1,1,1,0,1,0,1
+test,rand_0VZLWSZ52V,Top,test/rand_0VZLWSZ52V,1,0,0,0,0,0,0,0
+test,rand_3LB6N6HXAQ,Top + skirt,test/rand_3LB6N6HXAQ,1,1,1,0,0,1,1,0
+test,rand_3SXGFM7CM0,Top,test/rand_3SXGFM7CM0,1,0,0,0,0,0,0,0
+test,rand_4FIT41GWOP,Top + skirt,test/rand_4FIT41GWOP,1,1,0,0,0,0,1,0
+test,rand_04IMMO8WDD,Skirt,test/rand_04IMMO8WDD,0,0,0,0,0,0,1,0
+test,rand_249RUXCM75,Top,test/rand_249RUXCM75,1,1,1,0,0,0,0,0
+test,rand_4J6SQ3YX1G,Top + skirt,test/rand_4J6SQ3YX1G,1,1,1,0,0,1,1,0
+test,rand_1LBQ0YSHNA,Legs,test/rand_1LBQ0YSHNA,0,0,0,0,0,1,0,1
+test,rand_485J9YNDZM,Top + skirt,test/rand_485J9YNDZM,1,0,0,0,0,1,1,0
+test,rand_399TIJMYW1,Skirt,test/rand_399TIJMYW1,0,0,0,0,0,1,1,0
+test,rand_2UQETXGXYZ,Top,test/rand_2UQETXGXYZ,1,0,0,0,0,1,0,0
+test,rand_1SR34YTITJ,Top + skirt,test/rand_1SR34YTITJ,1,0,0,1,0,1,1,0
+test,rand_3LCZK44LMF,Top,test/rand_3LCZK44LMF,1,1,0,0,0,0,0,0
+test,rand_0O4KEYEZVM,Top + legs,test/rand_0O4KEYEZVM,1,1,1,0,0,0,0,1
+test,rand_3NEKBHD8Q9,Skirt,test/rand_3NEKBHD8Q9,0,0,0,0,0,1,1,0
+test,rand_3GPEVJPK61,Top,test/rand_3GPEVJPK61,1,1,0,0,0,0,0,0
+test,rand_1CFUGK0B0G,Skirt,test/rand_1CFUGK0B0G,0,0,0,0,0,1,1,0
+test,rand_2O342R1R14,Top + skirt,test/rand_2O342R1R14,1,0,0,1,0,0,1,0
+test,rand_1RZCYWNNZU,Top + legs,test/rand_1RZCYWNNZU,1,1,0,0,0,1,0,1
+test,rand_18Y7TZFAE8,Skirt,test/rand_18Y7TZFAE8,0,0,0,0,0,1,1,0
+test,rand_1VTJGQ86O0,Top,test/rand_1VTJGQ86O0,1,1,0,0,0,0,0,0
+test,rand_1H4FZDX1GV,Top,test/rand_1H4FZDX1GV,1,0,0,0,0,1,0,0
+test,rand_3R1WNNCX6K,Top + legs,test/rand_3R1WNNCX6K,1,0,0,0,0,1,0,1
+test,rand_2TK7168Z18,Legs,test/rand_2TK7168Z18,0,0,0,0,0,0,0,1
+test,rand_4LSKPDQ9KS,Top + skirt,test/rand_4LSKPDQ9KS,1,0,0,0,0,0,1,0
+test,rand_4239SVY6UL,Top + skirt,test/rand_4239SVY6UL,1,1,1,1,0,0,1,0
+test,rand_0B1T21D8NX,Top,test/rand_0B1T21D8NX,1,1,1,0,0,1,0,0
+test,rand_300PM233IZ,Top,test/rand_300PM233IZ,1,0,0,0,0,1,0,0
+test,rand_2M8H83CQJP,Top,test/rand_2M8H83CQJP,1,1,1,0,0,1,0,0
+test,rand_2R4A43ANWV,Top + skirt,test/rand_2R4A43ANWV,1,1,1,0,0,0,1,0
+test,rand_2XGUYOFFG6,Top + skirt,test/rand_2XGUYOFFG6,1,0,0,1,0,0,1,0
+test,rand_22I0Y5JF41,Top,test/rand_22I0Y5JF41,1,1,1,1,0,1,0,0
+test,rand_0ZIZZVYANH,Skirt,test/rand_0ZIZZVYANH,0,0,0,0,0,1,1,0
+test,rand_2EO973YGBD,Top + skirt,test/rand_2EO973YGBD,1,1,1,0,0,1,1,0
+test,rand_2G33DY0PDF,Skirt,test/rand_2G33DY0PDF,0,0,0,0,0,1,1,0
+test,rand_4GO7AFBF2I,Top + skirt,test/rand_4GO7AFBF2I,1,1,1,0,0,0,1,0
+test,rand_2NAQR4I752,Top,test/rand_2NAQR4I752,1,1,1,1,0,1,0,0
+test,rand_21WX4KSQA2,Top + skirt,test/rand_21WX4KSQA2,1,1,1,0,1,0,1,0
+test,rand_176L9DT8YW,Top,test/rand_176L9DT8YW,1,1,1,0,0,0,0,0
+test,rand_40B81PVUQ2,Top + skirt,test/rand_40B81PVUQ2,1,0,0,1,0,1,1,0
+test,rand_0G7I4E7FW9,Top + skirt,test/rand_0G7I4E7FW9,1,0,0,0,0,0,1,0
+test,rand_2I6VFET8AY,Top,test/rand_2I6VFET8AY,1,1,1,0,0,1,0,0
+test,rand_3VVEOIHDZD,Top + skirt,test/rand_3VVEOIHDZD,1,1,1,0,0,1,1,0
+test,rand_367JBXWQ86,Skirt,test/rand_367JBXWQ86,0,0,0,0,0,0,1,0
+test,rand_1Z4IMKM9ZT,Top,test/rand_1Z4IMKM9ZT,1,1,1,0,0,0,0,0
+test,rand_09WQLJ3QED,Top,test/rand_09WQLJ3QED,1,1,1,0,0,1,0,0
+test,rand_3XZRYX5914,Skirt,test/rand_3XZRYX5914,0,0,0,0,0,1,1,0
+test,rand_4QB6DLW48G,Legs,test/rand_4QB6DLW48G,0,0,0,0,0,0,0,1
+test,rand_3AU8D8P2KL,Top + skirt,test/rand_3AU8D8P2KL,1,1,0,0,0,0,1,0
+test,rand_2SKQXSTILZ,Top,test/rand_2SKQXSTILZ,1,0,0,1,0,1,0,0
+test,rand_1Y0YQ93QE1,Top + skirt,test/rand_1Y0YQ93QE1,1,1,0,1,0,0,1,0
+test,rand_0ADI18HWRF,Skirt,test/rand_0ADI18HWRF,0,0,0,0,0,0,1,0
+test,rand_3CBW1KTWDB,Top,test/rand_3CBW1KTWDB,1,1,1,0,1,1,0,0
+test,rand_180WC8Q5BM,Top + skirt,test/rand_180WC8Q5BM,1,0,0,1,0,0,1,0
+test,rand_2A9V8WHFA1,Top,test/rand_2A9V8WHFA1,1,0,0,0,0,0,0,0
+test,rand_4LAR840DIU,Top + skirt,test/rand_4LAR840DIU,1,1,1,1,0,0,1,0
+test,rand_3DSCJVZ2EU,Top,test/rand_3DSCJVZ2EU,1,1,0,0,1,0,0,0
+test,rand_1UUYHHN5U4,Top,test/rand_1UUYHHN5U4,1,0,0,0,0,1,0,0
+test,rand_04ANOD2PBA,Top + skirt,test/rand_04ANOD2PBA,1,0,0,0,0,1,1,0
+test,rand_3YC9BIL38W,Skirt,test/rand_3YC9BIL38W,0,0,0,0,0,0,1,0

@@ -1,0 +1,109 @@
+from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+import io,json,os,sys,threading
+from pathlib import Path
+import numpy as np
+from PIL import Image,ImageOps
+from scipy import ndimage as ndi
+os.chdir(Path(__file__).parent)
+sys.path.insert(0,str(Path('../../GarmentCode').resolve()))
+import pygarment as pyg
+db=[];sets={}
+for f in sorted(next(Path.cwd().parents[1].glob('AAB*/data_repo/train')).glob('set*.json')):
+ start=len(db)
+ for p in json.load(open(f))['pieces']:db.append((f.stem,p))
+ sets[f.stem]=slice(start,len(db))
+N=128
+def sample(p):
+ x,y=np.array(p['vertices']).T
+ z=np.r_[x+1j*y,x[0]+1j*y[0]]
+ if np.sum((z[:-1].conj()*z[1:]).imag)<0:z=z[::-1]
+ s=np.r_[0,np.cumsum(abs(np.diff(z)))]
+ z=np.interp(np.arange(N)*s[-1]/N,s,z)
+ return z-z.mean()
+Z=np.array([sample(p) for _,p in db])
+norm=lambda x:np.sqrt(np.sum(abs(x)**2,axis=-1))
+L=norm(Z);F=np.fft.fft(Z/L[:,None])
+def search(z):
+ corr=np.fft.ifft(F*np.fft.fft(z/norm(z)).conj())
+ shift=abs(corr).argmax(1)
+ c=corr[np.arange(len(db)),shift]
+ err=np.sqrt(np.maximum(0,2-2*abs(c)))
+ return err,shift,c
+def measure(raw):
+ im=Image.open(io.BytesIO(raw))
+ if im.width*im.height>24000000:raise ValueError('Image exceeds 24 megapixels.')
+ im=ImageOps.exif_transpose(im).convert('RGBA');im.thumbnail((1800,1400))
+ bg=Image.new('RGB',im.size,'white');bg.paste(im,mask=im.getchannel('A'))
+ a=np.asarray(bg,dtype=float);h,w=a.shape[:2]
+ color=np.median(a[:max(1,h//25)],axis=(0,1))
+ labels,n=ndi.label(ndi.binary_closing(np.linalg.norm(a-color,axis=2)>65,iterations=2))
+ widths=[];spans=[]
+ for i in np.argsort(np.bincount(labels.ravel())[1:])[::-1][:8]+1:
+  m=ndi.binary_fill_holes(labels==i);y,x=np.where(m);H=np.ptp(y)+1
+  if H<h*.45 or len(y)<.04*h*w or not .6<np.ptp(x)/H<1.6:continue
+  width=np.median(m.sum(1)[y.min()+int(.53*H):y.min()+int(.79*H)])/H
+  if .32<width<1.05:widths.append(width);spans.append(np.ptp(x)/H)
+ if not widths:raise ValueError('No clear T-shirt silhouette. Try a contrasting plain background with the entire shirt visible.')
+ return dict(width=float(np.mean(widths)),span=float(np.mean(spans)),views=len(widths))
+def draft(d):
+ H,W,S,neck=map(float,d['dims'])
+ if not (250<=H<=1300 and .32*H<W<1.2*H and .12*H<S<.7*H and 50<neck<.82*W):raise ValueError('Check the dimensions. Neck width must be below 82% of chest width.')
+ half=W;hem=W*1.005;t=np.linspace(0,np.pi,401)
+ def curve(a,b,c):
+  t=np.linspace(0,1,25)[:,None]
+  return (1-t)**2*np.array(a)+2*t*(1-t)*np.array(b)+t*t*np.array(c)
+ def length(p):return np.linalg.norm(np.diff(p,axis=0),axis=1).sum()
+ arm=curve([W*.536,H*.087],[W*.43,H*.27],[half/2,H*.379])
+ def body(drop):
+  right=np.vstack(([neck/2,0],arm,[hem/2,H]))
+  return np.vstack((right,right[::-1]*[-1,1],np.c_[-neck/2*np.cos(t[8:-1:8]),drop*np.sin(t[8:-1:8])]))
+ def cap(x):
+  u=np.linspace(0,1,51)
+  return np.c_[x*u,min(.186*H,.61*S)*(1-np.cos(np.pi*u))/2]
+ lo,hi=0,H
+ for _ in range(40):
+  x=(lo+hi)/2
+  if length(cap(x))<length(arm):lo=x
+  else:hi=x
+ r=np.vstack((cap(x),[x*.85,S]))
+ sleeve=np.vstack((r,r[:0:-1]*[-1,1]))
+ panels={}
+ for name,p in [('Front',body(neck*.598)),('Back',body(neck*.168)),('Sleeve',sleeve)]:
+  panel=pyg.Panel(name)
+  panel.edges=pyg.EdgeSeqFactory.from_verts(*(p/10).tolist(),loop=True)
+  v=np.array(panel.assembly().pattern['panels'][name]['vertices'])*10
+  panels[name]=v-v.min(0)
+ return [dict(id=k,quantity=2 if k=='Sleeve' else 1,vertices=v.round(3).tolist()) for k,v in panels.items()]
+def matches(data):
+ p=data['piece'];z=sample(p);err,shift,c=search(z);scale=norm(z)/L
+ keep=np.ones(len(db),bool)
+ if data['size']:keep=(scale>=.8)&(scale<=1.2)
+ if data['quantity']:keep &= np.array([m['quantity']>=p['quantity'] for _,m in db])
+ ids=np.flatnonzero(keep);out=[]
+ for i in ids[err[ids].argsort()[:30]]:
+  name,m=db[i];v=np.roll(Z[i],-shift[i])*scale[i]*np.exp(-1j*np.angle(c[i]))
+  out.append(dict(name=name,**m,score=round(float(100*(1-err[i])),2),scale=round(float(scale[i]),3),overlay=np.c_[v.real,v.imag].round(2).tolist()))
+ return dict(total=len(ids),results=out,query=np.c_[z.real,z.imag].tolist())
+lock=threading.Lock()
+class Handler(BaseHTTPRequestHandler):
+ def reply(self,data,kind='application/json',code=200):
+  if not isinstance(data,bytes):data=json.dumps(data,allow_nan=False).encode()
+  self.send_response(code);self.send_header('Content-Type',kind);self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
+ def do_GET(self):
+  if self.path=='/':self.reply(Path('index.html').read_bytes(),'text/html; charset=utf-8')
+  elif self.path=='/sample.png':self.reply(Path('sample.png').read_bytes(),'image/png')
+  elif self.path=='/library':self.reply([dict(name=n,**m) for n,m in db])
+  else:self.send_error(404)
+ def do_POST(self):
+  try:
+   n=int(self.headers['Content-Length'])
+   if n>16000000:raise ValueError('16 MB upload limit')
+   raw=self.rfile.read(n)
+   with lock:
+    if self.path=='/measure':result=measure(raw)
+    elif self.path=='/draft':result=draft(json.loads(raw))
+    elif self.path=='/search':result=matches(json.loads(raw))
+    else: return self.send_error(404)
+   self.reply(result)
+  except Exception as e:self.reply({'error':str(e)},code=400)
+if __name__=='__main__':ThreadingHTTPServer(('127.0.0.1',8765),Handler).serve_forever()
