@@ -17,7 +17,7 @@
 ### Added
 - Thêm mục **Rập tương tự trong bộ dữ liệu** (`similar11.py`, `frontend/formcut/work.js`): so hình thân trước và thân sau với 752 bộ rập GarmentCodeData, kèm `test_similar11.py`.
 - Đưa mã Formcut vào `backend/formcut/` và giao diện vào `frontend/formcut/`, chọn cổng bằng `FORMCUT_PORT`.
-- Thêm `backend/formcut/HUONG_DAN_CHAY.md`.
+- Thêm hướng dẫn chạy `backend/formcut/HUONG_DAN_CHAY.md` (Linux) và `backend/formcut/HUONG_DAN_WINDOWS.md`.
 - Thiết kế giao diện tối ưu cho điện thoại (mobile responsive `< 768px`): ẩn sidebar trái trên mobile và thêm thanh điều hướng dưới cùng (`Bottom Navigation Bar`) với `safe-area`, thu gọn Topbar và dùng `h-[100dvh]` trong `DeskShell.tsx` & `index.css`/`index.html`; chuyển bảng đơn hàng sang dạng card list trên mobile trong `DashboardView.tsx` & `OrdersView.tsx`; giới hạn chiều cao cây thư mục, chống tràn thanh kết quả và hỗ trợ chạm xem thông số mảnh rập trên SVG trong `NestingView.tsx` & `OrdersView.tsx`; tối ưu nút thao tác trên `DigitizerView.tsx`.
 - Sửa lỗi giật/rung khi vuốt chuyển giữa các tab trong `DeskShell.tsx` và `index.css` (chặn vòng lặp đồng bộ scroll và bỏ `scroll-behavior: smooth` xung đột với `scroll-snap`).
 - Thêm workflow CI/CD tại `.github/workflows/ci.yml` (chạy `cargo test` backend Rust, kiểm tra Python `py_compile`/`pytest`, build TypeScript/Vite frontend và `cargo check` Tauri) và hook `.github/hooks/pre-commit` chặn commit nếu test/build lỗi.

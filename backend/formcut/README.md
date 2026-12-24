@@ -2,7 +2,7 @@
 
 Ảnh trang phục, rập, so sánh bộ dữ liệu, số đo, mặc thử 3D. Bản gốc chưa sửa nằm ở nhánh `formcut-v11`.
 
-Cài và chạy: xem [HUONG_DAN_CHAY.md](HUONG_DAN_CHAY.md).
+Cài và chạy: xem hướng dẫn cho [Windows](HUONG_DAN_WINDOWS.md) hoặc [Linux](HUONG_DAN_CHAY.md).
 
 ## Không có trong thư mục này
 

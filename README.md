@@ -16,7 +16,7 @@
 
 ## Tách rập từ ảnh (Formcut)
 
-Màn **Tách rập từ ảnh** hiển thị trang Formcut trong `backend/formcut/`, chạy tại `http://localhost:8775`. PPNest chuyển tiếp trang này qua cổng `8776` để bỏ thanh header (`frontend/formcutProxy.ts`). Cần khởi động Formcut trên cùng máy trước khi mở màn này. Các bước cài và chạy: [HUONG_DAN_CHAY.md](backend/formcut/HUONG_DAN_CHAY.md).
+Màn **Tách rập từ ảnh** hiển thị trang Formcut trong `backend/formcut/`, chạy tại `http://localhost:8775`. PPNest chuyển tiếp trang này qua cổng `8776` để bỏ thanh header (`frontend/formcutProxy.ts`). Cần khởi động Formcut trên cùng máy trước khi mở màn này. Các bước cài và chạy: [Windows](backend/formcut/HUONG_DAN_WINDOWS.md), [Linux](backend/formcut/HUONG_DAN_CHAY.md).
 
 ---
 

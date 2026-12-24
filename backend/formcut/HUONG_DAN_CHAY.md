@@ -53,27 +53,7 @@ npm run dev
 
 Mở http://localhost:1420. Nhấn `Ctrl + C` ở mỗi cửa sổ để dừng.
 
-### Windows (PowerShell)
-
-Cài một lần, từ thư mục `PPNest`:
-
-```powershell
-cd backend\formcut
-py -3.11 -m venv tee\.venv
-tee\.venv\Scripts\pip install -r tee\requirements.txt
-tee\.venv\Scripts\pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
-```
-
-Mỗi lần dùng, mở Formcut ở một cửa sổ riêng, từ thư mục `PPNest`, và để cửa sổ đó mở:
-
-```powershell
-cd backend\formcut\tee\studio
-..\.venv\Scripts\python v11.py
-```
-
-Mở http://localhost:8775. Thấy trang Formcut thì quay lại PPNest và bấm **Thử lại**.
-
-Các lệnh Linux đã chạy thử. Các lệnh Windows chưa được chạy trên máy Windows.
+Trên Windows, làm theo [HUONG_DAN_WINDOWS.md](HUONG_DAN_WINDOWS.md). Các lệnh ở trang này dành cho Linux.
 
 ## 3. Dùng màn Tách rập từ ảnh
 
