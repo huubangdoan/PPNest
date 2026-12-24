@@ -109,5 +109,5 @@ npm run tauri dev
 Danh sách bên dưới được cập nhật tự động bởi GitHub Actions mỗi khi có commit lên nhánh chính:
 
 <!-- CONTRIBUTORS:START -->
-- *(Chưa có commit CI/CD — sẽ tự động cập nhật sau lần push tiếp theo)*
+- **Huu Bang Doan** (`chocotochan@gmail.com`)
 <!-- CONTRIBUTORS:END -->
