@@ -2,7 +2,21 @@
 
 ## [0.1.0] - 2026-12-24
 
+### Changed
+- Đổi giao diện `frontend/` sang phong cách bảng điều khiển sáng, phẳng: khung bo tròn, sidebar chỉ còn 4 màn hình, thanh trên dạng đường dẫn, font Inter đóng gói sẵn (`@fontsource-variable/inter`) và bộ màu Sáng/Tối mới trong `index.css`; chế độ Sáng là mặc định.
+- Rút gọn `DashboardView.tsx` theo việc người dùng cần làm: số đơn cần xếp, 3 ô trạng thái bấm để lọc và danh sách đơn với một nút hành động (`Xếp vải` hoặc `Xem sơ đồ`); bỏ các thẻ chỉ số cũ.
+- Thêm `InsightsPanel.tsx` (thông báo, hoạt động, khách hàng), mở bằng nút chuông.
+- Sửa `NestingView.tsx`: mở đơn hàng sang Xếp vải là chạy được ngay, không còn đòi chọn file trong `db`.
+- Sửa `DeskShell.tsx`: bấm sang màn hình ở xa không còn dừng nhầm ở màn hình giữa đường.
+- Sửa `App.tsx`: đơn đã xếp giữ tên mẫu và khách hàng sau khi tải lại trang.
+- Đồng bộ khung, nhãn trạng thái và cỡ chữ của `NestingView.tsx`, `OrdersView.tsx` theo giao diện mới.
+- Thay dữ liệu mẫu trong `DigitizerView.tsx` bằng trang Formcut V11 (`backend/formcut/`) chạy ở `http://localhost:8775`; `frontend/formcutProxy.ts` chuyển tiếp trang này qua cổng `8776` và bỏ thanh header Formcut, hai nút **Nâng cao** và **Dự án mới** nằm cạnh hàng các bước.
+- Sửa áo không tay trong `backend/formcut/tee/studio/outline11.py`: vai rập dừng ở đầu vai người mẫu nên vải không còn phủ xuống bắp tay; `quality11.py` đo vòng ngực áo không tay theo rập phẳng.
+
 ### Added
+- Thêm mục **Rập tương tự trong bộ dữ liệu** (`similar11.py`, `bench11/work.js`): so hình thân trước và thân sau với 752 bộ rập GarmentCodeData, kèm `test_similar11.py`.
+- Đưa mã Formcut vào `backend/formcut/`, chọn cổng bằng `FORMCUT_PORT`.
+- Thêm `HUONG_DAN_CHAY.md`.
 - Thiết kế giao diện tối ưu cho điện thoại (mobile responsive `< 768px`): ẩn sidebar trái trên mobile và thêm thanh điều hướng dưới cùng (`Bottom Navigation Bar`) với `safe-area`, thu gọn Topbar và dùng `h-[100dvh]` trong `DeskShell.tsx` & `index.css`/`index.html`; chuyển bảng đơn hàng sang dạng card list trên mobile trong `DashboardView.tsx` & `OrdersView.tsx`; giới hạn chiều cao cây thư mục, chống tràn thanh kết quả và hỗ trợ chạm xem thông số mảnh rập trên SVG trong `NestingView.tsx` & `OrdersView.tsx`; tối ưu nút thao tác trên `DigitizerView.tsx`.
 - Sửa lỗi giật/rung khi vuốt chuyển giữa các tab trong `DeskShell.tsx` và `index.css` (chặn vòng lặp đồng bộ scroll và bỏ `scroll-behavior: smooth` xung đột với `scroll-snap`).
 - Thêm workflow CI/CD tại `.github/workflows/ci.yml` (chạy `cargo test` backend Rust, kiểm tra Python `py_compile`/`pytest`, build TypeScript/Vite frontend và `cargo check` Tauri) và hook `.github/hooks/pre-commit` chặn commit nếu test/build lỗi.

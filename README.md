@@ -14,6 +14,12 @@
 
 ---
 
+## Tách rập từ ảnh (Formcut)
+
+Màn **Tách rập từ ảnh** hiển thị trang Formcut trong `backend/formcut/`, chạy tại `http://localhost:8775`. PPNest chuyển tiếp trang này qua cổng `8776` để bỏ thanh header (`frontend/formcutProxy.ts`). Cần khởi động Formcut trên cùng máy trước khi mở màn này. Các bước cài và chạy: [HUONG_DAN_CHAY.md](HUONG_DAN_CHAY.md).
+
+---
+
 ## Cấu trúc thư mục (Folder Structure)
 
 ```text
@@ -22,6 +28,7 @@ PPNest/
 │   └── workflows/
 │       └── update-contributors.yml   # CI/CD tự động cập nhật thành viên đóng góp
 ├── backend/
+│   ├── formcut/                      # Formcut: tách rập từ ảnh, so sánh bộ dữ liệu, thử đồ 3D
 │   ├── nesting/                      # Python validator & instance parser
 │   │   ├── __init__.py
 │   │   ├── instance.py
@@ -57,6 +64,7 @@ PPNest/
 ├── .gitignore
 ├── CHANGELOG.md
 ├── CONTRIBUTION.md
+├── HUONG_DAN_CHAY.md
 └── README.md
 ```
 
