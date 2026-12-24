@@ -5,6 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFile } from "node:child_process";
+import { formcutProxyPlugin } from "./formcutProxy";
 
 function getDbRoot(): string {
   return path.resolve(__dirname, "../db");
@@ -359,7 +360,7 @@ function nestingApiPlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), nestingApiPlugin()],
+  plugins: [react(), tailwindcss(), nestingApiPlugin(), formcutProxyPlugin()],
   clearScreen: false,
   server: {
     port: 1420,

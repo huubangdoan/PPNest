@@ -22,15 +22,15 @@ const STATUS_META: Record<
 > = {
   pending: {
     label: "Chờ xếp",
-    className: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+    className: "pending",
   },
   processing: {
     label: "Đang xử lý",
-    className: "bg-sky-500/15 text-sky-300 border-sky-500/30",
+    className: "processing",
   },
   completed: {
     label: "Đã xếp",
-    className: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+    className: "completed",
   },
 };
 
@@ -78,7 +78,7 @@ export function OrdersView({
             <button
               type="button"
               onClick={() => onSelectOrder(null)}
-              className="p-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
+              className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -88,7 +88,7 @@ export function OrdersView({
                   {activeOrder.title}
                 </h1>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${statusInfo.className}`}
+                  className={`status-badge ${statusInfo.className}`}
                 >
                   {statusInfo.label}
                 </span>
@@ -104,14 +104,14 @@ export function OrdersView({
             onClick={() =>
               onOpenInNesting(activeOrder.inputJson, activeOrder.fabricType)
             }
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-md bg-[var(--btn-primary-bg)] hover:opacity-90 text-[var(--btn-primary-text)] text-xs font-semibold cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[var(--btn-primary-bg)] hover:opacity-90 text-[var(--btn-primary-text)] text-xs font-semibold cursor-pointer"
           >
             <Layers className="w-3.5 h-3.5" />
             Mở vào Xếp vải
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg p-5 text-xs">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 panel p-5 text-xs">
           <div>
             <span className="text-[var(--text-secondary)] block">Khách hàng</span>
             <span className="text-sm font-medium text-[var(--text-primary)] mt-0.5 block">
@@ -140,9 +140,9 @@ export function OrdersView({
           </div>
         </div>
 
-        <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-elevated)]/60">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+        <section className="panel overflow-hidden">
+          <div className="px-4 py-2.5 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
               Hình ảnh xếp rập (6000 × 1500)
             </h2>
             {orderNestingPreview && (
@@ -281,7 +281,7 @@ export function OrdersView({
                         top: `${Math.max(8, hoverPos.y - 44)}px`,
                       }
                 }
-                className="pointer-events-none absolute z-20 flex flex-wrap items-center gap-3 px-3 py-1.5 rounded-md bg-[var(--bg-surface)]/95 backdrop-blur-xs border border-[var(--border-highlight)] text-xs text-[var(--text-primary)] shadow-lg whitespace-nowrap"
+                className="pointer-events-none absolute z-20 flex flex-wrap items-center gap-3 px-3 py-1.5 rounded-lg bg-[var(--bg-surface)]/95 backdrop-blur-xs border border-[var(--border-highlight)] text-xs text-[var(--text-primary)] shadow-lg whitespace-nowrap"
               >
                 <span className="font-semibold text-[var(--accent)]">
                   {hoveredPiece.name}
@@ -297,8 +297,8 @@ export function OrdersView({
           </div>
         </section>
 
-        <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg p-5 space-y-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+        <section className="panel p-5 space-y-3">
+          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
             Timeline xử lý
           </h2>
           <div className="space-y-2.5">
@@ -339,14 +339,14 @@ export function OrdersView({
 
   return (
     <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-3 sm:space-y-4">
-      <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg p-3 flex flex-wrap items-center gap-2.5 sm:gap-3">
+      <div className="panel p-3 flex flex-wrap items-center gap-2.5 sm:gap-3">
         <div className="relative flex-1 min-w-[180px]">
           <Search className="w-3.5 h-3.5 text-[var(--text-secondary)] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Lọc theo mã đơn, tên mẫu, khách hàng..."
-            className="w-full pl-8 pr-3 py-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] focus:border-[var(--border-highlight)] outline-none"
+            className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] focus:border-[var(--border-highlight)] outline-none"
           />
         </div>
 
@@ -355,7 +355,7 @@ export function OrdersView({
           onChange={(e) =>
             setStatusFilter(e.target.value as OrderStatus | "all")
           }
-          className="w-full sm:w-auto px-3 py-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] outline-none"
+          className="w-full sm:w-auto px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] outline-none"
         >
           <option value="all">Tất cả trạng thái</option>
           <option value="pending">Chờ xếp</option>
@@ -364,7 +364,7 @@ export function OrdersView({
         </select>
       </div>
 
-      <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg overflow-hidden">
+      <div className="panel overflow-hidden">
         <div className="md:hidden divide-y divide-[var(--border-subtle)]">
           {filtered.map((order) => {
             const statusInfo = STATUS_META[order.status];
@@ -383,7 +383,7 @@ export function OrdersView({
                     {order.id}
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-medium border shrink-0 ${statusInfo.className}`}
+                    className={`status-badge ${statusInfo.className}`}
                   >
                     {statusInfo.label}
                   </span>
@@ -391,7 +391,7 @@ export function OrdersView({
                 <div className="text-xs font-medium text-[var(--text-primary)] truncate">
                   {order.title}
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
+                <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
                   <span className="truncate">{order.customer} • {fabricLabel}</span>
                   <span className="shrink-0 ml-2">
                     {order.pieceCount} mảnh •{" "}
@@ -414,7 +414,7 @@ export function OrdersView({
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-[var(--bg-canvas)] border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
+              <tr className="border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
                 <th className="py-2.5 px-4 font-medium">Mã đơn</th>
                 <th className="py-2.5 px-4 font-medium">Tên mẫu</th>
                 <th className="py-2.5 px-4 font-medium">Khách hàng</th>
@@ -436,7 +436,7 @@ export function OrdersView({
                     onClick={() => onSelectOrder(order.id)}
                     className="hover:bg-[var(--bg-elevated)] cursor-pointer"
                   >
-                    <td className="py-3 px-4 font-mono text-[var(--accent)]">
+                    <td className="py-3 px-4 font-mono whitespace-nowrap text-[var(--accent)]">
                       {order.id}
                     </td>
                     <td className="py-3 px-4 font-medium text-[var(--text-primary)]">
@@ -458,7 +458,7 @@ export function OrdersView({
                     </td>
                     <td className="py-3 px-4">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${statusInfo.className}`}
+                        className={`status-badge ${statusInfo.className}`}
                       >
                         {statusInfo.label}
                       </span>

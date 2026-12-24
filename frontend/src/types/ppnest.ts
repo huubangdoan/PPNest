@@ -90,37 +90,3 @@ export interface OrderItem {
   cachedOutput?: NestingOutputJson;
   timeline: OrderTimelineEntry[];
 }
-
-export interface SimilarPieceMatch {
-  id: string;
-  code: string;
-  name: string;
-  category: string;
-  similarityPercent: number;
-  areaCm2: number;
-  perimeterCm: number;
-  boundingBoxCm: string;
-  polygon: Point2D[];
-}
-
-export interface DigitizedPiece {
-  id: string;
-  name: string;
-  areaCm2: number;
-  perimeterCm: number;
-  widthCm: number;
-  heightCm: number;
-  vertexCount: number;
-  polygon: Point2D[];
-  bboxOnImage: { x: number; y: number; w: number; h: number };
-  similarMatches: SimilarPieceMatch[];
-}
-
-export interface PatternImageSample {
-  id: string;
-  title: string;
-  description: string;
-  imageWidth: number;
-  imageHeight: number;
-  pieces: DigitizedPiece[];
-}

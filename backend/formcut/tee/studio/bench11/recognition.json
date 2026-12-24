@@ -1,0 +1,555 @@
+{
+  "seed": 1127,
+  "epoch": 22,
+  "torch": "2.16.0+cpu",
+  "official": true,
+  "counts": {
+    "train": 752,
+    "validation": 117,
+    "test": 92
+  },
+  "train": 371,
+  "validation": 87,
+  "classes": [
+    "Legs",
+    "Skirt",
+    "Top",
+    "Top + legs",
+    "Top + skirt"
+  ],
+  "parts": [
+    "Bodice",
+    "Sleeves",
+    "Sleeve cuffs",
+    "Collar",
+    "Hood",
+    "Waistband",
+    "Skirt",
+    "Trouser legs"
+  ],
+  "samples": [
+    {
+      "split": "train",
+      "id": "rand_273QADAK6Z",
+      "category": "Top",
+      "folder": "train/rand_273QADAK6Z",
+      "Bodice": "1",
+      "Sleeves": "1",
+      "Sleeve cuffs": "1",
+      "Collar": "0",
+      "Hood": "0",
+      "Waistband": "1",
+      "Skirt": "0",
+      "Trouser legs": "0",
+      "panels": [
+        "left_btorso",
+        "left_sleeve_b",
+        "left_sleeve_f",
+        "sl_left_cuff_skirt_b",
+        "sl_left_cuff_skirt_f",
+        "left_ftorso",
+        "right_btorso",
+        "right_ftorso",
+        "wb_back",
+        "wb_front"
+      ],
+      "stitches": 35
+    },
+    {
+      "split": "validation",
+      "id": "rand_1YOLRT1MYV",
+      "category": "Top",
+      "folder": "validation/rand_1YOLRT1MYV",
+      "Bodice": "1",
+      "Sleeves": "1",
+      "Sleeve cuffs": "1",
+      "Collar": "0",
+      "Hood": "0",
+      "Waistband": "1",
+      "Skirt": "0",
+      "Trouser legs": "0",
+      "panels": [
+        "right_sleeve_f",
+        "sl_right_cuff_skirt_b",
+        "sl_right_cuff_skirt_f",
+        "sl_right_cuff_f",
+        "sl_right_cuff_b",
+        "right_sleeve_b",
+        "right_ftorso",
+        "right_btorso",
+        "left_btorso",
+        "left_sleeve_f",
+        "sl_left_cuff_f",
+        "sl_left_cuff_b",
+        "sl_left_cuff_skirt_b",
+        "sl_left_cuff_skirt_f",
+        "left_sleeve_b",
+        "left_ftorso",
+        "wb_back",
+        "wb_front"
+      ],
+      "stitches": 40
+    },
+    {
+      "split": "test",
+      "id": "rand_4D67COCM29",
+      "category": "Top + skirt",
+      "folder": "test/rand_4D67COCM29",
+      "Bodice": "1",
+      "Sleeves": "1",
+      "Sleeve cuffs": "0",
+      "Collar": "0",
+      "Hood": "0",
+      "Waistband": "1",
+      "Skirt": "1",
+      "Trouser legs": "0",
+      "panels": [
+        "wb_front",
+        "wb_back",
+        "skirt_back",
+        "skirt_front",
+        "left_ftorso",
+        "left_btorso",
+        "left_sleeve_f",
+        "left_sleeve_b",
+        "right_btorso",
+        "right_ftorso",
+        "right_sleeve_f",
+        "right_sleeve_b"
+      ],
+      "stitches": 40
+    }
+  ],
+  "thresholds": {
+    "front": {
+      "confidence": 0.95,
+      "parts": [
+        0.4,
+        0.4,
+        0.25,
+        0.25,
+        0.25,
+        0.3,
+        0.65,
+        0.25
+      ]
+    },
+    "four": {
+      "confidence": 0.95,
+      "parts": [
+        0.35,
+        0.6,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.75,
+        0.25
+      ]
+    }
+  },
+  "sha256": "b5505831e1a4312c4a12c40623c8c4801db99e6c0acbc6ed8a3484d8c2f4c9f4",
+  "validationScores": {
+    "front": {
+      "n": 87,
+      "accuracy": 0.7586206896551724,
+      "macroF1": 0.7011048105920471,
+      "confusion": [
+        [
+          2,
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          23,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          19,
+          1,
+          4
+        ],
+        [
+          0,
+          0,
+          0,
+          4,
+          1
+        ],
+        [
+          0,
+          1,
+          7,
+          1,
+          18
+        ]
+      ],
+      "support": [
+        56,
+        33,
+        24,
+        9,
+        6,
+        45,
+        51,
+        12
+      ],
+      "partF1": [
+        0.9911504424778761,
+        1.0,
+        0.8571428571428571,
+        0.13333333333333333,
+        0.8,
+        0.703125,
+        0.7843137254901961,
+        0.5555555555555556
+      ],
+      "partMacroF1": 0.7280776142499773,
+      "coverage": 0.3448275862068966,
+      "acceptedAccuracy": 0.8666666666666667,
+      "unknown": 57
+    },
+    "four": {
+      "n": 87,
+      "accuracy": 0.7931034482758621,
+      "macroF1": 0.7498737859923843,
+      "confusion": [
+        [
+          2,
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          24,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          21,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          0,
+          4,
+          1
+        ],
+        [
+          0,
+          1,
+          8,
+          0,
+          18
+        ]
+      ],
+      "support": [
+        56,
+        33,
+        24,
+        9,
+        6,
+        45,
+        51,
+        12
+      ],
+      "partF1": [
+        0.9911504424778761,
+        1.0,
+        0.8421052631578947,
+        0.11764705882352941,
+        0.9090909090909091,
+        0.6929133858267716,
+        0.8,
+        0.5
+      ],
+      "partMacroF1": 0.7316133824221227,
+      "coverage": 0.47126436781609193,
+      "acceptedAccuracy": 0.9024390243902439,
+      "unknown": 46
+    }
+  },
+  "reused92": {
+    "front": {
+      "n": 92,
+      "accuracy": 0.8043478260869565,
+      "macroF1": 0.6617436074773234,
+      "confusion": [
+        [
+          1,
+          8,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          18,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          24,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          3
+        ],
+        [
+          0,
+          2,
+          1,
+          0,
+          29
+        ]
+      ],
+      "support": [
+        65,
+        41,
+        29,
+        16,
+        5,
+        47,
+        50,
+        14
+      ],
+      "partF1": [
+        1.0,
+        0.9761904761904762,
+        0.835820895522388,
+        0.0,
+        0.75,
+        0.6716417910447762,
+        0.8333333333333334,
+        0.35294117647058826
+      ],
+      "partMacroF1": 0.6774909590701952,
+      "coverage": 0.3695652173913043,
+      "acceptedAccuracy": 0.9411764705882353,
+      "unknown": 58
+    },
+    "four": {
+      "n": 92,
+      "accuracy": 0.8369565217391305,
+      "macroF1": 0.7432299775696002,
+      "confusion": [
+        [
+          3,
+          6,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          18,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          24,
+          1,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          3,
+          2
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          29
+        ]
+      ],
+      "support": [
+        65,
+        41,
+        29,
+        16,
+        5,
+        47,
+        50,
+        14
+      ],
+      "partF1": [
+        0.984375,
+        0.9761904761904762,
+        0.8285714285714286,
+        0.25,
+        0.75,
+        0.6666666666666666,
+        0.803921568627451,
+        0.36363636363636365
+      ],
+      "partMacroF1": 0.7029201879615483,
+      "coverage": 0.4782608695652174,
+      "acceptedAccuracy": 0.9545454545454546,
+      "unknown": 48
+    }
+  },
+  "officialDisjoint": {
+    "front": {
+      "n": 39,
+      "accuracy": 0.6410256410256411,
+      "macroF1": 0.584828738512949,
+      "confusion": [
+        [
+          0,
+          3,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          4,
+          0,
+          5
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          3,
+          0,
+          13
+        ]
+      ],
+      "support": [
+        28,
+        13,
+        10,
+        3,
+        4,
+        18,
+        24,
+        5
+      ],
+      "partF1": [
+        0.9285714285714286,
+        1.0,
+        0.8695652173913043,
+        0.0,
+        0.8571428571428571,
+        0.6071428571428571,
+        0.7924528301886793,
+        0.3333333333333333
+      ],
+      "partMacroF1": 0.6735260654713076,
+      "coverage": 0.23076923076923078,
+      "acceptedAccuracy": 0.8888888888888888,
+      "unknown": 30
+    },
+    "four": {
+      "n": 39,
+      "accuracy": 0.7692307692307693,
+      "macroF1": 0.7494117647058823,
+      "confusion": [
+        [
+          1,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          7,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          2,
+          0,
+          14
+        ]
+      ],
+      "support": [
+        28,
+        13,
+        10,
+        3,
+        4,
+        18,
+        24,
+        5
+      ],
+      "partF1": [
+        0.9642857142857143,
+        0.9629629629629629,
+        0.8695652173913043,
+        0.0,
+        0.8571428571428571,
+        0.6071428571428571,
+        0.8,
+        0.2857142857142857
+      ],
+      "partMacroF1": 0.6683517368299976,
+      "coverage": 0.358974358974359,
+      "acceptedAccuracy": 0.8571428571428571,
+      "unknown": 25
+    }
+  },
+  "pixelIoU": null
+}

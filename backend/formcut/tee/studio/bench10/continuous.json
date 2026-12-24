@@ -1,0 +1,365 @@
+{
+  "properties": {
+    "units_in_meter": 1000
+  },
+  "pattern": {
+    "panels": {
+      "a": {
+        "vertices": [
+          [
+            -307,
+            -620
+          ],
+          [
+            307,
+            -620
+          ],
+          [
+            220,
+            0
+          ],
+          [
+            235,
+            191
+          ],
+          [
+            180,
+            360
+          ],
+          [
+            78,
+            395
+          ],
+          [
+            -78,
+            395
+          ],
+          [
+            -180,
+            360
+          ],
+          [
+            -235,
+            191
+          ],
+          [
+            -220,
+            0
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ],
+            "open": true
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ],
+            "open": true,
+            "curvature": {
+              "type": "quadratic",
+              "params": [
+                [
+                  0.52,
+                  0.14
+                ]
+              ]
+            }
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ],
+            "curvature": {
+              "type": "quadratic",
+              "params": [
+                [
+                  0.5,
+                  0.6666666666666666
+                ]
+              ]
+            },
+            "open": true
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ],
+            "open": true,
+            "curvature": {
+              "type": "quadratic",
+              "params": [
+                [
+                  0.52,
+                  0.14
+                ]
+              ]
+            }
+          },
+          {
+            "endpoints": [
+              8,
+              9
+            ]
+          },
+          {
+            "endpoints": [
+              9,
+              0
+            ]
+          }
+        ],
+        "translation": [
+          0,
+          1020,
+          218
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "b": {
+        "vertices": [
+          [
+            -307,
+            -620
+          ],
+          [
+            307,
+            -620
+          ],
+          [
+            207,
+            0
+          ],
+          [
+            235,
+            191
+          ],
+          [
+            180,
+            360
+          ],
+          [
+            78,
+            395
+          ],
+          [
+            -78,
+            395
+          ],
+          [
+            -180,
+            360
+          ],
+          [
+            -235,
+            191
+          ],
+          [
+            -207,
+            0
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ],
+            "open": true
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ],
+            "open": true,
+            "curvature": {
+              "type": "quadratic",
+              "params": [
+                [
+                  0.52,
+                  0.14
+                ]
+              ]
+            }
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ],
+            "curvature": {
+              "type": "quadratic",
+              "params": [
+                [
+                  0.5,
+                  0.1794871794871795
+                ]
+              ]
+            },
+            "open": true
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ],
+            "open": true,
+            "curvature": {
+              "type": "quadratic",
+              "params": [
+                [
+                  0.52,
+                  0.14
+                ]
+              ]
+            }
+          },
+          {
+            "endpoints": [
+              8,
+              9
+            ]
+          },
+          {
+            "endpoints": [
+              9,
+              0
+            ]
+          }
+        ],
+        "translation": [
+          0,
+          1020,
+          -218
+        ],
+        "rotation": [
+          0,
+          180,
+          0
+        ]
+      }
+    },
+    "stitches": [
+      [
+        {
+          "panel": "a",
+          "edge": 1
+        },
+        {
+          "panel": "b",
+          "edge": 9
+        }
+      ],
+      [
+        {
+          "panel": "a",
+          "edge": 2
+        },
+        {
+          "panel": "b",
+          "edge": 8
+        }
+      ],
+      [
+        {
+          "panel": "a",
+          "edge": 4
+        },
+        {
+          "panel": "b",
+          "edge": 6
+        }
+      ],
+      [
+        {
+          "panel": "a",
+          "edge": 6
+        },
+        {
+          "panel": "b",
+          "edge": 4
+        }
+      ],
+      [
+        {
+          "panel": "a",
+          "edge": 8
+        },
+        {
+          "panel": "b",
+          "edge": 2
+        }
+      ],
+      [
+        {
+          "panel": "a",
+          "edge": 9
+        },
+        {
+          "panel": "b",
+          "edge": 1
+        }
+      ]
+    ]
+  }
+}

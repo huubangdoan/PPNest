@@ -251,7 +251,7 @@ const FabricSheetCanvas = memo(function FabricSheetCanvas({
                   top: `${Math.max(8, hoverPos.y - 44)}px`,
                 }
           }
-          className="pointer-events-none absolute z-20 flex flex-wrap items-center gap-3 px-3 py-1.5 rounded-md bg-[var(--bg-surface)]/95 backdrop-blur-xs border border-[var(--border-highlight)] text-xs text-[var(--text-primary)] shadow-lg whitespace-nowrap"
+          className="pointer-events-none absolute z-20 flex flex-wrap items-center gap-3 px-3 py-1.5 rounded-lg bg-[var(--bg-surface)]/95 backdrop-blur-xs border border-[var(--border-highlight)] text-xs text-[var(--text-primary)] shadow-lg whitespace-nowrap"
         >
           <span className="font-semibold text-[var(--accent)]">
             {hoveredPiece.name}
@@ -262,7 +262,7 @@ const FabricSheetCanvas = memo(function FabricSheetCanvas({
           <span className="text-[var(--text-secondary)]">
             {hoveredPiece.areaCm2} cm²
           </span>
-          <span className="font-mono text-[11px] text-[var(--text-secondary)]">
+          <span className="font-mono text-xs text-[var(--text-secondary)]">
             ({hoveredPiece.x}, {hoveredPiece.y})
           </span>
         </div>
@@ -397,6 +397,7 @@ export function NestingView({
   useEffect(() => {
     if (initialInput) {
       setActiveFolderItemId(null);
+      setSelectedFileIds({});
       setSingleFileName(initialInput.orderCode || "order");
       setRawJson(JSON.stringify(initialInput));
       setConfig((prev) => ({
@@ -754,6 +755,11 @@ export function NestingView({
     (f) => selectedFileIds[f.id]
   );
 
+  const runsOpenedOrder =
+    singleFileName !== null &&
+    activeFolderItemId === null &&
+    selectedFolderItems.length === 0;
+
   const toggleSelectAllFiles = () => {
     const allSelected =
       validFolderItems.length > 0 &&
@@ -779,7 +785,7 @@ export function NestingView({
     setElapsedRunSec(0);
     setIsRunning(true);
     try {
-      if (folderItems.length > 0) {
+      if (folderItems.length > 0 && !runsOpenedOrder) {
         const targetItems =
           selectedFolderItems.length > 0
             ? selectedFolderItems
@@ -1045,7 +1051,7 @@ export function NestingView({
                 </button>
               </div>
               {validIds.length > 0 && (
-                <span className="text-[10px] text-[var(--text-secondary)] shrink-0 ml-2">
+                <span className="text-xs text-[var(--text-secondary)] shrink-0 ml-2">
                   {selectedCount > 0 ? `${selectedCount}/${validIds.length}` : validIds.length}
                 </span>
               )}
@@ -1063,7 +1069,7 @@ export function NestingView({
                         [node.path]: limit + 100,
                       }))
                     }
-                    className="w-full text-left py-1 text-[11px] font-medium text-[var(--accent)] hover:underline cursor-pointer"
+                    className="w-full text-left py-1 text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
                   >
                     + Hiện thêm {Math.min(100, remainingCount)} (còn {remainingCount})
                   </button>
@@ -1124,7 +1130,7 @@ export function NestingView({
               {node.name}
             </button>
           </div>
-          <span className="shrink-0 ml-2 text-[11px]">
+          <span className="shrink-0 ml-2 text-xs">
             {itemResult ? (
               <span className="text-[var(--success)] font-medium">
                 {itemResult.output.utilizationPercent}%
@@ -1153,9 +1159,9 @@ export function NestingView({
   return (
     <div className="p-3 sm:p-5 max-w-[1440px] mx-auto lg:h-full lg:overflow-hidden">
       <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-3 sm:gap-4 lg:h-full">
-        <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg overflow-hidden flex flex-col max-h-[300px] lg:max-h-none lg:h-full min-h-[220px]">
+        <section className="panel overflow-hidden flex flex-col max-h-[300px] lg:max-h-none lg:h-full min-h-[220px]">
           <div className="px-3 py-2.5 border-b border-[var(--border-subtle)] flex items-center justify-between gap-1 shrink-0">
-            <span className="px-2 py-1 rounded-md bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-primary)] truncate max-w-[96px]">
+            <span className="px-2 py-1 rounded-lg bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-primary)] truncate max-w-[96px]">
               {rootFolderLabel}
             </span>
             <div className="flex items-center gap-1">
@@ -1163,13 +1169,13 @@ export function NestingView({
                 type="button"
                 title="Làm mới từ D:\GitHub\PPNest\db"
                 onClick={() => void fetchDbTree(true)}
-                className="p-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-highlight)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-highlight)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
               </button>
               <label
                 title="Upload file .json"
-                className="p-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-highlight)] text-[var(--text-primary)] cursor-pointer"
+                className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-highlight)] text-[var(--text-primary)] cursor-pointer"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <input
@@ -1182,7 +1188,7 @@ export function NestingView({
               </label>
               <label
                 title="Upload folder"
-                className="p-1.5 rounded-md border border-[var(--border-highlight)] bg-[var(--bg-elevated)] hover:opacity-90 text-[var(--accent)] cursor-pointer"
+                className="p-1.5 rounded-lg border border-[var(--border-highlight)] bg-[var(--bg-elevated)] hover:opacity-90 text-[var(--accent)] cursor-pointer"
               >
                 <FolderUp className="w-3.5 h-3.5" />
                 <input
@@ -1200,7 +1206,7 @@ export function NestingView({
                       type="button"
                       onClick={toggleSelectAllFiles}
                       title="Chọn tất cả / Bỏ chọn"
-                      className="px-1.5 py-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-highlight)] text-[10px] text-[var(--text-primary)] cursor-pointer"
+                      className="px-1.5 py-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-highlight)] text-xs text-[var(--text-primary)] cursor-pointer"
                     >
                       {selectedFolderItems.length === validFolderItems.length
                         ? "Bỏ"
@@ -1222,7 +1228,7 @@ export function NestingView({
                       setActiveResultId(null);
                       setParseError(null);
                     }}
-                    className="p-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--danger)] text-[var(--text-secondary)] hover:text-[var(--danger)] cursor-pointer"
+                    className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--danger)] text-[var(--text-secondary)] hover:text-[var(--danger)] cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -1237,7 +1243,7 @@ export function NestingView({
                 value={treeSearch}
                 onChange={(e) => setTreeSearch(e.target.value)}
                 placeholder="Lọc nhanh tên file..."
-                className="w-full pl-7 pr-2 py-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[11px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--border-highlight)] outline-none"
+                className="w-full pl-7 pr-2 py-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--border-highlight)] outline-none"
               />
             </div>
           </div>
@@ -1249,7 +1255,7 @@ export function NestingView({
               </div>
             )}
             {parseError && (
-              <div className="mt-2 flex items-center gap-2 p-2 rounded-md bg-[var(--danger)]/10 border border-[var(--danger)]/30 text-xs text-[var(--danger)]">
+              <div className="mt-2 flex items-center gap-2 p-2 rounded-lg bg-[var(--danger)]/10 border border-[var(--danger)]/30 text-xs text-[var(--danger)]">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{parseError}</span>
               </div>
@@ -1258,12 +1264,12 @@ export function NestingView({
         </section>
 
         <div className="min-w-0 space-y-4 lg:h-full lg:overflow-y-auto lg:pr-1">
-          <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg p-4 space-y-3">
+          <section className="panel p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                 Cấu hình & Chạy xếp vải
               </h2>
-              <span className="text-[11px] text-[var(--accent)]">
+              <span className="text-xs text-[var(--accent)]">
                 {selectedFabricInfo?.label}
               </span>
             </div>
@@ -1284,7 +1290,7 @@ export function NestingView({
                       timeLimitSec: Math.max(1, Number(e.target.value) || 1),
                     })
                   }
-                  className="mt-1 w-full px-2.5 py-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] focus:border-[var(--border-highlight)] outline-none"
+                  className="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] focus:border-[var(--border-highlight)] outline-none"
                 />
               </label>
 
@@ -1297,7 +1303,7 @@ export function NestingView({
                   onChange={(e) =>
                     setConfig({ ...config, threads: Number(e.target.value) })
                   }
-                  className="mt-1 w-full px-2.5 py-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] focus:border-[var(--border-highlight)] outline-none"
+                  className="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] focus:border-[var(--border-highlight)] outline-none"
                 >
                   <option value={1}>1 luồng</option>
                   <option value={2}>2 luồng</option>
@@ -1311,7 +1317,7 @@ export function NestingView({
                 <span className="text-[var(--text-secondary)] font-medium">
                   Kích thước vải cố định
                 </span>
-                <div className="mt-1 w-full px-2.5 py-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs font-mono text-[var(--accent)]">
+                <div className="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs font-mono text-[var(--accent)]">
                   6000 × 1500
                 </div>
               </div>
@@ -1332,7 +1338,7 @@ export function NestingView({
                       marginCm: Math.max(0.5, Number(e.target.value) || 1),
                     })
                   }
-                  className="mt-1 w-full px-2.5 py-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] focus:border-[var(--border-highlight)] outline-none"
+                  className="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] focus:border-[var(--border-highlight)] outline-none"
                 />
               </label>
             </div>
@@ -1351,7 +1357,7 @@ export function NestingView({
                       onClick={() =>
                         setConfig({ ...config, fabricType: opt.value })
                       }
-                      className={`text-left px-2.5 py-2 rounded-md border text-xs transition-colors cursor-pointer ${
+                      className={`text-left px-2.5 py-2 rounded-lg border text-xs transition-colors cursor-pointer ${
                         selected
                           ? "bg-[var(--bg-elevated)] text-[var(--accent)] border-[var(--border-highlight)] font-semibold"
                           : "bg-[var(--bg-canvas)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
@@ -1363,7 +1369,7 @@ export function NestingView({
                 })}
               </div>
               {selectedFabricInfo && (
-                <p className="text-[11px] text-[var(--text-secondary)]">
+                <p className="text-xs text-[var(--text-secondary)]">
                   Quy tắc: {selectedFabricInfo.ruleNote}
                 </p>
               )}
@@ -1373,22 +1379,22 @@ export function NestingView({
               type="button"
               disabled={isRunning}
               onClick={() => void handleRunNesting()}
-              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-md bg-[var(--btn-primary-bg)] hover:opacity-90 disabled:opacity-60 text-[var(--btn-primary-text)] text-xs font-semibold cursor-pointer mt-1"
+              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[var(--btn-primary-bg)] hover:opacity-90 disabled:opacity-60 text-[var(--btn-primary-text)] text-xs font-semibold cursor-pointer mt-1"
             >
               <Play className="w-3.5 h-3.5" />
               {isRunning
                 ? `Đang chạy ${formatDuration(elapsedRunSec)} / Dự kiến ~${formatDuration(estimatedRunSec)}`
-                : folderItems.length > 0
+                : folderItems.length > 0 && !runsOpenedOrder
                   ? selectedFolderItems.length > 0
                     ? `Chạy xếp vải (${selectedFolderItems.length} file • dự kiến ~${formatDuration(plannedEstimatedSec)})`
                     : `Chạy xếp vải (file đang chọn • dự kiến ~${formatDuration(plannedEstimatedSec)})`
-                  : `Chạy xếp vải (dự kiến ~${formatDuration(plannedEstimatedSec)})`}
+                  : `Chạy xếp vải (${singleFileName ? `đơn ${singleFileName} • ` : ""}dự kiến ~${formatDuration(plannedEstimatedSec)})`}
             </button>
           </section>
 
           <div className="space-y-4">
             {isRunning && (
-              <div className="bg-[var(--bg-surface)] border border-[var(--border-highlight)] rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="panel px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-medium text-[var(--accent)]">
                   Đang xếp vải {runningFileProgress ? `file ${runningFileProgress}` : ""}...
                 </span>
@@ -1399,8 +1405,8 @@ export function NestingView({
             )}
 
             {results.length > 1 && (
-              <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg px-3 py-2 flex flex-wrap sm:flex-nowrap items-center gap-2">
-                <span className="text-[11px] font-medium text-[var(--text-secondary)] shrink-0">
+              <div className="panel px-3 py-2 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                <span className="text-xs font-medium text-[var(--text-secondary)] shrink-0">
                   Kết quả ({results.length} file{totalActualRunSec !== null ? ` • ${formatDuration(totalActualRunSec, 2)}` : ""}):
                 </span>
                 <div className="flex items-center gap-1 shrink-0 max-w-full">
@@ -1463,7 +1469,7 @@ export function NestingView({
                           setActiveResultId(res.id);
                           setActiveFolderItemId(res.id);
                         }}
-                        className={`px-2.5 py-1 rounded-md text-xs border whitespace-nowrap shrink-0 cursor-pointer ${
+                        className={`px-2.5 py-1 rounded-lg text-xs border whitespace-nowrap shrink-0 cursor-pointer ${
                           active
                             ? "bg-[var(--bg-elevated)] border-[var(--border-highlight)] text-[var(--accent)] font-semibold"
                             : "bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -1478,7 +1484,7 @@ export function NestingView({
             )}
 
             {!output ? (
-              <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg p-10 flex flex-col items-center justify-center text-center space-y-2.5">
+              <section className="panel p-10 flex flex-col items-center justify-center text-center space-y-2.5">
                 <div className="w-11 h-11 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-highlight)] flex items-center justify-center text-[var(--accent)]">
                   <Layers className="w-5 h-5" />
                 </div>
@@ -1491,13 +1497,13 @@ export function NestingView({
                 </p>
               </section>
             ) : (
-              <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg overflow-hidden">
-                <div className="px-3 sm:px-4 py-2.5 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-elevated)]/60">
+              <section className="panel overflow-hidden">
+                <div className="px-3 sm:px-4 py-2.5 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                     <span className="font-semibold text-[var(--text-primary)]">
                       Hình ảnh khổ vải ({activeResult?.label})
                     </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--accent)]">
+                    <span className="px-2 py-0.5 rounded text-xs font-medium bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--accent)]">
                       {activeResult?.engine === "rust" ? "Rust Backend" : "Mock Fallback"}
                     </span>
                     <span className="text-[var(--text-secondary)]">
@@ -1538,7 +1544,7 @@ export function NestingView({
                     >
                       <ZoomOut className="w-3.5 h-3.5" />
                     </button>
-                    <span className="text-[11px] font-mono px-1.5 text-[var(--text-secondary)]">
+                    <span className="text-xs font-mono px-1.5 text-[var(--text-secondary)]">
                       {Math.round(zoom * 100)}%
                     </span>
                     <button

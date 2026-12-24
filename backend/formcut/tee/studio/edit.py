@@ -1,0 +1,13 @@
+p='v2.html'
+s=open('index.html').read().replace('</style>','''#garments{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px}#garments button{padding:10px;font-size:14px;gap:14px}#garments svg{width:36px;height:36px}#garments [aria-pressed=true]{background:#e1f5ed;border-color:#087568;color:#096555}#drawing{background:linear-gradient(125deg,#f2f7f6,#e5eeef);color:#395c62;text-align:center;border-radius:10px;margin:10px 0}#drawing svg{height:128px;padding:10px}.legend button{white-space:nowrap}.board{min-height:460px}.fields{margin:12px 0;gap:10px}.fields span{padding:6px}.pad{padding:16px}.ref{max-height:155px}#assume{min-height:48px}@media(max-width:735px){#garments{gap:4px}#garments button{flex-direction:column;gap:5px;padding:7px 0;font-size:11px}.board{min-height:340px}}
+</style>''').replace('Draft a T-shirt from a photo','Choose a garment, adjust its draft').replace('<div class=grid>','<div id=garments aria-label="Garment type"></div><div class=grid>').replace('<img class=ref','<div id=drawing hidden></div><img class=ref').replace('Drop a front photo or side-by-side views here. Use a plain, contrasting background.','Drop a flat front view on a plain, contrasting background. Set length before uploading.').replace('Restore example','Restore preset').replace('Formcut ·','Formcut V2 ·')
+s=s.replace("'#bc692c'","'#bc692c','#4868a0','#ae4a76'").replace("'#ffddbb'","'#ffddbb','#cedffb','#ffdfec'")
+def swap(a,b,v):
+ global s
+ i=s.index(a);j=s.index(b,i);s=s[:i]+v+s[j:]
+swap('const labels=', 'function notify',open('controls.js').read())
+swap('v0.onchange','dims.onsubmit','')
+swap('function samplePhoto(){photo.src','async function search','')
+swap('let sizes=pieces.map','}\ncanvas.innerHTML',open('canvas.js').read())
+s=s.replace("method:'POST',","method:'POST',headers:{'X-Garment':kind},").replace("call('draft',{dims:a})","call('draft',{kind,dims:a})").replace("count.textContent='4 pieces'","count.textContent=pieces.reduce((n,p)=>n+p.quantity,0)+' pieces'").replace("dimensions:values","garment:kind,dimensions:Object.fromEntries(labels.map((k,i)=>[k,values[i]]))").replace("'tee.json'","kind+'.json'").replace("'tee.svg'","kind+'.svg'").replace("'matches.csv'","kind+'-'+pieces[idx].id+'.csv'").replace('h=values[0]+20','h=Math.max(...pieces.map(p=>box(p.vertices)[3]))+20').replace("resetDims()\n</script>","switchTo('tee',true)\n</script>").replace('if(pieces.length)exports.showModal()',"""if(inputs.some((v,i)=>+v.value!==values[i]))return notify('Update the pattern before exporting.');if(pieces.length)exports.showModal()""")
+open(p,'w').write(s)

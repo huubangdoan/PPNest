@@ -1,0 +1,3111 @@
+{
+ "rand_04ANOD2PBA": {
+  "category": "Top + skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 153,
+   "discarded_flat_faces": 5,
+   "face_groups": 1,
+   "folded_segments": 1,
+   "max_gap_mm": 0.0,
+   "paired_samples": 276,
+   "reoriented": 3398,
+   "segments": 244,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 40.789,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   6,
+   32,
+   32
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 3,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_04IMMO8WDD": {
+  "category": "Skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "initial_crossing_pairs": 7,
+   "max_gap_mm": 0.0,
+   "paired_samples": 72,
+   "reoriented": 0,
+   "segments": 64,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 37.779,
+  "predicted": "Skirt",
+  "preview": true,
+  "seams": [
+   0,
+   8,
+   24
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_09WQLJ3QED": {
+  "category": "Top",
+  "fit_issues": [
+   "The garment slipped down the body. Check upper support, openings and size."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 6,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 157,
+   "reoriented": 1276,
+   "segments": 142,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 65.084,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   5,
+   15,
+   37
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_0ADI18HWRF": {
+  "category": "Skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "initial_crossing_pairs": 60,
+   "max_gap_mm": 0.0,
+   "paired_samples": 106,
+   "reoriented": 0,
+   "segments": 98,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 51.144,
+  "predicted": "Skirt",
+  "preview": true,
+  "seams": [
+   0,
+   8,
+   28
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_0B1T21D8NX": {
+  "category": "Top",
+  "fit_issues": [],
+  "fit_pass": true,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 10,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 154,
+   "reoriented": 0,
+   "segments": 142,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 22.722,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   0,
+   12,
+   46
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_0CPIL3JGXE": {
+  "category": "Skirt",
+  "fit_issues": [
+   "Fabric moved outside the body area. Check placement and support."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 106,
+   "reoriented": 0,
+   "segments": 102,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 67.451,
+  "predicted": "Skirt",
+  "preview": true,
+  "seams": [
+   0,
+   4,
+   8
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_0DI5LMM8WZ": {
+  "category": "Top + skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 341,
+   "discarded_flat_faces": 8,
+   "face_groups": 1,
+   "folded_segments": 1,
+   "max_gap_mm": 0.0,
+   "paired_samples": 128,
+   "reoriented": 0,
+   "segments": 118,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 45.907,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   10,
+   40
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_0EQSKZHEZF": {
+  "category": "Top",
+  "fit_issues": [
+   "The garment slipped down the body. Check upper support, openings and size."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 209,
+   "reoriented": 686,
+   "segments": 187,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 71.465,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   22,
+   22,
+   22
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 2,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_0G7I4E7FW9": {
+  "category": "Top + skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 2,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "initial_crossing_pairs": 618,
+   "max_gap_mm": 0.0,
+   "paired_samples": 301,
+   "reoriented": 4148,
+   "segments": 269,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 19.339,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   16,
+   32,
+   44
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 3,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_0O0DJJWFIT": {
+  "category": "Top + legs",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 390,
+   "discarded_flat_faces": 2,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 122,
+   "reoriented": 0,
+   "segments": 116,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 20.135,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   6,
+   48
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_0O4KEYEZVM": {
+  "category": "Top + legs",
+  "fit_issues": [],
+  "fit_pass": true,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 4,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "initial_crossing_pairs": 162,
+   "max_gap_mm": 0.0,
+   "paired_samples": 196,
+   "reoriented": 0,
+   "segments": 182,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 26.236,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   14,
+   60
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_0P4YK6HW9O": {
+  "category": "Skirt",
+  "fit_issues": [
+   "The garment slipped down the body. Check upper support, openings and size."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 5,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 20,
+   "reoriented": 647,
+   "segments": 18,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 75.222,
+  "predicted": "Skirt",
+  "preview": true,
+  "seams": [
+   1,
+   2,
+   2
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_0VZLWSZ52V": {
+  "category": "Top",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 114,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 48,
+   "reoriented": 0,
+   "segments": 42,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 16.453,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   0,
+   6,
+   14
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_0ZIZZVYANH": {
+  "category": "Skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "initial_crossing_pairs": 159,
+   "max_gap_mm": 0.0,
+   "paired_samples": 90,
+   "reoriented": 0,
+   "segments": 86,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 68.383,
+  "predicted": "Skirt",
+  "preview": true,
+  "seams": [
+   0,
+   4,
+   6
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_1206DKC5IN": {
+  "category": "Top + skirt",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 204,
+   "reoriented": 0,
+   "segments": 190,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 49.706,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   14,
+   30
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_14JTBA2OBL": {
+  "category": "Legs",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 78,
+   "reoriented": 0,
+   "segments": 70,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 39.378,
+  "predicted": "Skirt",
+  "preview": true,
+  "seams": [
+   0,
+   8,
+   24
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_14S3RGMSRG": {
+  "category": "Top + skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 7,
+   "face_groups": 1,
+   "folded_segments": 1,
+   "initial_crossing_pairs": 212,
+   "max_gap_mm": 0.0,
+   "paired_samples": 182,
+   "reoriented": 0,
+   "segments": 164,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 34.121,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   18,
+   74
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_176L9DT8YW": {
+  "category": "Top",
+  "fit_issues": [],
+  "fit_pass": true,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 25,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 146,
+   "reoriented": 0,
+   "segments": 132,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 30.278,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   0,
+   14,
+   24
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_180WC8Q5BM": {
+  "category": "Top + skirt",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 7,
+   "face_groups": 1,
+   "folded_segments": 2,
+   "max_gap_mm": 0.0,
+   "paired_samples": 92,
+   "reoriented": 0,
+   "segments": 82,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 38.723,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   0,
+   10,
+   41
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_18Y7TZFAE8": {
+  "category": "Skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 191,
+   "discarded_flat_faces": 14,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 96,
+   "reoriented": 0,
+   "segments": 86,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 55.984,
+  "predicted": "Skirt",
+  "preview": true,
+  "seams": [
+   0,
+   10,
+   6
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_194LO8IL86": {
+  "category": "Top",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 189,
+   "discarded_flat_faces": 2,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 56,
+   "reoriented": 0,
+   "segments": 48,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 18.292,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   0,
+   8,
+   16
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_197UV7D7Y9": {
+  "category": "Legs",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room.",
+   "The garment slipped down the body. Check upper support, openings and size."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 10,
+   "face_groups": 1,
+   "folded_segments": 2,
+   "max_gap_mm": 0.0,
+   "paired_samples": 228,
+   "reoriented": 1695,
+   "segments": 204,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 56.687,
+  "predicted": "Legs",
+  "preview": true,
+  "seams": [
+   14,
+   24,
+   34
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 10,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_1B6Q1C1662": {
+  "category": "Top + skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 39,
+   "discarded_flat_faces": 6,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 140,
+   "reoriented": 0,
+   "segments": 126,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 33.26,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   14,
+   46
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_1CFUGK0B0G": {
+  "category": "Skirt",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room.",
+   "Fabric moved outside the body area. Check placement and support."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 116,
+   "reoriented": 0,
+   "segments": 110,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 68.5,
+  "predicted": "Skirt",
+  "preview": true,
+  "seams": [
+   0,
+   6,
+   36
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_1DGYFK46D0": {
+  "category": "Top",
+  "fit_issues": [],
+  "fit_pass": true,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "initial_crossing_pairs": 49,
+   "max_gap_mm": 0.0,
+   "paired_samples": 138,
+   "reoriented": 0,
+   "segments": 126,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 39.924,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   0,
+   12,
+   40
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_1H4FZDX1GV": {
+  "category": "Top",
+  "fit_issues": [],
+  "fit_pass": true,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 5,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "initial_crossing_pairs": 122,
+   "max_gap_mm": 0.0,
+   "paired_samples": 48,
+   "reoriented": 0,
+   "segments": 42,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 14.655,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   0,
+   6,
+   26
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_1HVSA5XZI5": {
+  "category": "Top + skirt",
+  "fit_issues": [],
+  "fit_pass": true,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 4,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "initial_crossing_pairs": 246,
+   "max_gap_mm": 0.0,
+   "paired_samples": 120,
+   "reoriented": 0,
+   "segments": 112,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 51.177,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   8,
+   32
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_1LBQ0YSHNA": {
+  "category": "Legs",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room.",
+   "A body section is largely uncovered. Check missing joins and the selected size."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 6,
+   "face_groups": 1,
+   "folded_segments": 1,
+   "max_gap_mm": 0.0,
+   "paired_samples": 253,
+   "reoriented": 2601,
+   "segments": 239,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 79.55,
+  "predicted": "Legs",
+  "preview": true,
+  "seams": [
+   14,
+   14,
+   24
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 2,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_1LVXR8X01T": {
+  "category": "Top + skirt",
+  "fit_issues": [],
+  "fit_pass": true,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "initial_crossing_pairs": 253,
+   "max_gap_mm": 0.0,
+   "paired_samples": 214,
+   "reoriented": 0,
+   "segments": 198,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 41.399,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   16,
+   42
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_1RZCYWNNZU": {
+  "category": "Top + legs",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room.",
+   "A body section is largely uncovered. Check missing joins and the selected size."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 14,
+   "face_groups": 1,
+   "folded_segments": 5,
+   "max_gap_mm": 0.0,
+   "paired_samples": 597,
+   "reoriented": 3296,
+   "segments": 533,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 77.626,
+  "predicted": "Top + legs",
+  "preview": true,
+  "seams": [
+   40,
+   64,
+   66
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 16,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_1SE6KLSL01": {
+  "category": "Top + legs",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 28,
+   "face_groups": 1,
+   "folded_segments": 3,
+   "max_gap_mm": 0.0,
+   "paired_samples": 529,
+   "reoriented": 3662,
+   "segments": 483,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 64.298,
+  "predicted": "Top + legs",
+  "preview": true,
+  "seams": [
+   34,
+   46,
+   60
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 16,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_1SR34YTITJ": {
+  "category": "Top + skirt",
+  "fit_issues": [
+   "The garment slipped down the body. Check upper support, openings and size."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 6,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 211,
+   "reoriented": 3947,
+   "segments": 195,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 49.053,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   1,
+   16,
+   23
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 5,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_1UUYHHN5U4": {
+  "category": "Top",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "initial_crossing_pairs": 88,
+   "max_gap_mm": 0.0,
+   "paired_samples": 36,
+   "reoriented": 0,
+   "segments": 30,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 13.444,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   0,
+   6,
+   12
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_1VTJGQ86O0": {
+  "category": "Top",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 260,
+   "reoriented": 1639,
+   "segments": 236,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 75.35,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   24,
+   24,
+   24
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 6,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_1Y0YQ93QE1": {
+  "category": "Top + skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 173,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 198,
+   "reoriented": 0,
+   "segments": 182,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 29.567,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   16,
+   27
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_1Z4IMKM9ZT": {
+  "category": "Top",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 2,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 170,
+   "reoriented": 0,
+   "segments": 156,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 18.796,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   0,
+   14,
+   32
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_20YLSURI6L": {
+  "category": "Legs",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room.",
+   "The garment slipped down the body. Check upper support, openings and size."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 3,
+   "face_groups": 1,
+   "folded_segments": 1,
+   "max_gap_mm": 0.0,
+   "paired_samples": 180,
+   "reoriented": 1802,
+   "segments": 166,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 82.926,
+  "predicted": "Legs",
+  "preview": true,
+  "seams": [
+   14,
+   14,
+   24
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 2,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_21WX4KSQA2": {
+  "category": "Top + skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 339,
+   "discarded_flat_faces": 6,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 188,
+   "reoriented": 0,
+   "segments": 174,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 39.143,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   14,
+   36
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_22I0Y5JF41": {
+  "category": "Top",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 168,
+   "reoriented": 0,
+   "segments": 156,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 17.448,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   0,
+   12,
+   51
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_249RUXCM75": {
+  "category": "Top",
+  "fit_issues": [],
+  "fit_pass": true,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 146,
+   "reoriented": 0,
+   "segments": 134,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 30.286,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   0,
+   12,
+   24
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_29EZKNAJZD": {
+  "category": "Top",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 396,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 168,
+   "reoriented": 0,
+   "segments": 154,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 18.697,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   0,
+   14,
+   52
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_2A9V8WHFA1": {
+  "category": "Top",
+  "fit_issues": [],
+  "fit_pass": true,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 24,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "initial_crossing_pairs": 71,
+   "max_gap_mm": 0.0,
+   "paired_samples": 74,
+   "reoriented": 0,
+   "segments": 64,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 18.412,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   0,
+   10,
+   6
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_2C2MCFXST8": {
+  "category": "Skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 60,
+   "reoriented": 0,
+   "segments": 50,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 75.886,
+  "predicted": "Skirt",
+  "preview": true,
+  "seams": [
+   0,
+   10,
+   8
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_2DM6VZ6T6I": {
+  "category": "Skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 58,
+   "discarded_flat_faces": 10,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 80,
+   "reoriented": 0,
+   "segments": 72,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 52.061,
+  "predicted": "Skirt",
+  "preview": true,
+  "seams": [
+   0,
+   8,
+   28
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_2DN6RRJLGF": {
+  "category": "Top + skirt",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 10,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 232,
+   "reoriented": 0,
+   "segments": 216,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 19.68,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   16,
+   46
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_2EO973YGBD": {
+  "category": "Top + skirt",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 1,
+   "face_groups": 1,
+   "folded_segments": 3,
+   "max_gap_mm": 0.0,
+   "paired_samples": 232,
+   "reoriented": 0,
+   "segments": 214,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 52.02,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   18,
+   39
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_2ETYQSPPS0": {
+  "category": "Legs",
+  "fit_issues": [
+   "The garment slipped down the body. Check upper support, openings and size."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 4,
+   "face_groups": 1,
+   "folded_segments": 5,
+   "max_gap_mm": 0.0,
+   "paired_samples": 298,
+   "reoriented": 1913,
+   "segments": 266,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 63.962,
+  "predicted": "Legs",
+  "preview": true,
+  "seams": [
+   18,
+   32,
+   40
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 6,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_2G33DY0PDF": {
+  "category": "Skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "initial_crossing_pairs": 76,
+   "max_gap_mm": 0.0,
+   "paired_samples": 94,
+   "reoriented": 0,
+   "segments": 88,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 48.84,
+  "predicted": "Skirt",
+  "preview": true,
+  "seams": [
+   0,
+   6,
+   16
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_2I6VFET8AY": {
+  "category": "Top",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 6,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 459,
+   "reoriented": 1841,
+   "segments": 400,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 72.698,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   30,
+   59,
+   44
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 6,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_2M8H83CQJP": {
+  "category": "Top",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 12,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 178,
+   "reoriented": 0,
+   "segments": 160,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 18.961,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   0,
+   18,
+   46
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_2NAQR4I752": {
+  "category": "Top",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 188,
+   "reoriented": 0,
+   "segments": 176,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 23.533,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   0,
+   12,
+   52
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_2O342R1R14": {
+  "category": "Top + skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 3,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "initial_crossing_pairs": 179,
+   "max_gap_mm": 0.0,
+   "paired_samples": 124,
+   "reoriented": 0,
+   "segments": 112,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 53.198,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   12,
+   20
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_2OT2X0E1RR": {
+  "category": "Legs",
+  "fit_issues": [],
+  "fit_pass": true,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 15,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "initial_crossing_pairs": 178,
+   "max_gap_mm": 0.0,
+   "paired_samples": 252,
+   "reoriented": 2213,
+   "segments": 228,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 81.356,
+  "predicted": "Legs",
+  "preview": true,
+  "seams": [
+   24,
+   24,
+   24
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 8,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_2R4A43ANWV": {
+  "category": "Top + skirt",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 2,
+   "max_gap_mm": 0.0,
+   "paired_samples": 220,
+   "reoriented": 0,
+   "segments": 208,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 47.822,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   12,
+   46
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_2SKQXSTILZ": {
+  "category": "Top",
+  "fit_issues": [],
+  "fit_pass": true,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 8,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 72,
+   "reoriented": 0,
+   "segments": 66,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 22.687,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   0,
+   6,
+   36
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_2TK7168Z18": {
+  "category": "Legs",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room.",
+   "Excessive stretching distorts the pattern. Check paired edges and measurements.",
+   "A body section is largely uncovered. Check missing joins and the selected size.",
+   "The garment slipped down the body. Check upper support, openings and size."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 9,
+   "face_groups": 1,
+   "folded_segments": 1,
+   "max_gap_mm": 0.0,
+   "paired_samples": 210,
+   "reoriented": 1516,
+   "segments": 186,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 48.736,
+  "predicted": "Legs",
+  "preview": true,
+  "seams": [
+   14,
+   24,
+   22
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 8,
+   "max_gap_mm": 0.001
+  }
+ },
+ "rand_2UQETXGXYZ": {
+  "category": "Top",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 123,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 54,
+   "reoriented": 0,
+   "segments": 46,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 13.185,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   0,
+   8,
+   26
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_2X54AJDWLR": {
+  "category": "Skirt",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room.",
+   "Fabric moved outside the body area. Check placement and support."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 2,
+   "face_groups": 1,
+   "folded_segments": 1,
+   "max_gap_mm": 0.0,
+   "paired_samples": 122,
+   "reoriented": 0,
+   "segments": 116,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 49.725,
+  "predicted": "Skirt",
+  "preview": true,
+  "seams": [
+   0,
+   6,
+   16
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_2XGUYOFFG6": {
+  "category": "Top + skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 57,
+   "discarded_flat_faces": 1,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 96,
+   "reoriented": 0,
+   "segments": 84,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 31.148,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   12,
+   19
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_2XXVP4IOR8": {
+  "category": "Skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 233,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 102,
+   "reoriented": 0,
+   "segments": 98,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 45.107,
+  "predicted": "Skirt",
+  "preview": true,
+  "seams": [
+   0,
+   4,
+   32
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_300PM233IZ": {
+  "category": "Top",
+  "fit_issues": [],
+  "fit_pass": true,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 7,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 70,
+   "reoriented": 0,
+   "segments": 60,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 24.17,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   0,
+   10,
+   12
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_347RAO249O": {
+  "category": "Top + skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 352,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 214,
+   "reoriented": 0,
+   "segments": 198,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 28.428,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   16,
+   46
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_367JBXWQ86": {
+  "category": "Skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 58,
+   "reoriented": 0,
+   "segments": 48,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 24.139,
+  "predicted": "Skirt",
+  "preview": true,
+  "seams": [
+   0,
+   10,
+   6
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_399TIJMYW1": {
+  "category": "Skirt",
+  "fit_issues": [
+   "The garment slipped down the body. Check upper support, openings and size."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 24,
+   "reoriented": 926,
+   "segments": 22,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 62.216,
+  "predicted": "Skirt",
+  "preview": true,
+  "seams": [
+   1,
+   2,
+   6
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_3AU8D8P2KL": {
+  "category": "Top + skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 168,
+   "discarded_flat_faces": 2,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 202,
+   "reoriented": 0,
+   "segments": 186,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 30.786,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   16,
+   44
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_3CBW1KTWDB": {
+  "category": "Top",
+  "fit_issues": [
+   "The garment slipped down the body. Check upper support, openings and size.",
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 8,
+   "face_groups": 1,
+   "folded_segments": 1,
+   "max_gap_mm": 0.0,
+   "paired_samples": 269,
+   "reoriented": 2738,
+   "segments": 247,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 52.235,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   11,
+   22,
+   60
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_3D5WGR1NHO": {
+  "category": "Top + skirt",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 20,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 196,
+   "reoriented": 0,
+   "segments": 182,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 49.994,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   14,
+   40
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_3DSCJVZ2EU": {
+  "category": "Top",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 6,
+   "face_groups": 1,
+   "folded_segments": 2,
+   "max_gap_mm": 0.0,
+   "paired_samples": 140,
+   "reoriented": 0,
+   "segments": 130,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 29.252,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   0,
+   10,
+   22
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_3EB8RXSAXH": {
+  "category": "Top",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 210,
+   "reoriented": 0,
+   "segments": 196,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 33.138,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   14,
+   39
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_3EKI1N6XTZ": {
+  "category": "Top + skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "initial_crossing_pairs": 329,
+   "max_gap_mm": 0.0,
+   "paired_samples": 128,
+   "reoriented": 0,
+   "segments": 116,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 35.129,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   12,
+   27
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_3GPEVJPK61": {
+  "category": "Top",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 4,
+   "face_groups": 1,
+   "folded_segments": 1,
+   "max_gap_mm": 0.0,
+   "paired_samples": 258,
+   "reoriented": 1687,
+   "segments": 236,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 54.926,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   3,
+   22,
+   19
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 4,
+   "max_gap_mm": 0.001
+  }
+ },
+ "rand_3LB6N6HXAQ": {
+  "category": "Top + skirt",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room.",
+   "Fabric moved outside the body area. Check placement and support."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 2,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 362,
+   "reoriented": 0,
+   "segments": 350,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 36.567,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   12,
+   44
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_3LCZK44LMF": {
+  "category": "Top",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 345,
+   "discarded_flat_faces": 3,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 229,
+   "reoriented": 2354,
+   "segments": 213,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 53.721,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   7,
+   16,
+   14
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_3LO1N1TSJC": {
+  "category": "Skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 8,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "initial_crossing_pairs": 17,
+   "max_gap_mm": 0.0,
+   "paired_samples": 64,
+   "reoriented": 0,
+   "segments": 58,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 86.071,
+  "predicted": "Skirt",
+  "preview": true,
+  "seams": [
+   0,
+   6,
+   8
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_3NEKBHD8Q9": {
+  "category": "Skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 78,
+   "reoriented": 0,
+   "segments": 74,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 56.858,
+  "predicted": "Skirt",
+  "preview": true,
+  "seams": [
+   0,
+   4,
+   16
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_3R1WNNCX6K": {
+  "category": "Top + legs",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 9,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 576,
+   "reoriented": 3271,
+   "segments": 510,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 54.433,
+  "predicted": "Top + legs",
+  "preview": true,
+  "seams": [
+   34,
+   66,
+   64
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 12,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_3SXGFM7CM0": {
+  "category": "Top",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 22,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 78,
+   "reoriented": 0,
+   "segments": 66,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 22.202,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   0,
+   12,
+   6
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_3T332IGW7Y": {
+  "category": "Top",
+  "fit_issues": [
+   "The garment slipped down the body. Check upper support, openings and size.",
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 2,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 345,
+   "reoriented": 2634,
+   "segments": 315,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 70.232,
+  "predicted": "Top",
+  "preview": true,
+  "seams": [
+   22,
+   30,
+   22
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 4,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_3VVEOIHDZD": {
+  "category": "Top + skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 153,
+   "discarded_flat_faces": 9,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 166,
+   "reoriented": 0,
+   "segments": 150,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 23.485,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   16,
+   56
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_3XZRYX5914": {
+  "category": "Skirt",
+  "fit_issues": [
+   "Fabric moved outside the body area. Check placement and support."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 110,
+   "reoriented": 0,
+   "segments": 102,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 20.203,
+  "predicted": "Skirt",
+  "preview": true,
+  "seams": [
+   0,
+   8,
+   36
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_3YC9BIL38W": {
+  "category": "Skirt",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 1,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 271,
+   "reoriented": 2435,
+   "segments": 247,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 30.958,
+  "predicted": "Legs",
+  "preview": true,
+  "seams": [
+   0,
+   24,
+   8
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 10,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_40B81PVUQ2": {
+  "category": "Top + skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 2,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "initial_crossing_pairs": 142,
+   "max_gap_mm": 0.0,
+   "paired_samples": 104,
+   "reoriented": 0,
+   "segments": 96,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 32.262,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   8,
+   40
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_4239SVY6UL": {
+  "category": "Top + skirt",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 1,
+   "max_gap_mm": 0.0,
+   "paired_samples": 212,
+   "reoriented": 0,
+   "segments": 194,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 32.442,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   18,
+   51
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_485J9YNDZM": {
+  "category": "Top + skirt",
+  "fit_issues": [],
+  "fit_pass": true,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "initial_crossing_pairs": 322,
+   "max_gap_mm": 0.0,
+   "paired_samples": 128,
+   "reoriented": 0,
+   "segments": 116,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 50.888,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   12,
+   32
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_4D67COCM29": {
+  "category": "Top + skirt",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 1,
+   "max_gap_mm": 0.0,
+   "paired_samples": 224,
+   "reoriented": 0,
+   "segments": 210,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 42.857,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   14,
+   40
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_4FE0FNMZCC": {
+  "category": "Legs",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 0,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "initial_crossing_pairs": 27,
+   "max_gap_mm": 0.0,
+   "paired_samples": 68,
+   "reoriented": 0,
+   "segments": 58,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 36.99,
+  "predicted": "Skirt",
+  "preview": true,
+  "seams": [
+   0,
+   10,
+   14
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_4FIT41GWOP": {
+  "category": "Top + skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 232,
+   "discarded_flat_faces": 0,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 259,
+   "reoriented": 2758,
+   "segments": 227,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 48.496,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   6,
+   32,
+   58
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 11,
+   "max_gap_mm": 0.001
+  }
+ },
+ "rand_4GO7AFBF2I": {
+  "category": "Top + skirt",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 17,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 226,
+   "reoriented": 0,
+   "segments": 208,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 25.708,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   18,
+   72
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_4J6SQ3YX1G": {
+  "category": "Top + skirt",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 230,
+   "discarded_flat_faces": 12,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 210,
+   "reoriented": 0,
+   "segments": 196,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 43.648,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   14,
+   48
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_4LAR840DIU": {
+  "category": "Top + skirt",
+  "fit_issues": [
+   "Fabric intersects the body. Check measurements and available room."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 9,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 196,
+   "reoriented": 0,
+   "segments": 182,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": true,
+  "overlap": 57.765,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   0,
+   14,
+   47
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 0,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_4LSKPDQ9KS": {
+  "category": "Top + skirt",
+  "fit_issues": [
+   "The garment slipped down the body. Check upper support, openings and size."
+  ],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "discarded_flat_faces": 2,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 217,
+   "reoriented": 1728,
+   "segments": 191,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 54.236,
+  "predicted": "Top + skirt",
+  "preview": true,
+  "seams": [
+   26,
+   26,
+   26
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 9,
+   "max_gap_mm": 0.0
+  }
+ },
+ "rand_4QB6DLW48G": {
+  "category": "Legs",
+  "fit_issues": [],
+  "fit_pass": false,
+  "issues": [],
+  "joins": {
+   "coincident_vertices": 0,
+   "crossing_pairs": 162,
+   "discarded_flat_faces": 5,
+   "face_groups": 1,
+   "folded_segments": 0,
+   "max_gap_mm": 0.0,
+   "paired_samples": 232,
+   "reoriented": 1589,
+   "segments": 210,
+   "unresolved": 0
+  },
+  "mesh_groups": 1,
+  "outline": false,
+  "overlap": 71.659,
+  "predicted": "Legs",
+  "preview": true,
+  "seams": [
+   22,
+   22,
+   22
+  ],
+  "sewing": {
+   "checked": true,
+   "gathered": 6,
+   "max_gap_mm": 0.0
+  }
+ }
+}

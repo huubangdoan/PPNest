@@ -1,0 +1,10 @@
+All 92 {'pattern10': 37.833, 'pattern11': 59.055, 'visual10': 65.561, 'visual11': 43.954}
+Paired 87 {'pattern10': 37.348, 'pattern11': 59.618, 'visual10': 65.223, 'visual11': 46.48}
+Unseen edge count multiset 40 {'pattern10': 36.334, 'pattern11': 58.769, 'visual10': 67.851, 'visual11': 44.803}
+rand_4D67COCM29 reproduced
+rand_197UV7D7Y9 reproduced
+rand_2C2MCFXST8 reproduced
+Slate dress preview11 {'nodes': 5409, 'inside': 0, 'strain': 11.83}
+Slate dress stitch {'panels': 16, 'explicit': 38, 'inferred': 0, 'ambiguous': 0, 'inside': 0, 'strain': 15.8, 'placement': 'supplied', 'nodes': 5409}
+pink.png single isolated silhouette 12 pieces 33 seam hypotheses
+fitting8/green.jpg single isolated silhouette 8 pieces 10 seam hypotheses
