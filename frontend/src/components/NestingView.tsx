@@ -194,6 +194,18 @@ const FabricSheetCanvas = memo(function FabricSheetCanvas({
               return (
                 <g
                   key={piece.id}
+                  onClick={(e) => {
+                    setHoveredPiece(piece);
+                    const wrapper = e.currentTarget.closest("div.overflow-hidden");
+                    if (wrapper) {
+                      const rect = wrapper.getBoundingClientRect();
+                      setHoverPos({
+                        x: e.clientX - rect.left,
+                        y: e.clientY - rect.top,
+                        containerWidth: rect.width,
+                      });
+                    }
+                  }}
                   onMouseEnter={(e) => {
                     setHoveredPiece(piece);
                     const wrapper = e.currentTarget.closest("div.overflow-hidden");
@@ -1139,9 +1151,9 @@ export function NestingView({
       : config.timeLimitSec;
 
   return (
-    <div className="p-5 max-w-[1440px] mx-auto lg:h-full lg:overflow-hidden">
-      <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-4 lg:h-full">
-        <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg overflow-hidden flex flex-col lg:h-full min-h-[260px]">
+    <div className="p-3 sm:p-5 max-w-[1440px] mx-auto lg:h-full lg:overflow-hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-3 sm:gap-4 lg:h-full">
+        <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg overflow-hidden flex flex-col max-h-[300px] lg:max-h-none lg:h-full min-h-[220px]">
           <div className="px-3 py-2.5 border-b border-[var(--border-subtle)] flex items-center justify-between gap-1 shrink-0">
             <span className="px-2 py-1 rounded-md bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-primary)] truncate max-w-[96px]">
               {rootFolderLabel}
@@ -1387,11 +1399,11 @@ export function NestingView({
             )}
 
             {results.length > 1 && (
-              <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg px-3 py-2 flex items-center gap-2">
+              <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg px-3 py-2 flex flex-wrap sm:flex-nowrap items-center gap-2">
                 <span className="text-[11px] font-medium text-[var(--text-secondary)] shrink-0">
                   Kết quả ({results.length} file{totalActualRunSec !== null ? ` • ${formatDuration(totalActualRunSec, 2)}` : ""}):
                 </span>
-                <div className="flex items-center gap-1 shrink-0">
+                <div className="flex items-center gap-1 shrink-0 max-w-full">
                   <button
                     type="button"
                     onClick={() => {
@@ -1415,7 +1427,7 @@ export function NestingView({
                       setActiveResultId(nextId);
                       setActiveFolderItemId(nextId);
                     }}
-                    className="px-2 py-1 rounded border border-[var(--border-highlight)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--accent)] outline-none max-w-[220px]"
+                    className="px-2 py-1 rounded border border-[var(--border-highlight)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--accent)] outline-none max-w-[170px] sm:max-w-[220px]"
                   >
                     {results.map((res, idx) => (
                       <option key={res.id} value={res.id}>
@@ -1480,8 +1492,8 @@ export function NestingView({
               </section>
             ) : (
               <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg overflow-hidden">
-                <div className="px-4 py-2.5 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-elevated)]/60">
-                  <div className="flex items-center gap-4 text-xs">
+                <div className="px-3 sm:px-4 py-2.5 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-elevated)]/60">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                     <span className="font-semibold text-[var(--text-primary)]">
                       Hình ảnh khổ vải ({activeResult?.label})
                     </span>

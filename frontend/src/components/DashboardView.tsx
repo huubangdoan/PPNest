@@ -71,8 +71,8 @@ export function DashboardView({
   ];
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
-      <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-[var(--accent)]">
+    <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6">
+      <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-[var(--accent)]">
         <div className="flex items-center gap-3">
           <div className="bg-white/95 rounded px-2 py-1 flex items-center">
             <img
@@ -93,22 +93,22 @@ export function DashboardView({
         <button
           type="button"
           onClick={() => onNavigate("nesting")}
-          className="px-3.5 py-2 rounded-md bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] text-xs font-semibold hover:opacity-90 cursor-pointer"
+          className="w-full sm:w-auto px-3.5 py-2 rounded-md bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] text-xs font-semibold hover:opacity-90 cursor-pointer"
         >
           + Xếp vải mới
         </button>
       </section>
 
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
         {numberCards.map((card) => (
           <div key={card.label} className="dashboard-card highlight-accent">
-            <div className="text-xs text-[var(--text-secondary)]">
+            <div className="text-[11px] sm:text-xs text-[var(--text-secondary)]">
               {card.label}
             </div>
-            <div className="text-2xl font-semibold text-[var(--text-primary)] mt-1">
+            <div className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)] mt-1">
               {card.value}
             </div>
-            <div className="text-[11px] text-[var(--accent)] mt-1">
+            <div className="text-[10px] sm:text-[11px] text-[var(--accent)] mt-1">
               {card.sub}
             </div>
           </div>
@@ -160,7 +160,40 @@ export function DashboardView({
             Xem tất cả
           </button>
         </div>
-        <div className="overflow-x-auto">
+        <div className="md:hidden divide-y divide-[var(--border-subtle)]">
+          {orders.map((order) => {
+            const fabricLabel =
+              FABRIC_TYPE_OPTIONS.find((f) => f.value === order.fabricType)
+                ?.label ?? order.fabricType;
+            return (
+              <button
+                key={order.id}
+                type="button"
+                onClick={() => onOpenOrder(order.id)}
+                className="w-full text-left p-3 hover:bg-[var(--bg-elevated)] space-y-1 cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs text-[var(--accent)] truncate">
+                    {order.id}
+                  </span>
+                  <span className="text-xs font-semibold text-[var(--success)] shrink-0">
+                    {order.utilizationPercent !== null
+                      ? `${order.utilizationPercent}%`
+                      : "—"}
+                  </span>
+                </div>
+                <div className="text-xs font-medium text-[var(--text-primary)] truncate">
+                  {order.title}
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
+                  <span>{fabricLabel} • {order.fabricWidthCm} cm</span>
+                  <span>{order.updatedAt}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-[var(--bg-canvas)] border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">

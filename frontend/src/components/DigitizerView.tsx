@@ -20,9 +20,9 @@ export function DigitizerView() {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-4">
-      <div className="flex items-center justify-end gap-2">
-        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-primary)] cursor-pointer">
+    <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-4">
+      <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2">
+        <label className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-primary)] cursor-pointer">
           <Upload className="w-3.5 h-3.5" />
           Upload ảnh rập
           <input
@@ -35,7 +35,7 @@ export function DigitizerView() {
         <button
           type="button"
           onClick={() => setExtracted(true)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[var(--btn-primary-bg)] hover:opacity-90 text-[var(--btn-primary-text)] text-xs font-semibold cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-md bg-[var(--btn-primary-bg)] hover:opacity-90 text-[var(--btn-primary-text)] text-xs font-semibold cursor-pointer"
         >
           <ScanLine className="w-3.5 h-3.5" />
           Tách mảnh rập

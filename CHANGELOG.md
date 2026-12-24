@@ -3,6 +3,7 @@
 ## [0.1.0] - 2026-12-24
 
 ### Added
+- Thiết kế giao diện tối ưu cho điện thoại (mobile responsive `< 768px`): ẩn sidebar trái trên mobile và thêm thanh điều hướng dưới cùng (`Bottom Navigation Bar`) với `safe-area`, thu gọn Topbar và dùng `h-[100dvh]` trong `DeskShell.tsx` & `index.css`/`index.html`; chuyển bảng đơn hàng sang dạng card list trên mobile trong `DashboardView.tsx` & `OrdersView.tsx`; giới hạn chiều cao cây thư mục, chống tràn thanh kết quả và hỗ trợ chạm xem thông số mảnh rập trên SVG trong `NestingView.tsx` & `OrdersView.tsx`; tối ưu nút thao tác trên `DigitizerView.tsx`.
 - Sửa lỗi giật/rung khi vuốt chuyển giữa các tab trong `DeskShell.tsx` và `index.css` (chặn vòng lặp đồng bộ scroll và bỏ `scroll-behavior: smooth` xung đột với `scroll-snap`).
 - Thêm workflow CI/CD tại `.github/workflows/ci.yml` (chạy `cargo test` backend Rust, kiểm tra Python `py_compile`/`pytest`, build TypeScript/Vite frontend và `cargo check` Tauri) và hook `.github/hooks/pre-commit` chặn commit nếu test/build lỗi.
 - Sửa lỗi biên dịch Rust `endsWith` -> `ends_with` tại `frontend/src-tauri/src/lib.rs` và bỏ `include_str!("../../../../ml/model_weights.json")` trong `backend/rust/crates/nesting-core/src/ml_solver.rs`.

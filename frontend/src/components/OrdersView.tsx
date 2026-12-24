@@ -72,7 +72,7 @@ export function OrdersView({
         ?.label ?? activeOrder.fabricType;
 
     return (
-      <div className="p-6 max-w-5xl mx-auto space-y-5">
+      <div className="p-3 sm:p-6 max-w-5xl mx-auto space-y-4 sm:space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
@@ -104,7 +104,7 @@ export function OrdersView({
             onClick={() =>
               onOpenInNesting(activeOrder.inputJson, activeOrder.fabricType)
             }
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[var(--btn-primary-bg)] hover:opacity-90 text-[var(--btn-primary-text)] text-xs font-semibold cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-md bg-[var(--btn-primary-bg)] hover:opacity-90 text-[var(--btn-primary-text)] text-xs font-semibold cursor-pointer"
           >
             <Layers className="w-3.5 h-3.5" />
             Mở vào Xếp vải
@@ -226,6 +226,18 @@ export function OrdersView({
                 return (
                   <g
                     key={piece.id}
+                    onClick={(e) => {
+                      setHoveredPiece(piece);
+                      const container = e.currentTarget.closest("div.relative");
+                      if (container) {
+                        const rect = container.getBoundingClientRect();
+                        setHoverPos({
+                          x: e.clientX - rect.left,
+                          y: e.clientY - rect.top,
+                          containerWidth: rect.width,
+                        });
+                      }
+                    }}
                     onMouseEnter={(e) => {
                       setHoveredPiece(piece);
                       const container = e.currentTarget.closest("div.relative");
@@ -326,9 +338,9 @@ export function OrdersView({
   });
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-4">
-      <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg p-3 flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-[220px]">
+    <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-3 sm:space-y-4">
+      <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg p-3 flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <div className="relative flex-1 min-w-[180px]">
           <Search className="w-3.5 h-3.5 text-[var(--text-secondary)] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             value={search}
@@ -343,7 +355,7 @@ export function OrdersView({
           onChange={(e) =>
             setStatusFilter(e.target.value as OrderStatus | "all")
           }
-          className="px-3 py-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] outline-none"
+          className="w-full sm:w-auto px-3 py-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] outline-none"
         >
           <option value="all">Tất cả trạng thái</option>
           <option value="pending">Chờ xếp</option>
@@ -353,7 +365,53 @@ export function OrdersView({
       </div>
 
       <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="md:hidden divide-y divide-[var(--border-subtle)]">
+          {filtered.map((order) => {
+            const statusInfo = STATUS_META[order.status];
+            const fabricLabel =
+              FABRIC_TYPE_OPTIONS.find((f) => f.value === order.fabricType)
+                ?.label ?? order.fabricType;
+            return (
+              <button
+                key={order.id}
+                type="button"
+                onClick={() => onSelectOrder(order.id)}
+                className="w-full text-left p-3 hover:bg-[var(--bg-elevated)] space-y-1.5 cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs text-[var(--accent)] truncate">
+                    {order.id}
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-medium border shrink-0 ${statusInfo.className}`}
+                  >
+                    {statusInfo.label}
+                  </span>
+                </div>
+                <div className="text-xs font-medium text-[var(--text-primary)] truncate">
+                  {order.title}
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
+                  <span className="truncate">{order.customer} • {fabricLabel}</span>
+                  <span className="shrink-0 ml-2">
+                    {order.pieceCount} mảnh •{" "}
+                    <strong className="text-[var(--success)]">
+                      {order.utilizationPercent !== null
+                        ? `${order.utilizationPercent}%`
+                        : "—"}
+                    </strong>
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+          {filtered.length === 0 && (
+            <div className="py-8 text-center text-[var(--text-secondary)] text-xs">
+              Không có đơn hàng nào khớp bộ lọc.
+            </div>
+          )}
+        </div>
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-[var(--bg-canvas)] border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
