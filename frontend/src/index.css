@@ -1,4 +1,9 @@
-@import "@fontsource-variable/inter";
+@import "@fontsource/archivo-black/400.css";
+@import "@fontsource/archivo/900.css";
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/barlow/700.css";
 @import "tailwindcss";
 @import "./workspace.css";
 @import "./dashboard.css";
@@ -6,32 +11,33 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  --color-notion-blue: #0075de;
-  --color-paper-warmth: #f6f5f4;
+  --color-notion-blue: var(--ppj-blue);
+  --color-paper-warmth: #f4f4f4;
   --color-pure-white: #ffffff;
   --color-ink-black: #000000;
   --color-charcoal: #111111;
   --color-stone: #757575;
-  --color-graphite: #615d59;
+  --color-graphite: #414141;
   --color-slate: #696969;
-  --color-sky-tint: #e6f3fe;
-  --color-marigold: #ffb110;
-  --color-coral: #f64932;
-  --color-saffron: #e89d01;
-  --color-vermillion: #e32d14;
+  --color-sky-tint: #eeeeee;
+  --color-marigold: var(--ppj-red);
+  --color-coral: var(--ppj-red);
+  --color-saffron: var(--ppj-red);
+  --color-vermillion: var(--ppj-red);
   --color-mocha: #b18164;
-  --color-signal-blue: #097fe8;
-  --color-sky-wash: #62aef0;
-  --color-midnight-ink: #02093a;
+  --color-signal-blue: var(--ppj-blue);
+  --color-sky-wash: var(--brand);
+  --color-midnight-ink: var(--ppj-blue);
 
   --color-ppj-navy: var(--color-notion-blue);
-  --color-ppj-navy-hover: #0063bf;
+  --color-ppj-navy-hover: #05244a;
   --color-ppj-navy-tint: var(--color-sky-tint);
-  --color-ppj-red: #b52917;
-  --color-ppj-red-tint: #ffede9;
+  --color-ppj-red: var(--ppj-red);
+  --color-ppj-red-tint: #f2f2f2;
 
-  --font-sans: "NotionInter", "Inter Variable", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-serif: "Lyon Text", "Source Serif Pro", Cambria, "Times New Roman", serif;
+  --font-sans: "Barlow", system-ui, sans-serif;
+  --font-serif: var(--font-sans);
+  --font-heading: "Archivo Black", "Archivo", "Barlow", sans-serif;
 
   --text-caption: 0.75rem;
   --text-caption--line-height: 1.33;
@@ -54,6 +60,8 @@
 }
 
 :root {
+  --ppj-blue: #08356c;
+  --ppj-red: #ad0303;
   --page-max-width: 1440px;
   --card-padding: 24px;
   --element-gap: 8px;
@@ -77,9 +85,9 @@
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --bg-canvas: var(--color-paper-warmth);
+  --bg-canvas: #fff;
   --bg-surface: var(--color-pure-white);
-  --bg-elevated: #efeeec;
+  --bg-elevated: #f4f4f4;
   --bg-sky-tint: var(--color-sky-tint);
   --border-hairline: rgb(0 0 0 / 8%);
   --border-strong: rgb(0 0 0 / 20%);
@@ -88,33 +96,33 @@
   --text-body: var(--color-graphite);
   --text-secondary: var(--color-slate);
   --text-nav-muted: rgb(0 0 0 / 60%);
-  --brand: #0068c6;
+  --brand: var(--ppj-blue);
   --success: #236445;
-  --success-bg: #e2f1e7;
-  --warning: #835006;
-  --warning-bg: #fff2d4;
+  --success-bg: #f0f0f0;
+  --warning: var(--ppj-red);
+  --warning-bg: #f0f0f0;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg-canvas: #191919;
-  --bg-surface: #242424;
-  --bg-elevated: #30302f;
-  --bg-sky-tint: #163b58;
+  --bg-canvas: #000000;
+  --bg-surface: #111111;
+  --bg-elevated: #222222;
+  --bg-sky-tint: #353535;
   --border-hairline: rgb(255 255 255 / 10%);
   --border-strong: rgb(255 255 255 / 22%);
-  --text-primary: #faf9f7;
-  --text-charcoal: #f6f5f4;
-  --text-body: #d4d2cf;
-  --text-secondary: #b1afac;
-  --text-nav-muted: #bbb9b6;
-  --brand: #87c6ff;
+  --text-primary: #ffffff;
+  --text-charcoal: #ffffff;
+  --text-body: #dedede;
+  --text-secondary: #bbb;
+  --text-nav-muted: #bbb;
+  --brand: #74b6ff;
   --success: #96e3b6;
-  --success-bg: #1f4031;
-  --warning: #ffcf74;
-  --warning-bg: #48381e;
-  --color-ppj-red: #ffa89b;
-  --color-ppj-red-tint: #4f2925;
+  --success-bg: #333333;
+  --warning: #ff7474;
+  --warning-bg: #333333;
+  --color-ppj-red: #ff7474;
+  --color-ppj-red-tint: #202020;
   --color-ppj-navy: var(--brand);
   --mockup-shadow: 0 4px 16px rgb(0 0 0 / 40%);
 }

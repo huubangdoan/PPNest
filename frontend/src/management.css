@@ -1,0 +1,138 @@
+.management-shell {
+  --rail: 212px;
+  --gutter: clamp(18px, 2vw, 32px);
+  --soft: var(--bg-elevated);
+  --side: var(--bg-canvas);
+  background: var(--side);
+}
+body :is(h1,h2,h3,h4,h5,h6), .management-shell .brand {
+  font-family:var(--font-heading);
+  font-synthesis:none;
+}
+.management-shell .status.pending {color:var(--color-ppj-red)}
+.management-shell .status {background:var(--soft); font-weight:600}
+.management-shell .activity-entry {background:var(--bg-surface); border:1px solid var(--border-hairline)}
+.management-shell .activity-entry:hover {background:var(--soft)}
+.management-shell .site-header {box-shadow:none}
+.nav-pointer {display:none}
+@media (min-width:1100px) {
+  .management-shell {padding-left:var(--rail)}
+  .management-shell .topbar {max-width:none; height:72px}
+  .management-shell .brand, .management-shell .workspace-nav {
+    position:fixed; left:0; width:var(--rail); z-index:5;
+    background:var(--side); border-right:1px solid var(--border-hairline);
+  }
+  .management-shell .workspace-nav button[aria-current] {background:var(--ppj-blue); color:white}
+  .management-shell .nav-pointer {color:var(--ppj-blue); background:white}
+  .management-shell .brand {color:var(--brand); top:0; height:72px; padding-left:26px}
+  .management-shell .workspace-nav {top:72px; bottom:0; height:auto; flex-direction:column; align-items:stretch; gap:7px; padding:22px 14px 0 0}
+  .management-shell .workspace-nav button {padding:0 10px 0 25px; height:48px; border-radius:0 26px 26px 0; gap:11px; font-size:14px}
+  .management-shell .workspace-nav button:not([aria-current]):hover {background:var(--soft)}
+  .nav-pointer {display:block; margin-left:auto; border-radius:50%; padding:7px; width:30px; height:30px; background:var(--bg-surface)}
+  .management-shell .top-tools {width:100%}
+  .management-shell .quick-search {width:54%; max-width:620px; margin-right:auto; height:44px; background:var(--soft); border:none}
+}
+.dashboard {
+  --space:16px;
+  --pad:18px;
+  padding-block:18px 36px;
+}
+.dashboard .panel {border:1px solid var(--border-hairline); border-radius:14px}
+.dashboard .dashboard-heading h1 {font-size:22px; letter-spacing:-.03em}
+.dashboard .dashboard-heading .pill {font-size:13px; border-radius:8px}
+.overview-grid {display:grid; grid-template-columns:minmax(0,1fr) clamp(260px,22vw,330px); gap:var(--space); align-items:start}
+.overview-main {display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space); container-type:inline-size}
+.workshop-banner {
+  background:var(--ppj-blue);
+  border-radius:14px; padding:22px 30px;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  color:#fff;
+}
+.workshop-banner p {font-size:13px; font-weight:500}
+.workshop-banner h2 {font-size:clamp(22px,3.5cqw,32px); font-weight:700; letter-spacing:-.025em; margin:5px 0}
+.workshop-banner button {display:flex; align-items:center; gap:8px; font-size:13px; font-weight:550; padding-block:4px}
+.workshop-banner button:hover {text-decoration:underline}
+.completion {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  position:relative;
+  font-size:12px; width:108px; height:108px; flex:none; border-radius:50%;
+}
+.completion svg {position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg)}
+.completion strong {font-size:23px; line-height:1.25}
+.overview-main .workshop-metrics {gap:10px}
+.overview-main .metric {padding:14px}
+.overview-main .metric h2 {font-size:13px; font-family:var(--font-sans); font-weight:600}
+.overview-main .metric strong {font-size:clamp(21px,3.2cqw,29px)}
+.overview-main .metric div {margin:6px 0 3px}
+.overview-main .metric p {font-size:11px}
+.overview-main .metric div span {font-size:14px}
+.dashboard :is(.section-title,.progress-chart,.workshop-detail) h2, .activity-side h2 {font-size:16px; font-weight:650; letter-spacing:-.025em}
+.dashboard .recent-orders .section-title {padding:16px var(--pad); gap:8px; flex-wrap:wrap}
+.dashboard .recent-orders ul {padding:0 var(--pad) var(--pad); display:grid; gap:9px}
+.dashboard .recent-grid {grid-template-columns:minmax(0,1fr) 1fr .7fr .9fr auto 16px; border:1px solid var(--border-hairline); padding:12px; border-radius:10px; font-size:12px; gap:9px}
+.dashboard .recent-grid > span:nth-child(6) {display:none}
+.dashboard .row-efficiency span {display:none}
+.dashboard .row-efficiency:has(span):before {
+  content:""; width:12px; height:12px; border:3px solid var(--brand); border-radius:50%;
+}
+.dashboard .row-name svg {display:none}
+.dashboard .table-search input {width:105px}
+.dashboard .all-orders {color:var(--brand); font-size:12px}
+.dashboard .workshop-charts {grid-template-columns:minmax(0,1fr) 245px}
+.dashboard .progress-breakdown {flex-direction:column; gap:10px}
+.dashboard .progress-chart {--color-signal-blue:var(--brand); --color-coral:var(--text-secondary); --color-marigold:var(--color-ppj-red)}
+.dashboard .order-ring {width:104px; font-size:12px}
+.dashboard .order-ring strong {font-size:25px}
+.dashboard .ring-key {width:100%}
+.dashboard .efficiency-chart {--graph:var(--brand); --target:var(--color-ppj-red)}
+.activity-side {padding:20px 16px; min-width:0}
+.month-bar,.activity-side header,.activity-entry {display:flex; align-items:center}
+.month-bar {margin-block:12px; font-size:13px}
+.month-bar strong {margin-right:auto; font-weight:500}
+.month-bar button,.day-grid button {display:grid; place-items:center; border-radius:50%; width:32px; height:32px}
+.day-grid {display:grid; grid-template-columns:repeat(7,1fr); justify-items:center; font-size:12px; row-gap:5px; border-top:1px solid var(--border-hairline); padding-top:14px}
+.day-grid span {color:var(--text-secondary); font-size:11px; padding-bottom:6px}
+.day-grid button {position:relative}
+.day-grid button[data-activity=true]:after {content:""; position:absolute; bottom:2px; width:4px; height:4px; border-radius:50%; background:currentColor}
+.day-grid button[aria-current] {box-shadow:inset 0 0 0 1px var(--brand)}
+.day-grid button:hover,.month-bar button:hover,.activity-entry:hover {background:var(--bg-surface)}
+.day-grid button[aria-pressed=true] {background:var(--ppj-blue); color:white}
+.activity-side header {justify-content:space-between; margin:28px 0 14px}
+.activity-side header button {font-size:12px; color:var(--brand); font-weight:550}
+.activity-entry {padding:10px; gap:10px; width:100%; text-align:left; border-radius:10px; background:var(--soft); margin-bottom:9px; font-size:13px}
+.activity-entry strong {font-weight:550}
+.activity-entry small {color:var(--text-secondary)}
+.activity-entry > span:first-child {border-radius:50%; background:var(--ppj-blue); color:white; font-size:11px; font-weight:600; width:32px; height:32px; display:grid; place-items:center; flex:none}
+@container (max-width:650px) {
+  .overview-main .workshop-charts {grid-template-columns:minmax(0,1fr)}
+  .overview-main .progress-breakdown {flex-direction:row; justify-content:space-around}
+  .overview-main .ring-key {max-width:230px}
+  .overview-main .workshop-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dashboard .recent-grid {grid-template-columns:minmax(0,1fr) auto auto}
+  .dashboard .recent-grid > :is(span:nth-child(2),span:nth-child(3),svg) {display:none}
+  .dashboard .recent-orders .section-title {display:grid; grid-template-columns:minmax(0,1fr) auto}
+  .recent-orders .section-title h2 {width:auto; order:-2}
+  .dashboard .all-orders {order:-1; margin-left:auto}
+  .dashboard .table-search {margin:0; min-width:85px}
+  .dashboard .table-search input {min-width:0; width:100%}
+}
+@media(max-width:975px) {
+  .overview-grid {grid-template-columns:minmax(0,1fr)}
+  .activity-side {max-width:480px; margin:auto; width:100%}
+}
+@media(max-width:740px) {
+  .management-shell {--gutter:14px}
+  .dashboard {--space:12px; --pad:12px}
+  .dashboard .recent-grid {grid-template-columns:minmax(0,1fr) auto}
+  .workshop-banner {padding:18px}
+  .completion {width:82px; height:82px; font-size:9px}
+  .completion strong {font-size:18px}
+  .dashboard .recent-grid .row-name {grid-row:1/3}
+  .dashboard .recent-grid .row-efficiency {grid-area:2/2}
+  .dashboard .recent-grid > span:nth-child(5) {justify-self:end}
+}
+@media(max-width:370px) {
+  .overview-main .metric {padding:10px}
+  .completion {display:none}
+  .activity-side {padding-inline:4px}
+}

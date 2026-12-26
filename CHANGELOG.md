@@ -1,5 +1,24 @@
 # CHANGELOG.md — PPNest
 
+## Logo PPJ
+
+- Dùng logo PPJ GROUP trên thanh điều hướng và biểu tượng PPJ cho tab. Đã kiểm tra bản dựng và logo trên máy tính, điện thoại.
+
+## Màu nhận diện PPJ
+
+- Dùng xanh navy #08356C và đỏ #AD0303 từ logo PPJ cho giao diện và biểu tượng PPNest. Giữ phông hiện tại và tăng độ sáng của chữ màu trên nền đen.
+- Đã kiểm tra bản dựng frontend và chuyển đổi hai chế độ nền trắng, đen trên trang Tổng quan.
+
+## Kiểu chữ và màu phẳng
+
+- Dùng Archivo Black cho tiêu đề, Archivo 900 cho ký tự tiếng Việt còn thiếu và Barlow cho nội dung. Đóng gói phông tại chỗ.
+- Dùng nền trung tính, điểm nhấn xanh và vàng, thay gradient bằng màu phẳng và SVG. Đã kiểm tra bản dựng và trang Tổng quan ở 390 và 1280 px.
+
+## 2026-12-26 · Management dashboard
+
+- Áp dụng bố cục của mẫu Management dashboard cho thanh điều hướng và Tổng quan. Thêm lịch lọc theo ngày cập nhật gần nhất của từng đơn, danh sách hoạt động và tiến độ hoàn thành.
+- Giữ phông Inter và giao diện ít minh họa. Đã kiểm tra bản dựng, điều hướng, lọc ngày và bố cục ở 390, 1280 và 1440 px.
+
 ## 2026-12-26 · Tối giản phần Tổng quan
 
 - Bỏ nét gạch vàng và bốn hình minh họa trong `DashboardView`, gỡ `WorkshopArt` và thu gọn khoảng cách giữa các dòng trong `dashboard.css`. Giữ màu biểu đồ và dữ liệu thống kê.

@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 import {
+  ArrowRight,
   X,
   Bell,
   ClipboardList,
@@ -200,12 +201,11 @@ export function DeskShell({
   };
 
   return (
-    <div className="flex h-[100dvh] flex-col">
+    <div className="management-shell flex h-[100dvh] flex-col">
       <header className="site-header">
         <div className="notion-container topbar">
           <button type="button" className="brand" onClick={() => onSelectWorkspace("dashboard")}>
-            <img src="/ppnest.svg" width="36" height="36" alt="" />
-            PPNest
+            <img src="/ppj-logo.png" width="148" height="44" alt="PPJ GROUP" />
           </button>
           <nav aria-label="Điều hướng chính" className="workspace-nav">
             {WORKSPACE_ITEMS.map(({ id, label, shortLabel, icon: Icon }) => (
@@ -214,6 +214,7 @@ export function DeskShell({
                 <Icon size={18} />
                 <span className="hidden lg:inline">{label}</span>
                 <span className="lg:hidden">{shortLabel}</span>
+                {id === activeWorkspace && <ArrowRight className="nav-pointer" size={16} />}
               </button>
             ))}
           </nav>

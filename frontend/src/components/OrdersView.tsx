@@ -36,14 +36,10 @@ function utilizationBarClass(percent: number): string {
 
 function StripedSwatch() {
   return (
-    <span
-      aria-hidden="true"
-      className="inline-block w-3.5 h-3.5 rounded-xs border border-[var(--border-strong)] shrink-0 align-middle mr-1.5"
-      style={{
-        backgroundImage:
-          "repeating-linear-gradient(0deg, var(--text-nav-muted) 0 2px, transparent 2px 5px)",
-      }}
-    />
+    <svg aria-hidden="true" viewBox="0 0 14 14"
+      className="inline-block w-3.5 h-3.5 rounded-xs border border-[var(--border-strong)] shrink-0 align-middle mr-1.5">
+      <path d="M0 2H14 M0 7H14 M0 12H14" stroke="var(--text-nav-muted)" strokeWidth="2" />
+    </svg>
   );
 }
 
