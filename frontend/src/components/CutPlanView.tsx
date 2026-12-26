@@ -56,6 +56,7 @@ import {
   sortSizes,
   summarizePlan,
   sumOf,
+  validatePlanLimits,
 } from "../data/cutPlan";
 import {
   CutOrder,
@@ -849,6 +850,10 @@ export function CutPlanView({
       setError("Khoảng tối thiểu giữa 2 tấm vải phải lớn hơn hoặc bằng 0.");
       return;
     }
+    if (limitErrorList.length > 0) {
+      setError(limitErrorList[0]);
+      return;
+    }
 
     let activeUpdated = order;
     if (order && hasDraftChanges) {
@@ -1034,8 +1039,12 @@ export function CutPlanView({
     includesThisOrder &&
     settings.maxLength !== null &&
     neededLength > settings.maxLength;
+  const limitErrorList = Object.values(validatePlanLimits(settings)).filter(
+    (msg): msg is string => Boolean(msg)
+  );
+  const hasLimitError = limitErrorList.length > 0;
   const cannotRun =
-    hasNoRatio || hasNoProducts || isTableTooShort || savingOrder;
+    hasNoRatio || hasNoProducts || isTableTooShort || hasLimitError || savingOrder;
 
   const toggleOrderSelection = (id: string) => {
     const willCheck = !selectedOrderIds[id];
@@ -2022,6 +2031,11 @@ export function CutPlanView({
                 ))}
 
                 {hasNoRatio && <p role="alert" className="text-sm text-ppj-red">Nhập số bộ lớn hơn 0 cho ít nhất một cỡ.</p>}
+                {limitErrorList.map((message) => (
+                  <p key={message} role="alert" className="text-sm text-ppj-red">
+                    {message}
+                  </p>
+                ))}
                 {isTableTooShort && (
                   <p role="alert" className="text-sm text-ppj-red">
                     Số bộ này cần ít nhất {formatNumber(Math.ceil(neededLength))} mm vải, bàn cắt

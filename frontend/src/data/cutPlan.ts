@@ -28,6 +28,35 @@ export const DEFAULT_SETTINGS: PlanSettings = {
   runUntil: null,
 };
 
+export const MAX_TABLE_LENGTH_MM = 8000;
+export const MAX_LAYERS_PER_SPREAD = 80;
+
+export interface PlanLimitErrors {
+  maxLayers?: string;
+  maxLength?: string;
+}
+
+export function validatePlanLimits(
+  settings: Pick<PlanSettings, "maxLength" | "maxLayers">
+): PlanLimitErrors {
+  const errors: PlanLimitErrors = {};
+  if (settings.maxLayers !== null) {
+    if (!Number.isFinite(settings.maxLayers) || settings.maxLayers < 1) {
+      errors.maxLayers = `Số lớp tối đa mỗi bàn phải từ 1 đến ${MAX_LAYERS_PER_SPREAD} lớp.`;
+    } else if (settings.maxLayers > MAX_LAYERS_PER_SPREAD) {
+      errors.maxLayers = `Số lớp tối đa mỗi bàn chỉ được nhập tối đa ${MAX_LAYERS_PER_SPREAD} lớp.`;
+    }
+  }
+  if (settings.maxLength !== null) {
+    if (!Number.isFinite(settings.maxLength) || settings.maxLength <= 0) {
+      errors.maxLength = `Chiều dài bàn cắt phải lớn hơn 0 và tối đa ${formatNumber(MAX_TABLE_LENGTH_MM)} mm.`;
+    } else if (settings.maxLength > MAX_TABLE_LENGTH_MM) {
+      errors.maxLength = `Chiều dài bàn cắt chỉ được nhập tối đa ${formatNumber(MAX_TABLE_LENGTH_MM)} mm.`;
+    }
+  }
+  return errors;
+}
+
 export interface SetSlot {
   setId: number;
   label: string;
@@ -88,14 +117,8 @@ export function describeRunSettings(
       `hở ${formatNumber(norm.minGapMm, Number.isInteger(norm.minGapMm) ? 0 : 1)} mm`
     );
   }
-  if (norm.maxLength !== null) {
-    tags.push(`bàn ${formatNumber(norm.maxLength)} mm`);
-  }
   if (norm.maxSets !== null) {
     tags.push(`≤ ${norm.maxSets} bộ`);
-  }
-  if (norm.maxLayers !== null) {
-    tags.push(`≤ ${norm.maxLayers} lớp`);
   }
   return tags;
 }

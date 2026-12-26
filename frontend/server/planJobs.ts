@@ -15,6 +15,8 @@ const DEFAULT_PLAN_SECONDS = 60;
 const DEFAULT_SOLVER_THREADS = 16;
 const SOLVER_GRACE_SEC = 30;
 const KEPT_JOB_COUNT = 20;
+const MAX_TABLE_LENGTH_MM = 8000;
+const MAX_LAYERS_PER_SPREAD = 80;
 const MAX_PLAN_SECONDS = Math.max(600, Number(process.env.MAX_PLAN_SECONDS) || 86400);
 
 interface PlanJob {
@@ -27,7 +29,42 @@ interface PlanJob {
 
 interface PlanJobOptions {
   cliPath: string;
+  giac90Dir: string;
+  resolveGiac90Python: () => string;
   enqueue: <T>(run: () => Promise<T>) => Promise<T>;
+}
+
+function shouldUseGiac90(options: Record<string, unknown> | undefined): boolean {
+  const mode = options?.mode ?? "plan";
+  const direction = options?.direction;
+  const rotations = options?.rotations;
+  const setDirections = options?.setDirections;
+  const hasPinned = (obj: unknown) =>
+    obj != null &&
+    typeof obj === "object" &&
+    Object.keys(obj as Record<string, unknown>).length > 0;
+  const supportedDirection =
+    direction === "free" || direction === "per-set" || direction === "one-way";
+  return (
+    mode === "plan" &&
+    supportedDirection &&
+    !hasPinned(rotations) &&
+    !hasPinned(setDirections)
+  );
+}
+
+function killProcessTree(child: ChildProcess | null) {
+  if (!child) return;
+  if (process.platform === "win32" && child.pid) {
+    spawn("taskkill", ["/PID", String(child.pid), "/T", "/F"], {
+      stdio: "ignore",
+    });
+  }
+  try {
+    child.kill("SIGTERM");
+  } catch {
+    // Process may already have exited.
+  }
 }
 
 function solverThreads(): number {
@@ -39,18 +76,24 @@ function solverThreads(): number {
 
 function runPlan(
   job: PlanJob,
-  cliPath: string,
+  command: string,
+  args: string[],
+  cwd: string | undefined,
+  inputPath: string,
+  outputPath: string,
+  workDir: string,
   requestJson: string,
   timeLimitSec: number
 ) {
-  if (job.state === "cancelled") return Promise.resolve();
-  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "ppnest-plan-"));
-  const inputPath = path.join(workDir, "request.json");
-  const outputPath = path.join(workDir, "result.json");
+  if (job.state === "cancelled") {
+    fs.rmSync(workDir, { recursive: true, force: true });
+    return Promise.resolve();
+  }
   fs.writeFileSync(inputPath, requestJson, "utf8");
   job.state = "running";
   return new Promise<void>((resolve) => {
-    const child = spawn(cliPath, ["plan", inputPath, outputPath], {
+    const child = spawn(command, args, {
+      cwd,
       timeout: (timeLimitSec + SOLVER_GRACE_SEC) * 1000,
     });
     job.child = child;
@@ -59,8 +102,18 @@ function runPlan(
     child.stdout.on("data", (chunk: Buffer) => {
       const lines = (pending + chunk.toString("utf8")).split("\n");
       pending = lines.pop() ?? "";
-      const latest = lines.filter(Boolean).pop();
-      if (latest) job.progress = JSON.parse(latest) as PlanJob["progress"];
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        try {
+          const parsed = JSON.parse(trimmed) as { stage?: unknown } | null;
+          if (parsed && typeof parsed.stage === "string") {
+            job.progress = parsed as PlanJob["progress"];
+          }
+        } catch {
+          // Ignore non-progress output lines.
+        }
+      }
     });
     child.stderr.on("data", (chunk: Buffer) => {
       errorText += chunk.toString("utf8");
@@ -91,6 +144,8 @@ function runPlan(
 
 export function createPlanRoutes({
   cliPath,
+  giac90Dir,
+  resolveGiac90Python,
   enqueue,
 }: PlanJobOptions): Record<string, ApiRoute> {
   const jobs = new Map<string, PlanJob>();
@@ -121,11 +176,51 @@ export function createPlanRoutes({
           data: unknown;
           options: Record<string, unknown>;
         }>(request);
-        if (!fs.existsSync(cliPath)) {
+        const useGiac90 = shouldUseGiac90(options);
+        const bridgePath = path.join(giac90Dir, "web_bridge.py");
+        if (useGiac90) {
+          if (
+            !fs.existsSync(bridgePath) ||
+            !fs.existsSync(path.join(giac90Dir, "bin1")) ||
+            !fs.existsSync(path.join(giac90Dir, "bin6"))
+          ) {
+            throw new RequestError(
+              500,
+              "Chưa build xong bộ giải giac90 (cần web_bridge.py, bin1, bin6)"
+            );
+          }
+        } else if (!fs.existsSync(cliPath)) {
           throw new RequestError(
             500,
             "Chưa có bộ giải nesting-cli trên máy chủ"
           );
+        }
+        if (options?.maxLayers != null) {
+          const maxLayers = Number(options.maxLayers);
+          if (
+            !Number.isFinite(maxLayers) ||
+            !Number.isInteger(maxLayers) ||
+            maxLayers < 1 ||
+            maxLayers > MAX_LAYERS_PER_SPREAD
+          ) {
+            throw new RequestError(
+              400,
+              `Số lớp tối đa mỗi bàn chỉ được nhập tối đa ${MAX_LAYERS_PER_SPREAD} lớp`
+            );
+          }
+        }
+        if (options?.maxLength != null) {
+          const maxLength = Number(options.maxLength);
+          if (
+            !Number.isFinite(maxLength) ||
+            maxLength <= 0 ||
+            maxLength > MAX_TABLE_LENGTH_MM
+          ) {
+            throw new RequestError(
+              400,
+              "Chiều dài bàn cắt chỉ được nhập tối đa 8,000 mm"
+            );
+          }
         }
         const requested = Number(options?.timeLimitSec) || DEFAULT_PLAN_SECONDS;
         const timeLimitSec = Math.min(MAX_PLAN_SECONDS, Math.max(1, requested));
@@ -143,7 +238,27 @@ export function createPlanRoutes({
           child: null,
         };
         jobs.set(jobId, job);
-        void enqueue(() => runPlan(job, cliPath, requestJson, timeLimitSec));
+        const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "ppnest-plan-"));
+        const inputPath = path.join(workDir, "request.json");
+        const outputPath = path.join(workDir, "result.json");
+        const command = useGiac90 ? resolveGiac90Python() : cliPath;
+        const args = useGiac90
+          ? [bridgePath, inputPath, outputPath]
+          : ["plan", inputPath, outputPath];
+        const cwd = useGiac90 ? giac90Dir : undefined;
+        void enqueue(() =>
+          runPlan(
+            job,
+            command,
+            args,
+            cwd,
+            inputPath,
+            outputPath,
+            workDir,
+            requestJson,
+            timeLimitSec
+          )
+        );
         sendJson(response, 200, { jobId, timeLimitSec });
       },
     },
@@ -161,7 +276,7 @@ export function createPlanRoutes({
         const job = findJob(jobId);
         if (job.state === "queued" || job.state === "running") {
           job.state = "cancelled";
-          job.child?.kill();
+          killProcessTree(job.child);
         }
         sendJson(response, 200, { state: job.state });
       },

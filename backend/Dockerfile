@@ -10,6 +10,11 @@ WORKDIR /solver
 COPY backend/rust/ ./
 RUN cargo build --release --locked -p nesting-cli
 
+COPY backend/giac90/cc90/cutplan/ /giac90/cutplan/
+COPY backend/giac90/cc90/travel/ /giac90/travel/
+RUN cd /giac90/cutplan && cargo build --release --locked \
+  && cd /giac90/travel && RUSTFLAGS="-C target-cpu=x86-64-v3" cargo build --release --locked
+
 FROM python:3.11-slim-bookworm
 RUN apt-get update \
   && apt-get install -y --no-install-recommends libgomp1 libstdc++6 \
@@ -17,11 +22,17 @@ RUN apt-get update \
 COPY --from=node:24-bookworm-slim /usr/local/bin/node /usr/local/bin/node
 
 COPY backend/formcut/tee/requirements.txt /tmp/requirements.txt
-RUN pip install --no-cache-dir -r /tmp/requirements.txt \
+COPY backend/giac90/pack/solver/requirements.txt /tmp/giac90-requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt -r /tmp/giac90-requirements.txt \
   && pip install --no-cache-dir torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
 
 RUN useradd --create-home --uid 1000 ppnest
 COPY --chown=ppnest backend/formcut/ /app/backend/formcut/
+COPY --chown=ppnest backend/giac90/cc90/*.py /app/backend/giac90/cc90/
+COPY --chown=ppnest backend/giac90/git88/ /app/backend/giac90/git88/
+COPY --chown=ppnest backend/giac90/pack/solver/ /app/backend/giac90/pack/solver/
+COPY --chown=ppnest --chmod=755 --from=solver /giac90/cutplan/target/release/cutplan /app/backend/giac90/cc90/bin1
+COPY --chown=ppnest --chmod=755 --from=solver /giac90/travel/target/release/travel /app/backend/giac90/cc90/bin6
 COPY --chown=ppnest frontend/formcut/ /app/frontend/formcut/
 COPY --chown=ppnest frontend/package.json /app/frontend/package.json
 COPY --chown=ppnest --from=frontend /app/frontend/dist/ /app/frontend/dist/

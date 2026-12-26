@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DEFAULT_SETTINGS, evaluatePlans, inspectPlan, measurePlan, toResultFile } from "../src/data/cutPlan.ts";
+import {
+  DEFAULT_SETTINGS,
+  describeRunSettings,
+  evaluatePlans,
+  inspectPlan,
+  measurePlan,
+  toResultFile,
+  validatePlanLimits,
+} from "../src/data/cutPlan.ts";
 import { moveBy, polygonsOverlap, turnAround } from "../src/data/cutGeometry.ts";
 
 const vertices = [[0, 0], [10, 0], [10, 10], [0, 10]];
@@ -75,4 +83,26 @@ test("invalid plans cannot win even with higher apparent efficiency", () => {
   const longer = plan(first, { ...second, vertices: moveBy(second.vertices, 2, 0) });
   assert.equal(evaluatePlans([overlapping, longer], data, DEFAULT_SETTINGS).recommendedIndex, 1);
   assert.equal(evaluatePlans([overlapping], data, DEFAULT_SETTINGS).recommendedIndex, -1);
+});
+
+test("describeRunSettings omits fixed table length and layer limits, validatePlanLimits enforces caps", () => {
+  assert.deepEqual(
+    describeRunSettings({
+      ...DEFAULT_SETTINGS,
+      direction: "free",
+      minGapMm: 1,
+      maxLength: 8000,
+      maxLayers: 80,
+      maxSets: 4,
+    }),
+    ["Tự do (0° hoặc 180°)", "hở 1 mm", "≤ 4 bộ"]
+  );
+  assert.deepEqual(validatePlanLimits({ maxLength: null, maxLayers: null }), {});
+  assert.deepEqual(validatePlanLimits({ maxLength: 8000, maxLayers: 80 }), {});
+  assert.ok(validatePlanLimits({ maxLength: 8001, maxLayers: null }).maxLength);
+  assert.ok(validatePlanLimits({ maxLength: 0, maxLayers: null }).maxLength);
+  assert.ok(validatePlanLimits({ maxLength: -1, maxLayers: null }).maxLength);
+  assert.ok(validatePlanLimits({ maxLength: null, maxLayers: 81 }).maxLayers);
+  assert.ok(validatePlanLimits({ maxLength: null, maxLayers: 0 }).maxLayers);
+  assert.ok(validatePlanLimits({ maxLength: null, maxLayers: -1 }).maxLayers);
 });

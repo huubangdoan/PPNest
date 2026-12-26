@@ -1,0 +1,31 @@
+# sparrow @ 6186a79 (https://github.com/JeroenGar/sparrow, MIT). Library only, without the CLI.
+# Changed: src/sample/search.rs samples poses that put an edge against an edge (n_contact_samples),
+# and the presets in src/config.rs and src/consts.rs set that number to 0.
+[package]
+name = "sparrow"
+version = "0.3.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+jagua-rs = { version = "=2.0.0", features = ["spp"] }
+rand = "0.10"
+log = "0.4"
+anyhow = "1.0"
+ordered-float = "5.5"
+rayon = "1.12"
+numfmt = "1.2"
+rand_distr = "0.6"
+svg = "0.18"
+itertools = "0.15"
+serde = "1.0"
+serde_json = "1.0"
+tap = "1.0"
+slotmap = "1.1"
+float-cmp = "0.10"
+
+[features]
+live_svg = []
+only_final_svg = []
+simd = []

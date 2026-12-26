@@ -17,3 +17,11 @@ backend/rust/target/debug/
 backend/rust/target/CACHEDIR.TAG
 backend/rust/target/.rustc_info.json
 backend/nesting/__pycache__/
+backend/giac90/.venv/
+backend/giac90/cc90/bin1
+backend/giac90/cc90/bin6
+backend/giac90/cc90/nfp/
+backend/giac90/cc90/race/
+backend/giac90/cc90/cutplan/target/
+backend/giac90/cc90/travel/target/
+backend/giac90/**/__pycache__/

@@ -14,6 +14,18 @@ const RELEASE_DIR = path.join(PROJECT_ROOT, "backend/rust/target/release");
 const CLI_NAME = process.platform === "win32" ? "nesting-cli.exe" : "nesting-cli";
 const INTERNAL_FOLDERS = ["output", "cutting", "trash"];
 const CLI_PATH = process.env.NESTING_CLI_BIN || path.join(RELEASE_DIR, CLI_NAME);
+const GIAC90_DIR = path.join(PROJECT_ROOT, "backend/giac90/cc90");
+const GIAC90_VENV_PYTHON = path.join(
+  PROJECT_ROOT,
+  "backend/giac90/.venv",
+  process.platform === "win32" ? "Scripts/python.exe" : "bin/python"
+);
+function resolveGiac90Python(): string {
+  const configured = process.env.GIAC90_PYTHON?.trim();
+  if (configured) return configured;
+  if (fs.existsSync(GIAC90_VENV_PYTHON)) return GIAC90_VENV_PYTHON;
+  return process.platform === "win32" ? "python" : "python3";
+}
 const DEFAULT_TIME_LIMIT_SEC = 15;
 const DEFAULT_THREADS = 16;
 const DEFAULT_SOLVER_JOBS = 2;
@@ -259,6 +271,8 @@ export function createNestingApi({ maxTimeLimitSec }: { maxTimeLimitSec: number 
     ...createOrderRoutes(DB_ROOT),
     ...createPlanRoutes({
       cliPath: CLI_PATH,
+      giac90Dir: GIAC90_DIR,
+      resolveGiac90Python,
       enqueue: enqueueSolver,
     }),
   };

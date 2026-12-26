@@ -6,9 +6,12 @@ import {
   formatDurationVi,
   formatNumber,
   listSetSlots,
+  MAX_LAYERS_PER_SPREAD,
+  MAX_TABLE_LENGTH_MM,
   orderedSizes,
   resolveRunUntilMs,
   sumOf,
+  validatePlanLimits,
 } from "../data/cutPlan";
 import {
   MAX_TABLE_SETS,
@@ -74,14 +77,32 @@ const COMPACT_INPUT_CLASS =
 const MAX_DISPLAYED_SET_SLOTS = 24;
 
 const PLAN_LIMITS = [
-  { key: "maxLayers", label: "Số lớp tối đa mỗi bàn" },
-  { key: "maxSets", label: "Số bộ tối đa mỗi sơ đồ" },
-  { key: "maxLength", label: "Chiều dài bàn cắt (mm)" },
+  {
+    key: "maxLayers",
+    label: "Số lớp tối đa mỗi bàn",
+    max: MAX_LAYERS_PER_SPREAD,
+    placeholder: `Tự đề xuất (≤ ${MAX_LAYERS_PER_SPREAD})`,
+  },
+  {
+    key: "maxSets",
+    label: "Số bộ tối đa mỗi sơ đồ",
+    max: undefined,
+    placeholder: "Tự đề xuất",
+  },
+  {
+    key: "maxLength",
+    label: "Chiều dài bàn cắt (mm)",
+    max: MAX_TABLE_LENGTH_MM,
+    placeholder: `Tự đề xuất (≤ ${formatNumber(MAX_TABLE_LENGTH_MM)})`,
+  },
 ] as const;
 
 const LIMITS_BY_MODE = {
   plan: PLAN_LIMITS,
-  suggested: [{ key: "maxSets", label: "Tổng số bộ" }, PLAN_LIMITS[2]],
+  suggested: [
+    { key: "maxSets", label: "Tổng số bộ", max: undefined, placeholder: "Tự đề xuất" },
+    PLAN_LIMITS[2],
+  ],
   manual: [PLAN_LIMITS[2]],
 } as const;
 
@@ -265,6 +286,7 @@ export function CutSettings({
   };
 
   const layerMode = layerModeOf(settings);
+  const limitErrors = validatePlanLimits(settings);
   const suggestion =
     layerMode === "suggested" &&
     (settings.maxLength !== null || settings.maxSets !== null)
@@ -389,15 +411,24 @@ export function CutSettings({
         <div className="space-y-3">
           <div className="settings-grid">
         {LIMITS_BY_MODE[layerMode].map(
-          ({ key, label }) => (
+          ({ key, label, max, placeholder }) => {
+              const fieldError =
+                key === "maxLayers"
+                  ? limitErrors.maxLayers
+                  : key === "maxLength"
+                    ? limitErrors.maxLength
+                    : undefined;
+              return (
               <Field key={key} label={label}>
                 <input
                   type="number"
                   min={1}
+                  max={max}
                   step={1}
                   disabled={disabled}
                   value={settings[key] ?? ""}
-                  placeholder="Tự đề xuất"
+                  placeholder={placeholder}
+                  aria-invalid={Boolean(fieldError)}
                   onChange={(event) => {
                     const nextValue =
                       event.target.value === "" ? null : Number(event.target.value);
@@ -413,10 +444,16 @@ export function CutSettings({
                       update({ [key]: nextValue });
                     }
                   }}
-                  className={COMPACT_INPUT_CLASS}
+                  className={`${COMPACT_INPUT_CLASS}${fieldError ? " !border-ppj-red" : ""}`}
                 />
+                {fieldError && (
+                  <p role="alert" className="mt-1 text-xs text-ppj-red">
+                    {fieldError}
+                  </p>
+                )}
               </Field>
-            )
+              );
+            }
         )}
           </div>
       {suggestion !== null && (
