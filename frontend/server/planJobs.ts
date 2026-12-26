@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { resolvePythonCommand } from "./formcut";
 import {
   ApiRoute,
   readJsonBody,
@@ -17,9 +18,30 @@ const SOLVER_GRACE_SEC = 30;
 const KEPT_JOB_COUNT = 20;
 const MAX_PLAN_SECONDS = Math.max(600, Number(process.env.MAX_PLAN_SECONDS) || 86400);
 
+const SHORTEST_CLUSTER_RUN_SEC = 20;
+const PROJECT_ROOT = path.resolve(process.cwd(), "..");
+const PLAN_SCRIPT = path.join(PROJECT_ROOT, "backend/nesting/plan_order.py");
+const CLUSTER_DIR = path.join(
+  PROJECT_ROOT,
+  "backend/rust/vendor/giac90/cc90"
+);
+const CLUSTER_PROGRAMS = ["bin1", "bin6"].map((name) =>
+  path.join(CLUSTER_DIR, name)
+);
+
+type Solver = "cluster" | "rounds" | "direct";
+
 interface PlanJob {
   state: "queued" | "running" | "done" | "error" | "cancelled";
-  progress: { stage: string; done: number; total: number } | null;
+  progress: {
+    stage: string;
+    done: number;
+    total: number;
+    fabricMeters?: number | null;
+    version?: number;
+  } | null;
+  partial: unknown;
+  partialVersion: number;
   result: unknown;
   error: string | null;
   child: ChildProcess | null;
@@ -30,6 +52,17 @@ interface PlanJobOptions {
   enqueue: <T>(run: () => Promise<T>) => Promise<T>;
 }
 
+function resolveSolverPython(): string {
+  const configured = process.env.SOLVER_PYTHON?.trim();
+  if (configured) return configured;
+  const venvPython = path.join(
+    PROJECT_ROOT,
+    "backend/.venv",
+    process.platform === "win32" ? "Scripts/python.exe" : "bin/python"
+  );
+  return fs.existsSync(venvPython) ? venvPython : resolvePythonCommand();
+}
+
 function solverThreads(): number {
   const configured = Number(process.env.SOLVER_THREADS);
   return Number.isFinite(configured) && configured >= 1
@@ -37,11 +70,37 @@ function solverThreads(): number {
     : DEFAULT_SOLVER_THREADS;
 }
 
+function usesClusterSolver(
+  options: Record<string, unknown>,
+  timeLimitSec: number
+): boolean {
+  const hasFixedAngles = [options.rotations, options.setDirections].some(
+    (angles) => Object.keys(angles ?? {}).length > 0
+  );
+  return (
+    options.mode === "plan" &&
+    !hasFixedAngles &&
+    timeLimitSec >= SHORTEST_CLUSTER_RUN_SEC &&
+    CLUSTER_PROGRAMS.every((program) => fs.existsSync(program))
+  );
+}
+
+function chooseSolver(
+  options: Record<string, unknown>,
+  timeLimitSec: number
+): Solver {
+  if (usesClusterSolver(options, timeLimitSec)) return "cluster";
+  return options.mode === "plan" && timeLimitSec >= SHORTEST_CLUSTER_RUN_SEC
+    ? "rounds"
+    : "direct";
+}
+
 function runPlan(
   job: PlanJob,
   cliPath: string,
   requestJson: string,
-  timeLimitSec: number
+  timeLimitSec: number,
+  solver: Solver
 ) {
   if (job.state === "cancelled") return Promise.resolve();
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "ppnest-plan-"));
@@ -50,7 +109,14 @@ function runPlan(
   fs.writeFileSync(inputPath, requestJson, "utf8");
   job.state = "running";
   return new Promise<void>((resolve) => {
-    const child = spawn(cliPath, ["plan", inputPath, outputPath], {
+    const [command, args] =
+      solver === "direct"
+        ? [cliPath, ["plan", inputPath, outputPath]]
+        : [
+            resolveSolverPython(),
+            ["-B", PLAN_SCRIPT, cliPath, inputPath, outputPath, solver],
+          ];
+    const child = spawn(command, args, {
       timeout: (timeLimitSec + SOLVER_GRACE_SEC) * 1000,
     });
     job.child = child;
@@ -60,7 +126,13 @@ function runPlan(
       const lines = (pending + chunk.toString("utf8")).split("\n");
       pending = lines.pop() ?? "";
       const latest = lines.filter(Boolean).pop();
-      if (latest) job.progress = JSON.parse(latest) as PlanJob["progress"];
+      if (!latest) return;
+      job.progress = JSON.parse(latest) as PlanJob["progress"];
+      const version = job.progress?.version ?? 0;
+      if (version > job.partialVersion) {
+        job.partial = JSON.parse(fs.readFileSync(outputPath, "utf8"));
+        job.partialVersion = version;
+      }
     });
     child.stderr.on("data", (chunk: Buffer) => {
       errorText += chunk.toString("utf8");
@@ -138,20 +210,31 @@ export function createPlanRoutes({
         const job: PlanJob = {
           state: "queued",
           progress: null,
+          partial: null,
+          partialVersion: 0,
           result: null,
           error: null,
           child: null,
         };
         jobs.set(jobId, job);
-        void enqueue(() => runPlan(job, cliPath, requestJson, timeLimitSec));
+        const solver = chooseSolver(options, timeLimitSec);
+        void enqueue(() =>
+          runPlan(job, cliPath, requestJson, timeLimitSec, solver)
+        );
         sendJson(response, 200, { jobId, timeLimitSec });
       },
     },
     "/api/plan-status": {
       method: "GET",
       handle: (request, response) => {
-        const { child: _child, ...visible } = findJob(readQuery(request, "id"));
-        sendJson(response, 200, visible);
+        const { child: _child, partial, ...visible } = findJob(
+          readQuery(request, "id")
+        );
+        const seen = Number(readQuery(request, "seen")) || 0;
+        sendJson(response, 200, {
+          ...visible,
+          partial: visible.partialVersion > seen ? partial : null,
+        });
       },
     },
     "/api/plan-cancel": {

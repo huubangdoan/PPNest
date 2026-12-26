@@ -24,8 +24,23 @@ const SIZE_COLORS: Record<string, string> = {
   M: "#f59e0b",
   L: "#10b981",
   XL: "#8b5cf6",
+  XS: "#06b6d4",
+  XXL: "#ef4444",
+  "2XL": "#ef4444",
+  XXXL: "#ec4899",
+  "3XL": "#ec4899",
 };
-const OTHER_SIZE_COLOR = "#737373";
+const OTHER_SIZE_COLORS = [
+  "#3b82f6",
+  "#f59e0b",
+  "#10b981",
+  "#8b5cf6",
+  "#ef4444",
+  "#06b6d4",
+  "#ec4899",
+  "#84cc16",
+  "#a16207",
+];
 const MAX_LABEL_SIZE = 34;
 const MIN_LABEL_SIZE = 12;
 const REPORT_STYLE = `
@@ -43,7 +58,13 @@ button { font: inherit; padding: 10px 20px; border: 0; border-radius: 9999px; ba
 `;
 
 export function colorOfSize(size: string): string {
-  return SIZE_COLORS[size] ?? OTHER_SIZE_COLOR;
+  const known = SIZE_COLORS[size];
+  if (known) return known;
+  const digits = /\d+/.exec(size);
+  const rank = digits
+    ? Number(digits[0])
+    : [...size].reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
+  return OTHER_SIZE_COLORS[rank % OTHER_SIZE_COLORS.length];
 }
 
 function escapeHtml(text: string): string {

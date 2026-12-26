@@ -114,6 +114,10 @@ npm run tauri dev
   cargo build --release -p nesting-cli
   ```
   Kế hoạch cắt cần bản mới biên dịch từ mã nguồn này; tệp `nesting-cli.exe` có sẵn trong repo là bản cũ. Cần Rust bản ổn định mới nhất và CPU có AVX2.
+- Biên dịch bộ giải giac90 cho kế hoạch cả đơn (Linux, cần Python có `numpy`, `scipy`, `shapely` trong `backend/requirements.txt`; web dùng `backend/.venv`, biến `SOLVER_PYTHON`, rồi mới tới Python của Formcut). Thiếu `shapely` thì đơn có khoảng hở dùng bộ giải cũ:
+  ```sh
+  sh backend/rust/vendor/giac90/cc90/build.sh
+  ```
 - Kiểm tra tính hợp lệ kết quả bằng Python validator:
   ```powershell
   cd backend

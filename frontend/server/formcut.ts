@@ -50,7 +50,7 @@ const DEMO_PATHS: Record<string, RegExp> = {
   POST: /^(recognize|predict|prepare|supplement|similar|fit11)$/,
 };
 
-function resolvePythonCommand(): string {
+export function resolvePythonCommand(): string {
   const configured = process.env.FORMCUT_PYTHON?.trim();
   if (configured) return configured;
   const venvPython =

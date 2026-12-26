@@ -38,6 +38,7 @@ export interface Marker {
 export interface CutPlan {
   name: string;
   markers: Marker[];
+  foundAfterSec?: number;
 }
 
 export interface PlanSettings {
@@ -51,6 +52,7 @@ export interface PlanSettings {
   minGapMm: number;
   ratio: SizeCounts | null;
   timeLimitSec: number;
+  autoStop?: boolean;
   runUntil?: string | null;
 }
 

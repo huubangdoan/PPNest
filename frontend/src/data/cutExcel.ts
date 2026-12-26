@@ -12,7 +12,6 @@ import { buildXlsxBytes, CellValue, readXlsxRows } from "./excelWorkbook";
 export interface ExcelImportResult {
   title?: string;
   customer?: string;
-  widthMm?: number;
   orderCounts?: SizeCounts;
   settingsPatch: Partial<PlanSettings>;
   warnings: string[];
@@ -214,16 +213,6 @@ function parseAngle(
   return undefined;
 }
 
-function pieceHeight(vertices: [number, number][]): number {
-  let minY = Infinity;
-  let maxY = -Infinity;
-  for (const [, y] of vertices) {
-    if (y < minY) minY = y;
-    if (y > maxY) maxY = y;
-  }
-  return maxY - minY;
-}
-
 export function buildOrderExcelTemplate(
   order: CutOrder,
   settings: PlanSettings
@@ -234,10 +223,9 @@ export function buildOrderExcelTemplate(
     ["Thông số", "Giá trị", "Ghi chú"],
     ["Tên đơn", order.title, "Tùy chọn"],
     ["Khách hàng", order.customer, "Tùy chọn"],
-    ["Khổ vải (mm)", order.data.W, "Số dương (mm)"],
     [],
     ["Chế độ", settings.mode, "plan hoặc marker"],
-    ["Thời gian chạy / tệp (giây)", settings.timeLimitSec, "Số nguyên dương (hoặc đổi thành phút)"],
+    ["Thời gian chạy / tệp (giây)", settings.autoStop ? "" : settings.timeLimitSec, "Số nguyên dương (hoặc đổi thành phút); để trống = phần mềm tự dừng"],
     ["Hẹn giờ chạy tới (HH:MM)", settings.runUntil ?? "", "Ví dụ 07:00; để trống nếu chạy theo giây"],
     ["Hướng giác", settings.direction, "one-way, per-set hoặc free"],
     ["Số lớp tối đa mỗi bàn", settings.maxLayers ?? "", "Để trống = tự đề xuất"],
@@ -307,7 +295,6 @@ export function parseOrderExcelRows(
 
   let title: string | undefined;
   let customer: string | undefined;
-  let widthMm: number | undefined;
   const orderUpdates: SizeCounts = {};
   let hasOrderUpdates = false;
   const ratioUpdates: SizeCounts = {};
@@ -462,21 +449,10 @@ export function parseOrderExcelRows(
       key.startsWith("fabric width") ||
       key === "w"
     ) {
-      const parsed = parsePositiveNumber(value);
-      if (parsed === null) {
-        warnings.push(`Bỏ qua khổ vải "${asText(value)}": phải là số dương`);
-      } else {
-        const widest = Math.max(
-          0,
-          ...currentData.pieces.map((piece) => pieceHeight(piece.vertices))
+      if (parsePositiveNumber(value) !== currentData.W) {
+        warnings.push(
+          `Bỏ qua khổ vải "${asText(value)}": khổ vải cố định ${currentData.W} mm theo đơn`
         );
-        if (widest > parsed + 1e-6) {
-          throw new Error(
-            `Khổ vải ${parsed} mm nhỏ hơn chi tiết rộng nhất (${Math.ceil(widest)} mm)`
-          );
-        }
-        widthMm = parsed;
-        appliedCount += 1;
       }
       continue;
     }
@@ -499,6 +475,7 @@ export function parseOrderExcelRows(
         warnings.push(`Bỏ qua thời gian "${asText(value)}": phải lớn hơn 0`);
       } else {
         settingsPatch.timeLimitSec = seconds;
+        settingsPatch.autoStop = false;
         appliedCount += 1;
       }
       continue;
@@ -513,6 +490,7 @@ export function parseOrderExcelRows(
         warnings.push(`Bỏ qua hẹn giờ "${asText(value)}": dùng định dạng HH:MM`);
       } else {
         settingsPatch.runUntil = runUntil;
+        if (runUntil) settingsPatch.autoStop = false;
         appliedCount += 1;
       }
       continue;
@@ -630,7 +608,6 @@ export function parseOrderExcelRows(
   return {
     title,
     customer,
-    widthMm,
     orderCounts,
     settingsPatch,
     warnings,

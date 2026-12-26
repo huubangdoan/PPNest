@@ -26,11 +26,15 @@ interface CutResultProps {
   order: CutOrder;
   result: PlanResult;
   onChangeMarker: (planIndex: number, marker: Marker) => void;
+  locked?: boolean;
   simulationSlot?: ReactNode;
 }
 
 const VISIBLE_ISSUE_COUNT = 5;
 const WANTED_PLAN_COUNT = 3;
+const BEST_PLAN_NAME = "Ít vải nhất";
+const HIDDEN_PLAN_NAMES = ["Nhanh nhất", "Cân bằng"];
+const HIDDEN_TABS: readonly ResultTab[] = ["waste"];
 
 type ResultTab = "plan" | "markers" | "indicators" | "waste" | "3d";
 
@@ -38,14 +42,26 @@ export function CutResult({
   order,
   result,
   onChangeMarker,
+  locked = false,
   simulationSlot,
 }: CutResultProps) {
   const { data } = order;
-  const { settings, plans, elapsedSec } = result;
+  const { settings, elapsedSec } = result;
   const { figures: allFigures, issues: allIssues, recommendedIndex } = useMemo(
-    () => evaluatePlans(plans, data, settings), [plans, data, settings]
+    () => evaluatePlans(result.plans, data, settings), [result.plans, data, settings]
   );
-  const [planIndex, setPlanIndex] = useState(Math.max(0, recommendedIndex));
+  const plans = result.plans.map((plan, index) =>
+    index === recommendedIndex && HIDDEN_PLAN_NAMES.includes(plan.name)
+      ? { ...plan, name: BEST_PLAN_NAME }
+      : plan
+  );
+  const visibleIndexes = plans.flatMap((plan, index) =>
+    HIDDEN_PLAN_NAMES.includes(plan.name) ? [] : [index]
+  );
+  const [chosenIndex, setPlanIndex] = useState(Math.max(0, recommendedIndex));
+  const planIndex = visibleIndexes.includes(chosenIndex)
+    ? chosenIndex
+    : Math.max(0, recommendedIndex);
   const [activeTab, setActiveTab] = useState<ResultTab>("plan");
   const [editingId, setEditingId] = useState<number | null>(null);
   const isWholeOrder = settings.mode === "plan";
@@ -55,7 +71,7 @@ export function CutResult({
   const plan = plans[planIndex];
   const figures = allFigures[planIndex];
   const issues = allIssues[planIndex];
-  const validCount = allIssues.filter(list => !list.length).length;
+  const validCount = visibleIndexes.filter(index => !allIssues[index].length).length;
 
   const tabs = [
     { id: "plan", name: isWholeOrder ? "Cách cắt" : "Số bộ", Icon: Table2 },
@@ -79,13 +95,13 @@ export function CutResult({
             </p>
           </div>
           <PlanCards
-            plans={plans}
-            figures={allFigures}
-            selectedIndex={planIndex}
-            recommendedIndex={recommendedIndex}
-            invalid={allIssues.map(list => list.length > 0)}
-            onSelect={(index) => {
-              setPlanIndex(index);
+            plans={visibleIndexes.map((index) => plans[index])}
+            figures={visibleIndexes.map((index) => allFigures[index])}
+            selectedIndex={visibleIndexes.indexOf(planIndex)}
+            recommendedIndex={visibleIndexes.indexOf(recommendedIndex)}
+            invalid={visibleIndexes.map((index) => allIssues[index].length > 0)}
+            onSelect={(position) => {
+              setPlanIndex(visibleIndexes[position]);
               setEditingId(null);
             }}
           />
@@ -96,7 +112,7 @@ export function CutResult({
           <div className="flex flex-wrap items-center gap-3 min-w-0">
             <h2 className="text-lg font-semibold">
               {isWholeOrder
-                ? `Phương án ${planIndex + 1}${plan.name === "Ít vải nhất" && planIndex !== recommendedIndex ? "" : " · " + plan.name}`
+                ? `Phương án ${visibleIndexes.indexOf(planIndex) + 1}${plan.name === "Ít vải nhất" && planIndex !== recommendedIndex ? "" : " · " + plan.name}`
                 : "Sơ đồ đã giác"}
             </h2>
             <span
@@ -163,7 +179,7 @@ export function CutResult({
           </div>
         )}
         <div className="cut-tabs" role="group" aria-label="Chế độ xem kết quả">
-          {tabs.map(tab => {
+          {tabs.filter(({ id }) => !HIDDEN_TABS.includes(id)).map(tab => {
             const { id, name, Icon } = tab;
             if (id === "indicators" && !isWholeOrder) return null;
             if (id === "3d" && !simulationSlot) return null;
@@ -381,6 +397,7 @@ export function CutResult({
                     </button>
                     <button
                       type="button"
+                      disabled={locked}
                       onClick={() => setEditingId(marker.marker_id)}
                       className="pill pill-soft"
                     >

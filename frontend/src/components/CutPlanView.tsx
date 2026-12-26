@@ -46,9 +46,12 @@ import {
   computePerFileTimeSec,
   DEFAULT_SETTINGS,
   findIncompleteSizes,
+  formatDurationVi,
   formatNumber,
   evaluatePlans,
   normalizeSettings,
+  runSecondsOf,
+  settingsForOpenedOrder,
   orderedSizes,
   parseOrderData,
   resolveRunUntilMs,
@@ -58,6 +61,7 @@ import {
   sumOf,
 } from "../data/cutPlan";
 import {
+  CutPlan,
   CutOrder,
   CutOrderEntry,
   Marker,
@@ -293,6 +297,9 @@ function describeProgress(status: SolverProgress | null): string {
   if (!status || status.state === "queued") return "Đang chờ tới lượt";
   const { progress } = status;
   if (!progress) return "Đang đọc bộ rập";
+  if (progress.fabricMeters) {
+    return `Đã có cách cắt hết ${formatNumber(progress.fabricMeters, 1)} m vải, đang tìm cách ít hơn`;
+  }
   const label = STAGE_LABELS[progress.stage] ?? "Đang tính";
   return progress.total > 1
     ? `${label} (${progress.done}/${progress.total})`
@@ -365,12 +372,14 @@ function RunningProgress({
   startedAtMs,
   timeLimitSec,
   runUntil,
+  stopsItself,
 }: {
   title: string;
   status: SolverProgress | null;
   startedAtMs: number;
   timeLimitSec: number;
   runUntil?: string | null;
+  stopsItself: boolean;
 }) {
   const [nowMs, setNowMs] = useState(startedAtMs);
 
@@ -439,7 +448,9 @@ function RunningProgress({
           : {describeProgress(status).toLowerCase()}
         </span>
         <span className="shrink-0 tabular-nums text-[var(--text-secondary)]">
-          {Math.floor(elapsedSec)}/{timeLimitSec}s
+          {stopsItself
+            ? `${Math.floor(elapsedSec)}s · tự dừng, tối đa ${formatDurationVi(timeLimitSec)}`
+            : `${Math.floor(elapsedSec)}/${timeLimitSec}s`}
           {runUntil ? ` · tới ${runUntil}` : ""}
         </span>
       </p>
@@ -475,6 +486,11 @@ export function CutPlanView({
   const [activeTimeLimitSec, setActiveTimeLimitSec] = useState<number>(
     DEFAULT_SETTINGS.timeLimitSec
   );
+  const [partial, setPartial] = useState<{
+    orderId: string;
+    result: PlanResult;
+  } | null>(null);
+  const [stopsItself, setStopsItself] = useState(false);
   const [activeRunUntil, setActiveRunUntil] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [importNotice, setImportNotice] = useState<string | null>(null);
@@ -534,7 +550,9 @@ export function CutPlanView({
     settings.mode === "plan" && activeRunId
       ? order?.resultHistory?.find((item) => item.runId === activeRunId) ?? null
       : null;
-  const shownResult = matchedRun ?? order?.[resultSlotOf(settings)] ?? null;
+  const foundSoFar =
+    partial !== null && partial.orderId === order?.id ? partial.result : null;
+  const shownResult = foundSoFar ?? matchedRun ?? order?.[resultSlotOf(settings)] ?? null;
   const settingsOpen = showSettings ?? !shownResult;
   const showOrderList = !order || listOpen || batchMode;
   const simulatedData: OrderData | null = order?.data ?? null;
@@ -599,9 +617,9 @@ export function CutPlanView({
               ? loaded.resultHistory?.find((item) => item.runId === activeRunId)
               : null;
             setSettings(
-              normalizeSettings(
-                selectedRun?.settings ?? loaded.result?.settings
-              )
+              selectedRun
+                ? normalizeSettings(selectedRun.settings)
+                : settingsForOpenedOrder(loaded.result?.settings)
             );
             setError(null);
             return loaded;
@@ -782,10 +800,8 @@ export function CutPlanView({
 
       const nextTitle = imported.title ?? order.title;
       const nextCustomer = imported.customer ?? order.customer;
-      const nextWidth = imported.widthMm ?? order.data.W;
       const nextCounts = imported.orderCounts ?? order.data.order;
       const dataChanged =
-        nextWidth !== order.data.W ||
         JSON.stringify(nextCounts) !== JSON.stringify(order.data.order);
       const infoChanged =
         nextTitle !== order.title || nextCustomer !== order.customer;
@@ -793,7 +809,7 @@ export function CutPlanView({
       if (dataChanged || infoChanged) {
         const changes = dataChanged
           ? {
-              data: { ...order.data, W: nextWidth, order: nextCounts },
+              data: { ...order.data, order: nextCounts },
               result: null,
               resultHistory: [],
               markerResult: null,
@@ -826,7 +842,22 @@ export function CutPlanView({
     }
   };
 
+  const storeStoppedResult = async (target: CutOrder, found: PlanResult) => {
+    const { resultHistory = [], result } = await loadCutOrder(target.id);
+    const known = [...resultHistory, ...(result ? [result] : [])].filter(
+      (item) =>
+        settingsSignature(item.settings) === settingsSignature(found.settings)
+    );
+    const efficiency = withSummary(found, target).summary?.efficiency ?? 0;
+    if (known.some((item) => (item.summary?.efficiency ?? 0) >= efficiency)) {
+      return false;
+    }
+    await storeResult(target, found);
+    return true;
+  };
+
   const calculate = async () => {
+    const chosen = settings;
     const checkedIds = orders
       .filter((entry) => selectedOrderIds[entry.id])
       .map((entry) => entry.id);
@@ -834,18 +865,18 @@ export function CutPlanView({
       checkedIds.length > 0 ? checkedIds : order ? [order.id] : [];
     if (targetIds.length === 0) return;
 
-    const deadlineMs = settings.runUntil
-      ? resolveRunUntilMs(settings.runUntil)
+    const deadlineMs = chosen.runUntil
+      ? resolveRunUntilMs(chosen.runUntil)
       : null;
-    if (settings.runUntil && deadlineMs === null) {
+    if (chosen.runUntil && deadlineMs === null) {
       setError("Giờ hẹn chạy tới không hợp lệ (dùng HH:MM).");
       return;
     }
-    if (!settings.runUntil && (!Number.isFinite(settings.timeLimitSec) || settings.timeLimitSec < 1)) {
+    if (!chosen.runUntil && (!Number.isFinite(chosen.timeLimitSec) || chosen.timeLimitSec < 1)) {
       setError("Thời gian chạy trên mỗi tệp phải lớn hơn hoặc bằng 1 giây.");
       return;
     }
-    if (!Number.isFinite(settings.minGapMm) || settings.minGapMm < 0) {
+    if (!Number.isFinite(chosen.minGapMm) || chosen.minGapMm < 0) {
       setError("Khoảng tối thiểu giữa 2 tấm vải phải lớn hơn hoặc bằng 0.");
       return;
     }
@@ -857,6 +888,8 @@ export function CutPlanView({
     }
 
     batchCancelledRef.current = false;
+    setShowSettings(false);
+    workspaceRef.current?.scrollTo({ top: 0 });
     setError(null);
     setImportNotice(null);
     const problems: string[] = [];
@@ -868,10 +901,10 @@ export function CutPlanView({
         const fileTimeSec =
           deadlineMs !== null
             ? computePerFileTimeSec(deadlineMs, targetIds.length - index)
-            : Math.max(1, Math.round(settings.timeLimitSec));
+            : runSecondsOf(chosen);
         if (fileTimeSec <= 0) {
           problems.push(
-            `Đã tới giờ hẹn ${settings.runUntil}, hoàn tất ${index}/${targetIds.length} đơn`
+            `Đã tới giờ hẹn ${chosen.runUntil}, hoàn tất ${index}/${targetIds.length} đơn`
           );
           break;
         }
@@ -884,33 +917,52 @@ export function CutPlanView({
         setStatus(null);
         setStartedAtMs(started);
         setActiveTimeLimitSec(fileTimeSec);
-        setActiveRunUntil(settings.runUntil ?? null);
+        setActiveRunUntil(chosen.runUntil ?? null);
+        setStopsItself(
+          chosen.mode === "plan" && Boolean(chosen.autoStop)
+        );
         setCalculatingTitle(
           targetIds.length > 1
             ? `${index + 1}/${targetIds.length} (${target.title})`
             : target.title
         );
         const runSettings: PlanSettings = {
-          ...settings,
+          ...chosen,
           timeLimitSec: fileTimeSec,
+          autoStop: deadlineMs === null && Boolean(chosen.autoStop),
         };
-        const run = startPlan(target.data, runSettings, setStatus);
+        const resultOf = (plans: CutPlan[]): PlanResult => ({
+          settings: chosen,
+          plans,
+          recommendedIndex: 0,
+          elapsedSec: (Date.now() - started) / 1000,
+          summary: null,
+        });
+        let found: PlanResult | null = null;
+        const run = startPlan(
+          target.data,
+          runSettings,
+          setStatus,
+          ({ plans }) => {
+            found = resultOf(plans);
+            setPartial({ orderId: target.id, result: found });
+          }
+        );
         cancelRef.current = () => {
           batchCancelledRef.current = true;
           run.cancel();
         };
         try {
           const { plans } = await run.finished;
-          await storeResult(target, {
-            settings,
-            plans,
-            recommendedIndex: 0,
-            elapsedSec: (Date.now() - started) / 1000,
-            summary: null,
-          });
+          await storeResult(target, resultOf(plans));
           lastCompletedId = target.id;
         } catch (reason) {
-          if (reason instanceof CancelledError) break;
+          if (reason instanceof CancelledError) {
+            if (found && (await storeStoppedResult(target, found))) {
+              lastCompletedId = target.id;
+            }
+            break;
+          }
           problems.push(`${target.title}: ${messageOf(reason)}`);
         }
       }
@@ -923,12 +975,13 @@ export function CutPlanView({
     } finally {
       cancelRef.current = null;
       setStartedAtMs(null);
+      setPartial(null);
       setActiveRunUntil(null);
     }
   };
 
   const changeMarker = (planIndex: number, marker: Marker) => {
-    if (!order || !shownResult) return;
+    if (!order || !shownResult || running) return;
     const plans = shownResult.plans.map((plan, index) =>
       index === planIndex
         ? {
@@ -2070,6 +2123,7 @@ export function CutPlanView({
                     startedAtMs={startedAtMs}
                     timeLimitSec={activeTimeLimitSec}
                     runUntil={activeRunUntil}
+                    stopsItself={stopsItself}
                   />
                 )}
               </form>
@@ -2092,10 +2146,15 @@ export function CutPlanView({
                 )}
                 {order && shownResult ? (
                   <CutResult
-                    key={`${order.id}-${settings.mode}-${shownResult.runId ?? ""}-${shownResult.elapsedSec}`}
+                    key={
+                      foundSoFar
+                        ? `${order.id}-running-${shownResult.plans.length}`
+                        : `${order.id}-${settings.mode}-${shownResult.runId ?? ""}-${shownResult.elapsedSec}`
+                    }
                     order={order}
                     result={shownResult}
                     onChangeMarker={changeMarker}
+                    locked={running}
                     simulationSlot={
                       simulatedData ? (
                         <Suspense fallback={null}>

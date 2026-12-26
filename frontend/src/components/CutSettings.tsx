@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import {
   computePerFileTimeSec,
+  DEFAULT_MAX_LAYERS,
   DIRECTION_OPTIONS,
   formatDurationVi,
   formatNumber,
@@ -311,7 +312,11 @@ export function CutSettings({
   const selectLayerMode = (choice: LayerMode) => {
     setExtraSetSlots(0);
     if (choice === "plan") {
-      update({ mode: "plan", ratio: null });
+      update({
+        mode: "plan",
+        ratio: null,
+        maxLayers: settings.maxLayers ?? DEFAULT_MAX_LAYERS,
+      });
       return;
     }
     if (choice === "suggested") {
@@ -337,25 +342,31 @@ export function CutSettings({
   const showsCustomTime =
     customTime ||
     !TIME_PRESETS.some(({ seconds }) => seconds === settings.timeLimitSec);
-  const timeChoice = scheduleActive
+  const timeChoice = settings.autoStop
+    ? "auto"
+    : scheduleActive
     ? "until"
     : showsCustomTime
       ? "custom"
       : String(settings.timeLimitSec);
 
   const selectTime = (choice: string) => {
+    if (choice === "auto") {
+      update({ autoStop: true, runUntil: null });
+      return;
+    }
     if (choice === "until") {
-      update({ runUntil: clockAfterMinutes(30) });
+      update({ autoStop: false, runUntil: clockAfterMinutes(30) });
       return;
     }
     setCustomTime(choice === "custom");
     if (choice === "custom") {
       setTimeUnit("s");
       setTimeDraft(formatTimeInput(settings.timeLimitSec, "s"));
-      update({ runUntil: null });
+      update({ autoStop: false, runUntil: null });
       return;
     }
-    update({ timeLimitSec: Number(choice), runUntil: null });
+    update({ autoStop: false, timeLimitSec: Number(choice), runUntil: null });
   };
 
   return (
@@ -484,6 +495,7 @@ export function CutSettings({
                   onChange={(event) => selectTime(event.target.value)}
                   className={`${COMPACT_INPUT_CLASS} cursor-pointer`}
                 >
+                  <option value="auto">Phần mềm tự dừng</option>
                   {TIME_PRESETS.map(({ seconds, label }) => (
                     <option key={seconds} value={String(seconds)}>
                       {label}

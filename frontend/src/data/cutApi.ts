@@ -13,10 +13,17 @@ export type SolverMode = "plan" | "marker" | "relayout";
 
 export interface SolverProgress {
   state: "queued" | "running" | "done" | "error" | "cancelled";
-  progress: { stage: string; done: number; total: number } | null;
+  progress: {
+    stage: string;
+    done: number;
+    total: number;
+    fabricMeters?: number | null;
+  } | null;
 }
 
 interface SolverStatus<T> extends SolverProgress {
+  partial: T | null;
+  partialVersion: number;
   result: T | null;
   error: string | null;
 }
@@ -119,8 +126,10 @@ function startSolver<T>(
   settings: PlanSettings,
   mode: SolverMode,
   onProgress: (progress: SolverProgress) => void,
-  placements?: MarkerPlacement[]
+  placements?: MarkerPlacement[],
+  onPartial?: (partial: T) => void
 ): SolverRun<T> {
+  let seenVersion = 0;
   let cancelled = false;
   let runningJobId: string | null = null;
   const stopJob = (jobId: string) =>
@@ -136,9 +145,13 @@ function startSolver<T>(
     for (;;) {
       if (cancelled) throw new CancelledError();
       const status = await getJson<SolverStatus<T>>(
-        `/api/plan-status?id=${jobId}`
+        `/api/plan-status?id=${jobId}&seen=${seenVersion}`
       );
       onProgress(status);
+      if (status.partial && status.state === "running" && !cancelled) {
+        seenVersion = status.partialVersion;
+        onPartial?.(status.partial);
+      }
       if (status.state === "done" && status.result) return status.result;
       if (status.state === "cancelled") throw new CancelledError();
       if (status.state === "error")
@@ -159,13 +172,16 @@ function startSolver<T>(
 export function startPlan(
   data: OrderData,
   settings: PlanSettings,
-  onProgress: (progress: SolverProgress) => void
+  onProgress: (progress: SolverProgress) => void,
+  onPartial: (partial: { plans: CutPlan[] }) => void
 ) {
   return startSolver<{ plans: CutPlan[] }>(
     data,
     settings,
     settings.mode,
-    onProgress
+    onProgress,
+    undefined,
+    onPartial
   );
 }
 

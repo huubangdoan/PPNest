@@ -1,6 +1,6 @@
 import { CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
-import { formatNumber, PlanFigures } from "../data/cutPlan";
+import { formatDurationVi, formatNumber, PlanFigures } from "../data/cutPlan";
 import { CutPlan } from "../types/cutting";
 
 interface PlanCardsProps {
@@ -67,6 +67,9 @@ export function PlanCards({
             <span className="plan-card-top">
               <span>Phương án {index + 1}</span>
               {invalid[index] && <span className="text-ppj-red">Cần sửa</span>}
+              {plan.foundAfterSec !== undefined && index !== recommendedIndex && (
+                <span>sau {formatDurationVi(Math.max(1, Math.round(plan.foundAfterSec)))}</span>
+              )}
               {index === recommendedIndex && (
                 <span className="plan-badge">
                   <Check size={13} /> Đề xuất

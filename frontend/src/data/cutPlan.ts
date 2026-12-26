@@ -14,17 +14,31 @@ export const DIRECTION_OPTIONS = [
   { value: "free", label: "Tự do (0° hoặc 180°)" },
 ] as const;
 
+const LONGEST_AUTO_RUN_SEC = 600;
+const AUTO_SINGLE_MARKER_SEC = 60;
+
+export function runSecondsOf(settings: PlanSettings): number {
+  if (!settings.autoStop) return Math.max(1, Math.round(settings.timeLimitSec));
+  return settings.mode === "plan"
+    ? LONGEST_AUTO_RUN_SEC
+    : AUTO_SINGLE_MARKER_SEC;
+}
+
+export const DEFAULT_MAX_LAYERS = 80;
+export const DEFAULT_TABLE_LENGTH_MM = 8000;
+
 export const DEFAULT_SETTINGS: PlanSettings = {
   mode: "plan",
   direction: "per-set",
   rotations: {},
   setDirections: {},
-  maxLayers: null,
+  maxLayers: DEFAULT_MAX_LAYERS,
   maxSets: null,
-  maxLength: null,
+  maxLength: DEFAULT_TABLE_LENGTH_MM,
   minGapMm: 0,
   ratio: null,
   timeLimitSec: 60,
+  autoStop: true,
   runUntil: null,
 };
 
@@ -49,6 +63,8 @@ export function normalizeSettings(
     typeof raw?.runUntil === "string" && RUN_UNTIL_PATTERN.test(raw.runUntil)
       ? raw.runUntil
       : null;
+  const autoStop =
+    raw?.autoStop ?? (raw?.timeLimitSec === undefined && !raw?.runUntil);
   const gapValue = Number(raw?.minGapMm);
   const minGapMm =
     Number.isFinite(gapValue) && gapValue >= 0
@@ -61,6 +77,7 @@ export function normalizeSettings(
     setDirections: { ...(raw?.setDirections ?? {}) },
     minGapMm,
     timeLimitSec,
+    autoStop,
     runUntil,
   };
 }
@@ -97,6 +114,13 @@ export function describeRunSettings(
   if (norm.maxLayers !== null) {
     tags.push(`≤ ${norm.maxLayers} lớp`);
   }
+  tags.push(
+    norm.autoStop
+      ? "tự dừng"
+      : norm.runUntil
+        ? `hẹn ${norm.runUntil}`
+        : formatDurationVi(norm.timeLimitSec)
+  );
   return tags;
 }
 
@@ -116,7 +140,19 @@ export function settingsSignature(settings: PlanSettings): string {
     maxLength: norm.maxLength,
     minGapMm: norm.minGapMm,
     ratio: norm.ratio ? sortedEntries(norm.ratio) : null,
+    time: norm.autoStop ? "auto" : (norm.runUntil ?? norm.timeLimitSec),
   });
+}
+
+export function settingsForOpenedOrder(
+  saved?: Partial<PlanSettings> | null
+): PlanSettings {
+  const settings = normalizeSettings(saved);
+  return {
+    ...settings,
+    maxLayers: settings.maxLayers ?? DEFAULT_MAX_LAYERS,
+    maxLength: settings.maxLength ?? DEFAULT_TABLE_LENGTH_MM,
+  };
 }
 
 export function resolveRunUntilMs(
@@ -368,11 +404,18 @@ export function parseOrderData(text: string): OrderData {
   }
   if (!parsed || typeof parsed !== "object")
     throw new Error("Tệp không có dữ liệu đơn hàng");
-  const { W, order, pieces } = parsed;
+  const { W, order } = parsed;
+  const pieces = Array.isArray(parsed.pieces)
+    ? parsed.pieces.map((piece) =>
+        typeof piece.size === "number"
+          ? { ...piece, size: String(piece.size) }
+          : piece
+      )
+    : [];
   if (typeof W !== "number" || W <= 0) throw new Error("Thiếu khổ vải W");
   if (!order || typeof order !== "object")
     throw new Error("Thiếu số lượng đơn hàng (order)");
-  if (!Array.isArray(pieces) || pieces.length === 0)
+  if (pieces.length === 0)
     throw new Error("Thiếu bộ rập (pieces)");
   const broken = pieces.find(
     (piece) =>
@@ -495,6 +538,6 @@ export function listLimits(settings: PlanSettings, figures: PlanFigures) {
   return limits.map(({ label, entered, proposed, unit }) => ({
     label,
     value: `${formatNumber(entered ?? proposed)} ${unit}`,
-    source: entered === null ? "phần mềm đề xuất" : "bạn nhập",
+    source: entered === null ? "phần mềm đề xuất" : "giới hạn đã đặt",
   }));
 }

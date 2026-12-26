@@ -16,6 +16,7 @@ const MIN_PLAN_COUNT: usize = 3;
 const PIECES_PER_MARKER: usize = 130;
 const SCREEN_SHARE: f64 = 0.2;
 const BEST_PLAN_SHARE: f64 = 0.8;
+const COMPARISON_BEST_SHARE: f64 = 0.2;
 const EXPECTED_DENSITY: f64 = 0.7;
 const MOST_MIXED_SETS: usize = 4;
 const MOST_SINGLE_SIZE_SETS: usize = 6;
@@ -32,6 +33,7 @@ struct Limits {
     max_sets: Option<usize>,
     max_length: Option<f64>,
     min_gap: f64,
+    comparison_only: bool,
 }
 
 fn non_negative_number(options: &Value, key: &str) -> Result<f64, String> {
@@ -68,6 +70,7 @@ fn read_limits(options: &Value) -> Result<Limits, String> {
         max_sets: positive_integer(options, "maxSets")?,
         max_length: options["maxLength"].as_f64().filter(|length| *length > 0.0),
         min_gap: non_negative_number(options, "minGapMm")?,
+        comparison_only: options["comparisonOnly"].as_bool().unwrap_or(false),
     })
 }
 
@@ -175,10 +178,11 @@ fn lower_spread_limits(plan: &Plan, max_layers: usize) -> Vec<usize> {
 }
 
 fn solve_order(order: &Order, limits: &Limits, started: Instant) -> Result<Value, String> {
+    let best_share = if limits.comparison_only { COMPARISON_BEST_SHARE } else { BEST_PLAN_SHARE };
     let options = Opts {
         mode: limits.mode,
         min_gap: limits.min_gap,
-        time: limits.seconds * BEST_PLAN_SHARE,
+        time: limits.seconds * best_share,
         threads: limits.threads,
         seed: SEED,
         max_sets: limits.max_sets,
@@ -213,7 +217,9 @@ fn solve_order(order: &Order, limits: &Limits, started: Instant) -> Result<Value
         }
     }
     ranked.sort_by(|a, b| fabric(&a.1, &markers).total_cmp(&fabric(&b.1, &markers)));
-    ranked[0].0 = "Ít vải nhất";
+    if !limits.comparison_only {
+        ranked[0].0 = "Ít vải nhất";
+    }
 
     let write = |plan: &Plan, max_layers: usize, name: &str| {
         plan_json(order, plan, &markers, limits.mode, max_layers, name)
