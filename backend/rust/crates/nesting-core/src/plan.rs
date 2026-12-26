@@ -8,7 +8,7 @@ use serde_json::{json, Map, Value};
 use crate::geom::Pt;
 use crate::model::{parse_instance, PieceType, ShapeSpec};
 use crate::plan_choice::{
-    choose_layers, fabric_length, relax, split_layers, staircase_steps, LayerPlan, MarkerOption,
+    choose_layers, fabric_length, relax, size_ladder, split_layers, staircase_steps, LayerPlan, MarkerOption,
 };
 use crate::sep::geo::{point_in_poly, seg_intersect, P};
 use crate::sep::layout::{Pose, Shape};
@@ -25,6 +25,12 @@ const MAX_JOINED_SETS: usize = 8;
 const MIN_FABRIC_SHARE: f64 = 0.03;
 const NEAR_LIMIT: f64 = 1.08;
 const DENSEST_EXPECTED: f64 = 0.92;
+const LOOSEST_EXPECTED: f64 = 0.65;
+const MAX_TABLE_SETS: usize = 24;
+const TABLE_SURVEY_SHARE: f64 = 0.3;
+const TABLE_CLIMB_SHARE: f64 = 0.25;
+const TABLE_CLIMBS: usize = 2;
+const CLIMB_SLACK: f64 = 1.03;
 const MIN_PLAN_COUNT: usize = 3;
 const COORDINATE_STEPS: f64 = 10_000.0;
 const VARIANTS_PER_PIECE: usize = 3;
@@ -214,7 +220,9 @@ fn read_request(text: &str) -> Result<Request, String> {
         .filter(|(_, n)| n.as_f64() != Some(0.0))
         .map(|(size, _)| size.clone())
         .collect();
-    sizes.sort_by_key(|size| (size_rank(size), size.clone()));
+    sizes.sort_by_key(|size| {
+        (size_rank(size), size.parse::<u64>().unwrap_or(u64::MAX), size.clone())
+    });
     if sizes.is_empty() {
         return Err("Đơn hàng không có sản phẩm nào".to_string());
     }
@@ -255,7 +263,15 @@ fn read_request(text: &str) -> Result<Request, String> {
         ratio,
         existing,
         budget: Duration::from_secs_f64(options["timeLimitSec"].as_f64().unwrap_or(60.0).max(1.0)),
-        threads: options["threads"].as_u64().unwrap_or(4).max(1) as usize,
+        threads: options["threads"]
+            .as_u64()
+            .map(|value| value as usize)
+            .unwrap_or_else(|| {
+                std::thread::available_parallelism()
+                    .map(|count| count.get())
+                    .unwrap_or(1)
+            })
+            .max(1),
         sizes,
         pieces,
     })
@@ -725,6 +741,11 @@ fn evenly(indices: impl IntoIterator<Item = usize>) -> Vec<(usize, f64)> {
     indices.into_iter().map(|index| (index, 1.0)).collect()
 }
 
+fn nothing_fits(limit: f64) -> String {
+    let meters = limit / 1000.0;
+    format!("Không có sơ đồ nào vừa chiều dài bàn cắt {meters:.2} m. Hãy tăng chiều dài bàn cắt.")
+}
+
 fn solve_plan(request: &Request) -> Result<Value, String> {
     let workshop = Workshop::new(request);
     let mut candidates = workshop.survey_candidates();
@@ -737,10 +758,9 @@ fn solve_plan(request: &Request) -> Result<Value, String> {
     let shortlist = workshop.shortlist(&candidates, request.threads.max(request.sizes.len() + SPARE_SETS));
     workshop.improve_all(&mut candidates, &evenly(shortlist), remaining.mul_f64(SHORTLIST_SHARE), "shortlist");
 
-    let favourite = workshop.choose(&candidates, |_| true).ok_or_else(|| {
-        let limit = request.max_length.unwrap_or_default() / 1000.0;
-        format!("Không có sơ đồ nào vừa chiều dài bàn cắt {limit:.2} m. Hãy tăng chiều dài bàn cắt.")
-    })?;
+    let favourite = workshop
+        .choose(&candidates, |_| true)
+        .ok_or_else(|| nothing_fits(request.max_length.unwrap_or_default()))?;
     let chosen = workshop.join_markers(&mut candidates, &favourite);
     let remaining = request.budget.saturating_sub(started.elapsed());
     workshop.improve_all(&mut candidates, &chosen, remaining, "refine");
@@ -756,31 +776,106 @@ fn solve_plan(request: &Request) -> Result<Value, String> {
     Ok(json!({"plans": plans}))
 }
 
+fn most_sets_within(candidates: &[Candidate], limit: f64) -> Option<usize> {
+    let fits = |c: &Candidate| c.layout.as_ref().is_some_and(|l| l.length <= limit);
+    (0..candidates.len())
+        .filter(|&index| fits(&candidates[index]))
+        .max_by_key(|&index| candidates[index].counts.iter().sum::<usize>())
+}
+
+fn fill_table(workshop: &Workshop, limit: f64) -> Result<Candidate, String> {
+    let request = workshop.request;
+    let started = Instant::now();
+    let max_sets = request.max_sets.unwrap_or(MAX_TABLE_SETS).min(MAX_TABLE_SETS);
+    let ladder = size_ladder(&request.order, max_sets);
+    let reachable = |counts: &[usize], density: f64| workshop.net_length(counts) / density <= limit;
+    let sure = ladder.iter().filter(|c| reachable(c, LOOSEST_EXPECTED)).count();
+    let mut counts: Vec<Vec<usize>> = ladder
+        .into_iter()
+        .skip(sure.saturating_sub(1))
+        .take_while(|c| reachable(c, DENSEST_EXPECTED))
+        .collect();
+    if sure == 0 {
+        let sizes = request.sizes.len();
+        let singles = (0..sizes).map(|size| (0..sizes).map(|s| usize::from(s == size)).collect());
+        for single in singles {
+            if !counts.contains(&single) {
+                counts.push(single);
+            }
+        }
+    }
+    let mut candidates: Vec<Candidate> =
+        counts.into_iter().map(|c| workshop.candidate(c)).collect();
+    let everything = evenly(0..candidates.len());
+    let survey = request.budget.mul_f64(TABLE_SURVEY_SHARE);
+    workshop.improve_all(&mut candidates, &everything, survey, "survey");
+
+    let set_total = |c: &Candidate| c.counts.iter().sum::<usize>();
+    let mut best = most_sets_within(&candidates, limit);
+    if best.is_none() {
+        let shortlist = request.budget.mul_f64(TABLE_CLIMB_SHARE);
+        workshop.improve_all(&mut candidates, &everything, shortlist, "shortlist");
+        best = most_sets_within(&candidates, limit);
+    }
+    let mut best = best.ok_or_else(|| nothing_fits(limit))?;
+    for climb in 0..TABLE_CLIMBS {
+        let wanted = set_total(&candidates[best]) + 1;
+        let next = candidates.iter().position(|c| set_total(c) == wanted);
+        let Some(next) = next else { break };
+        let length = |c: &Candidate| c.layout.as_ref().map_or(f64::INFINITY, |l| l.length);
+        let density = workshop.net_length(&candidates[best].counts) / length(&candidates[best]);
+        let expected = workshop.net_length(&candidates[next].counts) / density;
+        if expected > limit * CLIMB_SLACK {
+            break;
+        }
+        report_progress("shortlist", climb, TABLE_CLIMBS);
+        let budget = request.budget.mul_f64(TABLE_CLIMB_SHARE);
+        workshop.improve_all(&mut candidates, &evenly([next]), budget, "shortlist");
+        if length(&candidates[next]) > limit {
+            break;
+        }
+        best = next;
+    }
+    let remaining = request.budget.saturating_sub(started.elapsed());
+    workshop.improve_all(&mut candidates, &evenly([best]), remaining, "refine");
+    Ok(candidates.swap_remove(best))
+}
+
+fn single_marker(workshop: &Workshop, candidate: &Candidate) -> Value {
+    json!({"plans": [{
+        "name": "Một sơ đồ",
+        "markers": [workshop.marker_json(candidate, vec![1], 1)],
+    }]})
+}
+
 fn solve_marker(request: &Request) -> Result<Value, String> {
     let workshop = Workshop::new(request);
+    if let (None, Some(limit)) = (&request.ratio, request.max_length) {
+        return Ok(single_marker(&workshop, &fill_table(&workshop, limit)?));
+    }
     let started = Instant::now();
-    let mut candidates = match &request.ratio {
-        Some(counts) => vec![workshop.candidate(counts.clone())],
+    let known_ratio = request.ratio.clone().or_else(|| {
+        let total = request.max_sets?.min(MAX_TABLE_SETS);
+        size_ladder(&request.order, total).pop()
+    });
+    let mut candidates = match known_ratio {
+        Some(counts) => vec![workshop.candidate(counts)],
         None => workshop.survey_candidates(),
     };
     if candidates.len() > 1 {
         let everything = evenly(0..candidates.len());
         let survey = request.budget.mul_f64(SURVEY_SHARE + 0.2);
         workshop.improve_all(&mut candidates, &everything, survey, "survey");
-        let limit = request.max_length.unwrap_or(f64::INFINITY);
         let density = |c: &Candidate| {
             let length = c.layout.as_ref().map_or(f64::INFINITY, |l| l.length);
-            workshop.net_length(&c.counts) / length - f64::from(u8::from(length > limit))
+            workshop.net_length(&c.counts) / length
         };
         candidates.sort_by(|a, b| density(b).total_cmp(&density(a)));
         candidates.truncate(1);
     }
     let remaining = request.budget.saturating_sub(started.elapsed());
     workshop.improve_all(&mut candidates, &evenly([0]), remaining, "refine");
-    Ok(json!({"plans": [{
-        "name": "Một sơ đồ",
-        "markers": [workshop.marker_json(&candidates[0], vec![1], 1)],
-    }]}))
+    Ok(single_marker(&workshop, &candidates[0]))
 }
 
 fn solve_relayout(request: &Request) -> Result<Value, String> {

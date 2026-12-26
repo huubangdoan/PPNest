@@ -1,8 +1,16 @@
+import { ChildProcess, spawn } from "node:child_process";
+import fs from "node:fs";
 import http from "node:http";
+import path from "node:path";
 
 const FORMCUT_HOST = "127.0.0.1";
 const FORMCUT_PORT = Number(process.env.FORMCUT_PORT ?? 8775);
 const FORMCUT_PREFIX = "/formcut/";
+const PROJECT_ROOT = path.resolve(process.cwd(), "..");
+const FORMCUT_ROOT = path.join(PROJECT_ROOT, "backend", "formcut", "tee");
+const FORMCUT_STUDIO = path.join(FORMCUT_ROOT, "studio");
+const FORMCUT_SCRIPT = path.join(FORMCUT_STUDIO, "v11.py");
+const STDERR_LIMIT = 400;
 
 const EMBEDDED_STYLE = `
 body { --line: transparent; --green: #000; --muted: #5c5c5c; background: #ebebeb; color: #000; font-family: Inter, system-ui, sans-serif; letter-spacing: -0.01em; }
@@ -41,13 +49,35 @@ const DEMO_PATHS: Record<string, RegExp> = {
   POST: /^(recognize|predict|prepare|supplement|similar|fit11)$/,
 };
 
-function sendUnavailable(response: http.ServerResponse) {
+function resolvePythonCommand(): string {
+  const configured = process.env.FORMCUT_PYTHON?.trim();
+  if (configured) return configured;
+  const venvPython =
+    process.platform === "win32"
+      ? path.join(FORMCUT_ROOT, ".venv", "Scripts", "python.exe")
+      : path.join(FORMCUT_ROOT, ".venv", "bin", "python");
+  if (fs.existsSync(venvPython)) return venvPython;
+  return process.platform === "win32" ? "python" : "python3";
+}
+
+function sendUnavailable(
+  response: http.ServerResponse,
+  state: "starting" | "offline",
+  detail: string | null
+) {
   if (response.headersSent) {
     response.destroy();
     return;
   }
-  response.writeHead(502, { "Content-Type": "application/json" });
-  response.end(JSON.stringify({ error: "Formcut is not running" }));
+  const message =
+    detail ??
+    (state === "starting" ? "Đang khởi động Formcut..." : "Formcut chưa chạy");
+  response.writeHead(state === "starting" ? 503 : 502, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Formcut": state,
+  });
+  response.end(JSON.stringify({ state, error: message }));
 }
 
 function sendEmbeddedPage(
@@ -73,6 +103,50 @@ function sendEmbeddedPage(
 
 export function createFormcutHandler({ demoOnly }: { demoOnly: boolean }) {
   const style = demoOnly ? EMBEDDED_STYLE + DEMO_STYLE : EMBEDDED_STYLE;
+  const autoStart = !demoOnly && process.env.FORMCUT_AUTO_START !== "0";
+  let child: ChildProcess | null = null;
+  let lastError: string | null = null;
+  let stderrTail = "";
+  let cleanupRegistered = false;
+
+  const ensureStarted = (allowRetry: boolean): "starting" | "offline" => {
+    if (child !== null) return "starting";
+    if (lastError !== null && !allowRetry) return "offline";
+    if (!fs.existsSync(FORMCUT_SCRIPT)) {
+      lastError = "Không tìm thấy backend/formcut/tee/studio/v11.py";
+      return "offline";
+    }
+    lastError = null;
+    stderrTail = "";
+    const spawned = spawn(resolvePythonCommand(), ["v11.py"], {
+      cwd: FORMCUT_STUDIO,
+      env: { ...process.env, FORMCUT_PORT: String(FORMCUT_PORT) },
+      stdio: ["ignore", "pipe", "pipe"],
+      windowsHide: true,
+    });
+    child = spawned;
+    spawned.stderr.on("data", (chunk: Buffer) => {
+      stderrTail = (stderrTail + chunk.toString("utf8")).slice(-STDERR_LIMIT);
+    });
+    spawned.on("error", (error: Error) => {
+      lastError = error.message;
+      if (child === spawned) child = null;
+    });
+    spawned.on("exit", (code: number | null) => {
+      if (code !== 0) {
+        lastError =
+          stderrTail.trim() || `Formcut thoát với mã ${code ?? "unknown"}`;
+      }
+      if (child === spawned) child = null;
+    });
+    if (!cleanupRegistered) {
+      cleanupRegistered = true;
+      process.once("exit", () => {
+        child?.kill();
+      });
+    }
+    return "starting";
+  };
 
   return (request: http.IncomingMessage, response: http.ServerResponse) => {
     const url = request.url ?? "/";
@@ -96,7 +170,9 @@ export function createFormcutHandler({ demoOnly }: { demoOnly: boolean }) {
         headers,
       },
       (reply) => {
-        reply.on("error", () => sendUnavailable(response));
+        reply.on("error", () =>
+          sendUnavailable(response, "offline", "Kết nối Formcut bị gián đoạn")
+        );
         if (targetPath === "") {
           sendEmbeddedPage(reply, response, style);
           return;
@@ -105,7 +181,15 @@ export function createFormcutHandler({ demoOnly }: { demoOnly: boolean }) {
         reply.pipe(response);
       }
     );
-    upstream.on("error", () => sendUnavailable(response));
+    upstream.on("error", () => {
+      if (!autoStart) {
+        sendUnavailable(response, "offline", "Formcut chưa chạy");
+        return;
+      }
+      const allowRetry = target.includes("retry=1");
+      const state = ensureStarted(allowRetry);
+      sendUnavailable(response, state, lastError);
+    });
     response.on("close", () => upstream.destroy());
     request.pipe(upstream);
     return true;

@@ -115,13 +115,15 @@ export function buildOrders(
   details: Record<string, OrderDetails>
 ): OrderItem[] {
   const orders = new Map<string, OrderItem>();
+  const fileIndexByOrder = new Map<string, Map<string, number>>();
 
   const upsertFile = (
     orderId: string,
     file: Partial<OrderFile> & { name: string; updatedAtMs: number }
   ) => {
     let order = orders.get(orderId);
-    if (!order) {
+    let fileIndexes = fileIndexByOrder.get(orderId);
+    if (!order || !fileIndexes) {
       order = {
         id: orderId,
         title: details[orderId]?.title ?? orderId,
@@ -129,13 +131,16 @@ export function buildOrders(
         files: [],
         notes: [],
       };
+      fileIndexes = new Map<string, number>();
       orders.set(orderId, order);
+      fileIndexByOrder.set(orderId, fileIndexes);
     }
-    const index = order.files.findIndex((known) => known.name === file.name);
-    if (index >= 0) {
+    const index = fileIndexes.get(file.name);
+    if (index !== undefined) {
       order.files[index] = { ...order.files[index], ...file };
       return;
     }
+    fileIndexes.set(file.name, order.files.length);
     order.files.push({
       sourcePath: null,
       patternCount: null,

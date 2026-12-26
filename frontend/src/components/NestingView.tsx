@@ -48,6 +48,7 @@ import {
 } from "../types/ppnest";
 
 interface NestingViewProps {
+  active?: boolean;
   seed: NestingSeed | null;
   onNestingCompleted: (runs: CompletedNestingRun[]) => void;
 }
@@ -131,7 +132,7 @@ const FabricSheetCanvas = memo(function FabricSheetCanvas({
             viewBox={`0 0 ${svgWidth} ${svgHeight}`}
             preserveAspectRatio="xMidYMid meet"
             style={{ backgroundColor: "var(--svg-bg)" }}
-            className="w-full h-auto block"
+            className="w-full h-auto block rounded-lg border border-[var(--border-hairline)]"
           >
             <defs>
               <pattern
@@ -220,8 +221,8 @@ const FabricSheetCanvas = memo(function FabricSheetCanvas({
                   <polygon
                     points={pointsAttr}
                     fill={piece.color}
-                    fillOpacity={isHovered ? 0.52 : 0.3}
-                    stroke={isHovered ? "#38bdf8" : piece.color}
+                    fillOpacity={isHovered ? 0.56 : 0.32}
+                    stroke={isHovered ? "#0075de" : piece.color}
                     strokeWidth={isHovered ? 11 : 7}
                   />
                 </g>
@@ -244,9 +245,9 @@ const FabricSheetCanvas = memo(function FabricSheetCanvas({
                   top: `${Math.max(8, hoverPos.y - 44)}px`,
                 }
           }
-          className="pointer-events-none absolute z-20 flex flex-wrap items-center gap-3 px-3 py-1.5 rounded-full bg-[var(--bg-surface)]/95 backdrop-blur-xs text-sm text-[var(--text-primary)] whitespace-nowrap"
+          className="pointer-events-none absolute z-20 flex flex-wrap items-center gap-3 px-3.5 py-1.5 rounded-full bg-[var(--bg-dark-card)] text-xs text-white whitespace-nowrap"
         >
-          <span className="font-medium text-[var(--text-primary)]">
+          <span className="font-semibold text-white">
             {hoveredPiece.name}
           </span>
           <span className="text-[var(--text-secondary)]">
@@ -274,17 +275,23 @@ function formatDuration(sec: number, decimals = 0): string {
 
 function buildFolderTree(items: FolderJsonItem[]): FolderTreeNode[] {
   const roots: FolderTreeNode[] = [];
+  const rootMap = new Map<string, FolderTreeNode>();
+  const childrenMaps = new WeakMap<
+    FolderTreeNode,
+    Map<string, FolderTreeNode>
+  >();
 
   for (const item of items) {
     const parts = item.relativePath.split("/").filter(Boolean);
     let currentLevel = roots;
+    let currentMap = rootMap;
     let currentPath = "";
 
     for (let i = 0; i < parts.length; i++) {
       const part = parts[i];
       currentPath = currentPath ? `${currentPath}/${part}` : part;
       const isLast = i === parts.length - 1;
-      let existing = currentLevel.find((node) => node.name === part);
+      let existing = currentMap.get(part);
 
       if (!existing) {
         existing = {
@@ -295,9 +302,16 @@ function buildFolderTree(items: FolderJsonItem[]): FolderTreeNode[] {
           fileItem: isLast ? item : undefined,
         };
         currentLevel.push(existing);
+        currentMap.set(part, existing);
       }
 
+      let nextMap = childrenMaps.get(existing);
+      if (!nextMap) {
+        nextMap = new Map<string, FolderTreeNode>();
+        childrenMaps.set(existing, nextMap);
+      }
       currentLevel = existing.children;
+      currentMap = nextMap;
     }
   }
 
@@ -318,7 +332,11 @@ function seedItemId(orderId: string, file: OrderFile): string {
     : `order-${orderId}/${file.name}`;
 }
 
-export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
+export function NestingView({
+  active = true,
+  seed,
+  onNestingCompleted,
+}: NestingViewProps) {
   const [folderItems, setFolderItems] = useState<FolderJsonItem[]>([]);
   const [selectedFileIds, setSelectedFileIds] = useState<
     Record<string, boolean>
@@ -389,14 +407,15 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
   }, []);
 
   useEffect(() => {
-    void fetchDbTree(true);
+    if (!active) return;
+    void fetchDbTree(false);
     const timer = setInterval(() => {
       if (!isRunning && !document.hidden) {
         void fetchDbTree(false);
       }
     }, 10000);
     return () => clearInterval(timer);
-  }, [fetchDbTree, isRunning]);
+  }, [active, fetchDbTree, isRunning]);
 
   useEffect(() => {
     if (!seed) return;
@@ -983,8 +1002,8 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
         return (
           <div key={node.path}>
             <div
-              style={{ paddingLeft: `${depth * 18}px` }}
-              className="w-full flex items-center justify-between py-1.5 pr-2 rounded-xs hover:bg-[var(--bg-elevated)]"
+              style={{ paddingLeft: `${depth * 16}px` }}
+              className="w-full flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-[var(--bg-canvas)] transition-colors duration-150"
             >
               <div className="flex items-center gap-2 min-w-0 flex-1">
                 {validIds.length > 0 && (
@@ -998,7 +1017,7 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
                     }}
                     onChange={() => toggleFolderSelection(node)}
                     title={`Chọn tất cả file trong ${node.name}`}
-                    className="w-3.5 h-3.5 rounded-xs accent-[var(--text-primary)] cursor-pointer shrink-0"
+                    className="w-3.5 h-3.5 rounded accent-[var(--btn-primary-bg)] cursor-pointer shrink-0"
                   />
                 )}
                 <button
@@ -1006,20 +1025,20 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
                   onClick={() => toggleFolderNode(node.path)}
                   className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
                 >
-                  <Folder className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
-                  <span
-                    className={`text-sm truncate ${
-                      depth === 0
-                        ? "font-medium text-[var(--text-primary)]"
-                        : "font-medium text-[var(--text-primary)]"
-                    }`}
-                  >
+                  <Folder className="w-3.5 h-3.5 text-mocha shrink-0" />
+                  <span className="text-sm font-medium text-[var(--text-primary)] truncate">
                     {node.name}
                   </span>
                 </button>
               </div>
               {validIds.length > 0 && (
-                <span className="text-sm text-[var(--text-secondary)] shrink-0 ml-2">
+                <span
+                  className={`text-xs shrink-0 ml-2 tabular-nums ${
+                    selectedCount > 0
+                      ? "px-2 py-0.5 rounded-full bg-[var(--btn-ghost-bg)] text-[var(--btn-ghost-text)] font-medium"
+                      : "text-[var(--text-secondary)]"
+                  }`}
+                >
                   {selectedCount > 0
                     ? `${selectedCount}/${validIds.length}`
                     : validIds.length}
@@ -1032,14 +1051,14 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
                 {remainingCount > 0 && (
                   <button
                     type="button"
-                    style={{ paddingLeft: `${(depth + 1) * 18}px` }}
+                    style={{ paddingLeft: `${(depth + 1) * 16 + 8}px` }}
                     onClick={() =>
                       setFolderLimits((prev) => ({
                         ...prev,
                         [node.path]: limit + 100,
                       }))
                     }
-                    className="w-full text-left py-1 text-sm font-medium text-[var(--text-primary)] hover:underline cursor-pointer"
+                    className="w-full text-left py-1.5 text-xs font-medium text-[var(--btn-primary-bg)] hover:underline cursor-pointer"
                   >
                     + Hiện thêm {Math.min(100, remainingCount)} (còn{" "}
                     {remainingCount})
@@ -1056,7 +1075,7 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
         return (
           <div
             key={node.path}
-            style={{ paddingLeft: `${depth * 18}px` }}
+            style={{ paddingLeft: `${depth * 16 + 8}px` }}
             className="w-full flex items-center gap-2 py-1.5 pr-2 text-sm text-[var(--text-secondary)] opacity-70"
           >
             <Circle className="w-2.5 h-2.5 shrink-0 text-[var(--text-secondary)]" />
@@ -1071,11 +1090,13 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
       return (
         <div
           key={item.id}
-          style={{ paddingLeft: `${depth * 18}px` }}
-          className={`w-full flex items-center justify-between py-1.5 pr-2 rounded-xs text-sm transition-colors ${
+          style={{ paddingLeft: `${depth * 16 + 8}px` }}
+          className={`w-full flex items-center justify-between py-1.5 pr-2 rounded-lg text-sm transition-colors duration-150 ${
             active
-              ? "bg-[var(--bg-elevated)] text-[var(--text-primary)] font-medium"
-              : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+              ? "bg-[var(--btn-ghost-bg)] text-[var(--btn-ghost-text)] font-medium"
+              : checked
+                ? "bg-[var(--bg-canvas)] text-[var(--text-primary)]"
+                : "text-[var(--text-body)] hover:bg-[var(--bg-canvas)] hover:text-[var(--text-primary)]"
           }`}
         >
           <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -1084,13 +1105,13 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
                 type="checkbox"
                 checked={checked}
                 onChange={() => toggleFileSelection(item.id)}
-                className="w-3.5 h-3.5 rounded-xs accent-[var(--text-primary)] cursor-pointer shrink-0"
+                className="w-3.5 h-3.5 rounded accent-[var(--btn-primary-bg)] cursor-pointer shrink-0"
               />
             ) : (
               <Circle
                 className={`w-2.5 h-2.5 shrink-0 ${
                   active
-                    ? "text-[var(--text-primary)]"
+                    ? "text-[var(--btn-ghost-text)]"
                     : "text-[var(--text-secondary)]"
                 }`}
               />
@@ -1103,9 +1124,9 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
               {node.name}
             </button>
           </div>
-          <span className="shrink-0 ml-2 text-sm">
+          <span className="shrink-0 ml-2 text-xs tabular-nums">
             {itemResult ? (
-              <span className="text-[var(--text-primary)] font-medium">
+              <span className="px-2 py-0.5 rounded-full bg-marigold text-ink-black font-semibold">
                 {itemResult.output.utilizationPercent}%
               </span>
             ) : !item.isJson ? (
@@ -1113,9 +1134,11 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
                 {item.name.split(".").pop() || "FILE"}
               </span>
             ) : item.valid ? (
-              <span className="opacity-75">{item.pieceCount} mảnh</span>
+              <span className="text-[var(--text-secondary)]">
+                {item.pieceCount} mảnh
+              </span>
             ) : (
-              <span className="text-[var(--text-primary)]">Lỗi</span>
+              <span className="text-vermillion font-medium">Lỗi</span>
             )}
           </span>
         </div>
@@ -1126,25 +1149,32 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
     Math.max(1, selectedFolderItems.length) * config.timeLimitSec;
 
   return (
-    <div className="p-4 sm:p-6 lg:h-full lg:overflow-hidden">
-      <div className="grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)] gap-1 lg:h-full">
-        <section className="panel overflow-hidden flex flex-col max-h-[300px] lg:max-h-none lg:h-full min-h-[220px]">
-          <div className="px-3 py-2.5 flex items-center justify-between gap-1 shrink-0">
-            <span className="px-2 py-1 rounded-full bg-[var(--bg-elevated)] text-sm font-medium text-[var(--text-primary)] truncate max-w-[96px]">
-              {rootFolderLabel}
-            </span>
+    <div className="notion-container p-4 sm:p-6 lg:h-full lg:overflow-hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-4 lg:h-full">
+        <section className="panel overflow-hidden flex flex-col max-h-[340px] lg:max-h-none lg:h-full min-h-[240px]">
+          <div className="px-3.5 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="tag-pill bg-[var(--bg-elevated)] text-[var(--text-primary)] truncate max-w-[110px]">
+                {rootFolderLabel}
+              </span>
+              {selectedFolderItems.length > 0 && (
+                <span className="tag-pill bg-[var(--btn-ghost-bg)] text-[var(--btn-ghost-text)] tabular-nums">
+                  Đã chọn {selectedFolderItems.length}
+                </span>
+              )}
+            </div>
             <div className="flex items-center gap-1">
               <button
                 type="button"
                 title="Làm mới danh sách tệp"
                 onClick={() => void fetchDbTree(true)}
-                className="p-1.5 rounded-full bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="p-1.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
               </button>
               <label
                 title="Upload file .json"
-                className="p-1.5 rounded-full bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
+                className="p-1.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--border-strong)] cursor-pointer transition-colors"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <input
@@ -1157,7 +1187,7 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
               </label>
               <label
                 title="Upload folder"
-                className="p-1.5 rounded-full bg-[var(--bg-elevated)] hover:opacity-90 text-[var(--text-primary)] cursor-pointer"
+                className="p-1.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--border-strong)] cursor-pointer transition-colors"
               >
                 <FolderUp className="w-3.5 h-3.5" />
                 <input
@@ -1175,11 +1205,11 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
                       type="button"
                       onClick={toggleSelectAllFiles}
                       title="Chọn tất cả / Bỏ chọn"
-                      className="px-1.5 py-1 rounded-full bg-[var(--bg-elevated)] text-sm text-[var(--text-primary)] cursor-pointer"
+                      className="px-2 py-1 rounded-lg bg-[var(--btn-ghost-bg)] text-xs font-medium text-[var(--btn-ghost-text)] cursor-pointer"
                     >
                       {selectedFolderItems.length === validFolderItems.length
-                        ? "Bỏ"
-                        : "Hết"}
+                        ? "Bỏ chọn"
+                        : "Chọn hết"}
                     </button>
                   )}
                   <button
@@ -1196,7 +1226,7 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
                       setActiveResultId(null);
                       setParseError(null);
                     }}
-                    className="p-1.5 rounded-full bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                    className="p-1.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-vermillion cursor-pointer transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -1204,26 +1234,26 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
               )}
             </div>
           </div>
-          <div className="px-3 py-2 shrink-0">
+          <div className="px-3.5 py-2.5 border-b border-[var(--border-hairline)] shrink-0">
             <div className="relative">
-              <Search className="w-3 h-3 text-[var(--text-secondary)] absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-[var(--text-secondary)] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 value={treeSearch}
                 onChange={(e) => setTreeSearch(e.target.value)}
-                placeholder="Lọc nhanh tên file..."
-                className="w-full pl-7 pr-2 py-1 rounded-xs bg-[var(--bg-elevated)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
+                placeholder="Lọc nhanh tên file hoặc thư mục..."
+                className="field !pl-8 !py-1.5 !min-h-8"
               />
             </div>
           </div>
-          <div className="p-3.5 flex-1 min-h-0 overflow-y-auto space-y-1">
+          <div className="p-2.5 flex-1 min-h-0 overflow-y-auto space-y-0.5">
             {renderTreeNodes(folderTree)}
             {folderTree.length === 0 && (
-              <div className="py-6 text-center text-sm text-[var(--text-secondary)]">
+              <div className="py-8 text-center text-sm text-[var(--text-secondary)]">
                 Không có file nào khớp từ khóa.
               </div>
             )}
             {parseError && (
-              <div className="mt-2 flex items-center gap-2 p-3 rounded-xs bg-[var(--bg-elevated)] text-sm text-[var(--text-primary)]">
+              <div className="mt-2 flex items-center gap-2 p-3 rounded-lg bg-vermillion/10 border border-vermillion/20 text-sm text-vermillion">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{parseError}</span>
               </div>
@@ -1231,21 +1261,27 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
           </div>
         </section>
 
-        <div className="min-w-0 space-y-1 lg:h-full lg:overflow-y-auto lg:pr-1">
-          <section className="panel p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-medium text-[var(--text-primary)]">
-                Cấu hình & Chạy xếp vải
-              </h2>
-              <span className="text-sm text-[var(--text-primary)]">
+        <div className="min-w-0 space-y-4 lg:h-full lg:overflow-y-auto lg:pr-1">
+          <section className="panel p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                  Cấu hình & Chạy xếp rập tự động
+                </h2>
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                  Chọn nhiều tệp hoặc cả thư mục bên trái để xếp hàng loạt lên
+                  khổ vải 6000 × 1500 mm.
+                </p>
+              </div>
+              <span className="tag-pill bg-[var(--btn-ghost-bg)] text-[var(--btn-ghost-text)]">
                 {selectedFabricInfo?.label}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <label className="block text-sm">
-                <span className="text-[var(--text-secondary)] font-medium">
-                  Thời gian chạy / file (giây)
+                <span className="text-xs font-medium text-[var(--text-secondary)]">
+                  Thời gian / file (giây)
                 </span>
                 <input
                   type="number"
@@ -1258,12 +1294,12 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
                       timeLimitSec: Math.max(1, Number(e.target.value) || 1),
                     })
                   }
-                  className="mt-1 w-full px-2.5 py-1.5 rounded-full bg-[var(--bg-elevated)] text-sm text-[var(--text-primary)]"
+                  className="field mt-1 !min-h-9 tabular-nums"
                 />
               </label>
 
               <label className="block text-sm">
-                <span className="text-[var(--text-secondary)] font-medium">
+                <span className="text-xs font-medium text-[var(--text-secondary)]">
                   Số luồng chạy
                 </span>
                 <select
@@ -1271,7 +1307,7 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
                   onChange={(e) =>
                     setConfig({ ...config, threads: Number(e.target.value) })
                   }
-                  className="mt-1 w-full px-2.5 py-1.5 rounded-full bg-[var(--bg-elevated)] text-sm text-[var(--text-primary)]"
+                  className="field mt-1 !min-h-9 cursor-pointer"
                 >
                   <option value={1}>1 luồng</option>
                   <option value={2}>2 luồng</option>
@@ -1282,16 +1318,16 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
               </label>
 
               <div className="block text-sm">
-                <span className="text-[var(--text-secondary)] font-medium">
-                  Kích thước vải cố định
+                <span className="text-xs font-medium text-[var(--text-secondary)]">
+                  Khổ vải cố định (mm)
                 </span>
-                <div className="mt-1 w-full px-2.5 py-1.5 rounded-full bg-[var(--bg-elevated)] text-sm text-[var(--text-primary)]">
+                <div className="field mt-1 !min-h-9 flex items-center bg-[var(--bg-canvas)] text-[var(--text-body)] tabular-nums">
                   6000 × 1500
                 </div>
               </div>
 
               <label className="block text-sm">
-                <span className="text-[var(--text-secondary)] font-medium">
+                <span className="text-xs font-medium text-[var(--text-secondary)]">
                   Khoảng hở (cm)
                 </span>
                 <input
@@ -1306,16 +1342,16 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
                       marginCm: Math.max(0.5, Number(e.target.value) || 1),
                     })
                   }
-                  className="mt-1 w-full px-2.5 py-1.5 rounded-full bg-[var(--bg-elevated)] text-sm text-[var(--text-primary)]"
+                  className="field mt-1 !min-h-9 tabular-nums"
                 />
               </label>
             </div>
 
-            <div className="space-y-1.5">
-              <span className="text-sm text-[var(--text-secondary)] font-medium block">
-                Loại vải
+            <div className="space-y-2">
+              <span className="text-xs font-medium text-[var(--text-secondary)] block">
+                Loại vải & quy tắc xoay
               </span>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {FABRIC_TYPE_OPTIONS.map((opt) => {
                   const selected = config.fabricType === opt.value;
                   return (
@@ -1325,19 +1361,19 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
                       onClick={() =>
                         setConfig({ ...config, fabricType: opt.value })
                       }
-                      className={`text-left px-2.5 py-2 rounded-full  text-sm transition-colors cursor-pointer ${
+                      className={`text-left px-3 py-2 rounded-lg text-sm border transition-colors duration-200 cursor-pointer ${
                         selected
-                          ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] font-medium"
-                          : "bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                          ? "bg-[var(--btn-ghost-bg)] border-[var(--btn-primary-bg)] text-[var(--btn-ghost-text)] font-medium"
+                          : "bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-body)] hover:border-[var(--border-strong)]"
                       }`}
                     >
-                      <div>{opt.label}</div>
+                      <div className="truncate">{opt.label}</div>
                     </button>
                   );
                 })}
               </div>
               {selectedFabricInfo && (
-                <p className="text-sm text-[var(--text-secondary)]">
+                <p className="text-xs text-[var(--text-secondary)]">
                   Quy tắc: {selectedFabricInfo.ruleNote}
                 </p>
               )}
@@ -1347,9 +1383,9 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
               type="button"
               disabled={isRunning}
               onClick={() => void handleRunNesting()}
-              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-full bg-[var(--btn-primary-bg)] hover:opacity-90 disabled:opacity-60 text-[var(--btn-primary-text)] text-sm font-medium cursor-pointer mt-1"
+              className="pill pill-primary w-full !min-h-11"
             >
-              <Play className="w-3.5 h-3.5" />
+              <Play className="w-4 h-4" />
               {isRunning
                 ? `Đang chạy ${formatDuration(elapsedRunSec)} / Dự kiến ~${formatDuration(estimatedRunSec)}`
                 : `Chạy xếp vải (${
@@ -1360,14 +1396,14 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
             </button>
           </section>
 
-          <div className="space-y-1">
+          <div className="space-y-4">
             {isRunning && (
-              <div className="panel px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-                <span className="font-medium text-[var(--text-primary)]">
+              <div className="panel-accent px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-sm">
+                <span className="font-semibold">
                   Đang xếp vải{" "}
                   {runningFileProgress ? `file ${runningFileProgress}` : ""}...
                 </span>
-                <span className="text-[var(--text-primary)]">
+                <span className="tabular-nums font-medium">
                   Đã chạy: {formatDuration(elapsedRunSec)} / Dự kiến tối đa: ~
                   {formatDuration(estimatedRunSec)}
                 </span>
@@ -1377,17 +1413,17 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
             {output && (
               <section
                 aria-label="Kết quả xếp vải"
-                className="panel p-4 flex flex-wrap items-center gap-x-6 gap-y-3"
+                className="panel-dark p-5 flex flex-wrap items-center gap-x-8 gap-y-4"
               >
-                <div className="w-36 shrink-0">
-                  <span className="block text-sm text-[var(--text-secondary)]">
-                    U của tệp
+                <div className="w-40 shrink-0">
+                  <span className="block text-xs text-white/70">
+                    Hiệu suất (U của tệp)
                   </span>
-                  <strong className="block text-display font-medium tabular-nums">
+                  <strong className="mt-1 block text-display font-semibold tabular-nums text-white">
                     {formatPercent(output.utilizationPercent)}
                   </strong>
                 </div>
-                <div className="flex min-w-0 max-h-32 flex-1 basis-64 flex-wrap gap-1.5 overflow-y-auto">
+                <div className="flex min-w-0 max-h-32 flex-1 basis-64 flex-wrap gap-2 overflow-y-auto">
                   {results.map((result) => {
                     const active = result.id === activeResult?.id;
                     return (
@@ -1399,13 +1435,13 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
                           setActiveResultId(result.id);
                           setActiveFolderItemId(result.id);
                         }}
-                        className={`px-3 py-1.5 rounded-full text-sm cursor-pointer ${
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-colors duration-150 ${
                           active
-                            ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] font-medium"
-                            : "bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                            ? "bg-marigold text-ink-black"
+                            : "bg-white/10 text-white/85 hover:bg-white/20"
                         }`}
                       >
-                        {result.label},{" "}
+                        {result.label} ·{" "}
                         {formatPercent(result.output.utilizationPercent)}
                       </button>
                     );
@@ -1415,47 +1451,47 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
             )}
 
             {!output ? (
-              <section className="panel p-10 flex flex-col items-center justify-center text-center space-y-2.5">
-                <div className="w-11 h-11 rounded-full bg-[var(--bg-elevated)] flex items-center justify-center text-[var(--text-primary)]">
+              <section className="panel p-12 flex flex-col items-center justify-center text-center space-y-3">
+                <div className="w-12 h-12 rounded-full bg-[var(--btn-ghost-bg)] text-[var(--btn-ghost-text)] flex items-center justify-center">
                   <Layers className="w-5 h-5" />
                 </div>
-                <div className="text-sm font-medium text-[var(--text-primary)]">
+                <div className="text-base font-semibold text-[var(--text-primary)]">
                   Chưa có kết quả xếp vải
                 </div>
-                <p className="text-sm text-[var(--text-secondary)] max-w-md">
-                  Hãy chọn file từ thư mục <strong>db</strong> hoặc upload thêm
-                  file/folder, sau đó bấm{" "}
+                <p className="text-sm text-[var(--text-body)] max-w-md">
+                  Chọn một hoặc nhiều tệp từ cây thư mục <strong>db</strong> bên
+                  trái, hoặc tải lên thư mục rập mới, rồi bấm{" "}
                   <strong className="text-[var(--text-primary)]">
                     Chạy xếp vải
-                  </strong>{" "}
-                  để xem hình ảnh khổ vải 6000 × 1500.
+                  </strong>
+                  .
                 </p>
               </section>
             ) : (
-              <section className="panel overflow-hidden">
-                <div className="px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                    <span className="font-medium text-[var(--text-primary)]">
-                      Hình ảnh khổ vải ({activeResult?.label})
+              <section className="panel-mockup overflow-hidden">
+                <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                    <span className="font-semibold text-[var(--text-primary)]">
+                      Sơ đồ khổ vải ({activeResult?.label})
                     </span>
-                    <span className="text-[var(--text-secondary)]">
-                      Khổ cố định:{" "}
+                    <span className="text-xs text-[var(--text-secondary)]">
+                      Khổ:{" "}
                       <strong className="text-[var(--text-primary)]">
                         6000 × 1500
                       </strong>
                     </span>
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-xs text-[var(--text-secondary)]">
                       Số mảnh:{" "}
                       <strong className="text-[var(--text-primary)]">
                         {output.totalPiecesPlaced}
                       </strong>
                     </span>
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-xs text-[var(--text-secondary)]">
                       Thực tế:{" "}
                       <strong className="text-[var(--text-primary)]">
                         {formatDuration(output.executionTimeMs / 1000, 2)}
                       </strong>{" "}
-                      • {output.threadsUsed} luồng
+                      · {output.threadsUsed} luồng
                     </span>
                   </div>
 
@@ -1467,12 +1503,12 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
                           Math.max(0.5, Number((z - 0.2).toFixed(1)))
                         )
                       }
-                      className="p-1.5 rounded-xs bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
+                      className="p-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
                       title="Thu nhỏ"
                     >
                       <ZoomOut className="w-3.5 h-3.5" />
                     </button>
-                    <span className="text-sm px-1.5 text-[var(--text-secondary)]">
+                    <span className="text-xs font-medium px-2 text-[var(--text-secondary)] tabular-nums">
                       {Math.round(zoom * 100)}%
                     </span>
                     <button
@@ -1482,7 +1518,7 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
                           Math.min(2.5, Number((z + 0.2).toFixed(1)))
                         )
                       }
-                      className="p-1.5 rounded-xs bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
+                      className="p-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
                       title="Phóng to"
                     >
                       <ZoomIn className="w-3.5 h-3.5" />
@@ -1490,7 +1526,7 @@ export function NestingView({ seed, onNestingCompleted }: NestingViewProps) {
                     <button
                       type="button"
                       onClick={() => setZoom(1)}
-                      className="p-1.5 rounded-xs bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
+                      className="p-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
                       title="Đặt lại"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />

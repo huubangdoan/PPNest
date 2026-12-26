@@ -15,7 +15,7 @@ const CLI_NAME = process.platform === "win32" ? "nesting-cli.exe" : "nesting-cli
 const INTERNAL_FOLDERS = ["output", "cutting", "trash"];
 const CLI_PATH = process.env.NESTING_CLI_BIN || path.join(RELEASE_DIR, CLI_NAME);
 const DEFAULT_TIME_LIMIT_SEC = 15;
-const DEFAULT_THREADS = 4;
+const DEFAULT_THREADS = Math.max(1, os.availableParallelism());
 const SOLVER_GRACE_SEC = 15;
 
 interface DbTreeItem {

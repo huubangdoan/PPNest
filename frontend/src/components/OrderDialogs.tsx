@@ -40,7 +40,7 @@ function DialogFrame({ label, onClose, children }: DialogFrameProps) {
       ref={dialogRef}
       aria-label={label}
       onClose={onClose}
-      className="panel m-auto w-[min(28rem,calc(100vw-2rem))] p-6 text-[var(--text-primary)] backdrop:bg-black/60"
+      className="panel-mockup m-auto w-[min(28rem,calc(100vw-2rem))] p-6 text-[var(--text-primary)] backdrop:bg-black/45"
     >
       {children}
     </dialog>
@@ -83,9 +83,9 @@ export function EditOrderDialog({
   return (
     <DialogFrame label="Sửa đơn hàng" onClose={onClose}>
       <form onSubmit={(event) => void submit(event)} className="space-y-4">
-        <h2 className="text-xl font-medium">Sửa đơn hàng</h2>
+        <h2 className="text-xl font-semibold tracking-tight">Sửa đơn hàng</h2>
         <label className="block text-sm">
-          <span className="mb-1 block text-[var(--text-secondary)]">
+          <span className="mb-1.5 block text-[var(--text-secondary)]">
             Tên đơn
           </span>
           <input
@@ -98,7 +98,7 @@ export function EditOrderDialog({
           />
         </label>
         <label className="block text-sm">
-          <span className="mb-1 block text-[var(--text-secondary)]">
+          <span className="mb-1.5 block text-[var(--text-secondary)]">
             Khách hàng
           </span>
           <input
@@ -111,13 +111,13 @@ export function EditOrderDialog({
         </label>
         {draft.order && (
           <fieldset>
-            <legend className="mb-1 text-sm text-[var(--text-secondary)]">
+            <legend className="mb-1.5 text-sm text-[var(--text-secondary)]">
               Số lượng từng cỡ
             </legend>
-            <div className="grid grid-cols-4 gap-1">
+            <div className="grid grid-cols-4 gap-2">
               {Object.entries(draft.order).map(([size, count]) => (
-                <label key={size} className="text-sm">
-                  {size}
+                <label key={size} className="text-xs font-medium text-[var(--text-secondary)]">
+                  <span className="block mb-1">{size}</span>
                   <input
                     type="number"
                     min={0}
@@ -136,7 +136,7 @@ export function EditOrderDialog({
                         },
                       })
                     }
-                    className="field !px-3 tabular-nums"
+                    className="field !px-2.5 tabular-nums"
                   />
                 </label>
               ))}
@@ -144,18 +144,18 @@ export function EditOrderDialog({
           </fieldset>
         )}
         {quantitiesChanged && (
-          <p className="text-sm">
+          <p className="rounded-lg bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)]">
             Đổi số lượng thì kế hoạch cắt cũ không còn đúng và sẽ được bỏ, cần
             tính lại.
           </p>
         )}
         {error !== null && (
-          <p role="alert" className="text-sm">
+          <p role="alert" className="text-sm text-ppj-red">
             {error}
           </p>
         )}
-        <div className="flex justify-end gap-1">
-          <button type="button" onClick={onClose} className="pill pill-soft">
+        <div className="flex justify-end gap-2 pt-2">
+          <button type="button" onClick={onClose} className="pill pill-secondary">
             Hủy
           </button>
           <button
@@ -163,7 +163,7 @@ export function EditOrderDialog({
             disabled={busy || hasNoProducts}
             className="pill pill-primary"
           >
-            Lưu
+            Lưu thay đổi
           </button>
         </div>
       </form>
@@ -181,24 +181,28 @@ export function DeleteOrderDialog({
   return (
     <DialogFrame label="Xóa đơn hàng" onClose={onClose}>
       <form onSubmit={(event) => void submit(event)} className="space-y-4">
-        <h2 className="break-words text-xl font-medium">
+        <h2 className="break-words text-xl font-semibold tracking-tight">
           Xóa đơn {target.title}?
         </h2>
-        <p className="text-base">
+        <p className="text-sm text-[var(--text-body)]">
           {target.kind === "cut"
             ? "Đơn, bộ rập và kế hoạch cắt sẽ được chuyển vào thùng rác."
             : `${fileCount} tệp trong đơn và kết quả đã xếp sẽ được chuyển vào thùng rác.`}
         </p>
         {error !== null && (
-          <p role="alert" className="text-sm">
+          <p role="alert" className="text-sm text-ppj-red">
             {error}
           </p>
         )}
-        <div className="flex justify-end gap-1">
-          <button type="button" onClick={onClose} className="pill pill-soft">
+        <div className="flex justify-end gap-2 pt-2">
+          <button type="button" onClick={onClose} className="pill pill-secondary">
             Giữ lại
           </button>
-          <button type="submit" disabled={busy} className="pill pill-primary">
+          <button
+            type="submit"
+            disabled={busy}
+            className="pill bg-ppj-red text-white hover:opacity-90"
+          >
             Xóa đơn
           </button>
         </div>

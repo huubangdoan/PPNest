@@ -14,7 +14,7 @@ const SIZE_SEQUENCE = ["S", "M", "L", "XL"];
 export const DIRECTION_OPTIONS = [
   { value: "one-way", label: "Tất cả 1 chiều" },
   { value: "per-set", label: "Mỗi bộ 1 chiều" },
-  { value: "free", label: "Tự do" },
+  { value: "free", label: "Tự do (0° hoặc 180°)" },
 ] as const;
 
 export const DEFAULT_SETTINGS: PlanSettings = {
@@ -374,10 +374,6 @@ export function listIndicators(
     {
       label: "Hiệu suất từng sơ đồ",
       values: perMarker(({ efficiency }) => `${formatNumber(efficiency, 2)}%`),
-    },
-    {
-      label: "Hiệu suất toàn đơn hàng",
-      values: [`${formatNumber(figures.efficiency, 2)}%`],
     },
     {
       label: "Tổng lượng vải sử dụng",

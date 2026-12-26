@@ -1,16 +1,16 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 import {
+  X,
   Bell,
   ClipboardList,
   LayoutDashboard,
-  Layers,
   Moon,
   ScanLine,
   Scissors,
   Search,
   Sun,
 } from "lucide-react";
-import { newestFirst, summarizeOrder } from "../data/orderInsights";
+import { summarizeOrder } from "../data/orderInsights";
 import { OrderItem, WorkspaceId } from "../types/ppnest";
 import { InsightsPanel } from "./InsightsPanel";
 
@@ -40,7 +40,6 @@ const WORKSPACE_ITEMS: {
     shortLabel: "Kế hoạch",
     icon: Scissors,
   },
-  { id: "nesting", label: "Xếp vải", shortLabel: "Xếp vải", icon: Layers },
   {
     id: "orders",
     label: "Đơn hàng",
@@ -57,9 +56,6 @@ const WORKSPACE_ITEMS: {
 
 const THEME_STORAGE_KEY = "ppnest-appearance";
 const ALIGNED_WITHIN_PX = 2;
-const HEADER_BUTTON_CLASS =
-  "w-11 h-11 rounded-full hover:bg-[var(--bg-elevated)] flex items-center justify-center text-[var(--text-primary)] cursor-pointer";
-
 export function DeskShell({
   activeWorkspace,
   onSelectWorkspace,
@@ -73,12 +69,40 @@ export function DeskShell({
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
     return saved === "dark" ? "dark" : "light";
   });
+  const searchRef = useRef<HTMLDialogElement>(null);
   const [insightsOpen, setInsightsOpen] = useState(false);
+  const [visitedWorkspaces, setVisitedWorkspaces] = useState<
+    Record<string, boolean>
+  >(() => ({ [activeWorkspace]: true }));
+
+  useEffect(() => {
+    setVisitedWorkspaces((prev) =>
+      prev[activeWorkspace] ? prev : { ...prev, [activeWorkspace]: true }
+    );
+  }, [activeWorkspace]);
+
+  useEffect(() => {
+    const activeItem = WORKSPACE_ITEMS.find(
+      (item) => item.id === activeWorkspace
+    );
+    document.title = activeItem
+      ? `${activeItem.label} — PPNest`
+      : "PPJ GROUP — PPNest";
+  }, [activeWorkspace]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem(THEME_STORAGE_KEY, theme);
   }, [theme]);
+
+  useEffect(() => {
+    if (awesomeOpen) searchRef.current?.showModal();
+    else {
+      searchRef.current?.close();
+      setQuery("");
+    }
+  }, [awesomeOpen]);
+
   const pagesTrackRef = useRef<HTMLDivElement | null>(null);
   const scrollTriggeredWorkspace = useRef<WorkspaceId | null>(null);
   const scrollTarget = useRef<number | null>(null);
@@ -90,6 +114,7 @@ export function DeskShell({
         setAwesomeOpen((prev) => !prev);
       } else if (e.key === "Escape") {
         setAwesomeOpen(false);
+        setInsightsOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -165,107 +190,50 @@ export function DeskShell({
       o.customer.toLowerCase().includes(normalized)
   );
 
-  const unfinishedOrders = newestFirst(orders).filter(
+  const hasUnfinishedOrders = orders.some(
     (order) => summarizeOrder(order).status !== "completed"
   );
-  const nextOrder =
-    unfinishedOrders.find(
-      (order) => summarizeOrder(order).status === "processing"
-    ) ?? unfinishedOrders[0];
+  const themeLabel = theme === "dark" ? "Chế độ sáng" : "Chế độ tối";
+  const openOrder = (id: string) => {
+    setInsightsOpen(false);
+    onOpenOrder(id);
+  };
 
   return (
-    <div className="h-[100dvh] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <div className="h-8 shrink-0 flex items-center justify-center bg-cobalt px-4 text-sm text-white">
-        {nextOrder ? (
-          <button
-            type="button"
-            onClick={() => onOpenOrder(nextOrder.id)}
-            className="h-full max-w-full truncate cursor-pointer hover:underline focus-visible:outline-white"
-          >
-            Cần làm tiếp: {nextOrder.title}
-          </button>
-        ) : (
-          <span>
-            {orders.length > 0
-              ? "Đã làm xong tất cả đơn"
-              : "Tải tệp đơn hàng ở Kế hoạch cắt để bắt đầu"}
-          </span>
-        )}
-      </div>
-
-      <header className="h-14 shrink-0 flex items-center justify-between gap-6 bg-[var(--bg-surface)] px-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-8">
-          <span className="flex shrink-0 items-center gap-2 text-base font-medium">
-            <img
-              src="/ppj-logo.png"
-              alt="PPJ GROUP"
-              className="h-6 w-auto rounded-xs bg-white"
-            />
+    <div className="flex h-[100dvh] flex-col">
+      <header className="site-header">
+        <div className="notion-container topbar">
+          <button type="button" className="brand" onClick={() => onSelectWorkspace("dashboard")}>
+            <img src="/ppnest.svg" width="36" height="36" alt="" />
             PPNest
-          </span>
-          <nav
-            aria-label="Màn hình"
-            className="hidden md:flex items-center gap-6"
-          >
-            {WORKSPACE_ITEMS.map((item) => {
-              const active = activeWorkspace === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-current={active ? "page" : undefined}
-                  onClick={() => onSelectWorkspace(item.id)}
-                  className={`min-h-11 whitespace-nowrap text-sm cursor-pointer hover:text-[var(--text-primary)] ${
-                    active
-                      ? "font-medium underline underline-offset-8 decoration-2"
-                      : "text-[var(--text-secondary)]"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
+          </button>
+          <nav aria-label="Điều hướng chính" className="workspace-nav">
+            {WORKSPACE_ITEMS.map(({ id, label, shortLabel, icon: Icon }) => (
+              <button type="button" key={id} aria-current={id === activeWorkspace ? "page" : undefined}
+                onClick={() => { setInsightsOpen(false); onSelectWorkspace(id); }}>
+                <Icon size={18} />
+                <span className="hidden lg:inline">{label}</span>
+                <span className="lg:hidden">{shortLabel}</span>
+              </button>
+            ))}
           </nav>
-        </div>
-        <div className="flex shrink-0 items-center">
-          <button
-            type="button"
-            aria-label="Tìm nhanh"
-            title="Tìm nhanh (Ctrl G)"
-            onClick={() => setAwesomeOpen(true)}
-            className={HEADER_BUTTON_CLASS}
-          >
-            <Search className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            aria-label={
-              theme === "dark"
-                ? "Chuyển sang chế độ sáng"
-                : "Chuyển sang chế độ tối"
-            }
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className={HEADER_BUTTON_CLASS}
-          >
-            {theme === "dark" ? (
-              <Sun className="w-4 h-4" />
-            ) : (
-              <Moon className="w-4 h-4" />
-            )}
-          </button>
-          <button
-            type="button"
-            aria-label={insightsOpen ? "Ẩn thông báo" : "Hiện thông báo"}
-            aria-expanded={insightsOpen}
-            onClick={() => setInsightsOpen((open) => !open)}
-            className={HEADER_BUTTON_CLASS}
-          >
-            <Bell className="w-4 h-4" />
-          </button>
+          <div className="top-tools">
+            <button type="button" className="quick-search" aria-label="Tìm nhanh" title="Tìm nhanh (Ctrl+G)" onClick={() => setAwesomeOpen(true)}>
+              <Search size={17} /><span>Tìm nhanh</span><kbd>Ctrl G</kbd>
+            </button>
+            <button type="button" title={themeLabel} aria-label={themeLabel}
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+              {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
+            </button>
+            <button type="button" title="Thông báo và hoạt động" aria-label="Thông báo và hoạt động"
+              aria-expanded={insightsOpen} onClick={() => setInsightsOpen(!insightsOpen)}>
+              <Bell size={20} />
+              {hasUnfinishedOrders && <i className="notification-dot" />}
+            </button>
+          </div>
         </div>
       </header>
-
-      <div className="relative flex flex-1 min-h-0">
+      <main className="relative flex flex-1 min-w-0 min-h-0">
         <div
           ref={pagesTrackRef}
           onScroll={handlePagesScroll}
@@ -274,109 +242,46 @@ export function DeskShell({
           className="pages-track min-w-0"
         >
           {WORKSPACE_ITEMS.map((item) => (
-            <div key={item.id} className="page-item">
-              {pages[item.id]}
+            <div key={item.id} inert={activeWorkspace !== item.id}
+              className={`page-item ${activeWorkspace === item.id ? "page-active" : ""}`}>
+              {visitedWorkspaces[item.id] ? pages[item.id] : null}
             </div>
           ))}
         </div>
-        {insightsOpen && (
-          <InsightsPanel orders={orders} onOpenOrder={onOpenOrder} />
-        )}
-      </div>
-
-      <nav className="md:hidden bg-[var(--bg-surface)] px-1 py-1 pb-safe grid grid-cols-5 shrink-0">
-        {WORKSPACE_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const active = activeWorkspace === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-current={active ? "page" : undefined}
-              onClick={() => onSelectWorkspace(item.id)}
-              className={`flex flex-col items-center justify-center gap-0.5 min-h-12 rounded-full text-sm cursor-pointer ${
-                active
-                  ? "bg-[var(--bg-elevated)] font-medium"
-                  : "text-[var(--text-secondary)]"
-              }`}
-            >
-              <Icon className="w-4 h-4 shrink-0" />
-              <span className="truncate max-w-full">{item.shortLabel}</span>
-            </button>
-          );
-        })}
-      </nav>
-
-      {awesomeOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/60 flex items-start justify-center pt-20 px-4"
-          onClick={() => setAwesomeOpen(false)}
-        >
-          <div
-            className="w-full max-w-lg panel overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center gap-2 px-3 py-2.5">
-              <Search className="w-4 h-4 text-[var(--text-secondary)]" />
-              <input
-                autoFocus
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Gõ tên màn hình hoặc tên đơn hàng"
-                className="w-full text-sm bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
-              />
-            </div>
-            <div className="max-h-80 overflow-y-auto p-2 space-y-3">
-              <div>
-                <div className="px-2 py-1 text-sm text-[var(--text-secondary)]">
-                  Màn hình
-                </div>
-                {matchedWorkspaces.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        onSelectWorkspace(item.id);
-                        setAwesomeOpen(false);
-                        setQuery("");
-                      }}
-                      className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xs text-sm text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
-                    >
-                      <Icon className="w-4 h-4 text-[var(--text-secondary)]" />
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div>
-                <div className="px-2 py-1 text-sm text-[var(--text-secondary)]">
-                  Đơn hàng
-                </div>
-                {matchedOrders.slice(0, 5).map((order) => (
-                  <button
-                    key={order.id}
-                    type="button"
-                    onClick={() => {
-                      onOpenOrder(order.id);
-                      setAwesomeOpen(false);
-                      setQuery("");
-                    }}
-                    className="w-full flex items-center justify-between px-2.5 py-2 rounded-xs text-sm text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
-                  >
-                    <span className="truncate">{order.title}</span>
-                    <span className="text-sm text-[var(--text-secondary)] shrink-0 ml-2">
-                      {order.customer}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
+        {insightsOpen && <>
+          <button type="button" className="absolute inset-0 z-10 bg-slate-950/15" aria-label="Đóng hoạt động" onClick={() => setInsightsOpen(false)} />
+          <InsightsPanel orders={orders} onOpenOrder={openOrder} />
+        </>}
+      </main>
+      <dialog className="search-dialog" ref={searchRef} aria-label="Tìm nhanh"
+        onClose={() => setAwesomeOpen(false)}
+        onClick={(event) => { if (event.target === event.currentTarget) setAwesomeOpen(false); }}>
+        <div className="panel-mockup overflow-hidden">
+          <div className="flex items-center gap-3 px-4 py-3 border-b border-[var(--border-hairline)]">
+            <Search size={18} />
+            <input autoFocus aria-label="Tìm màn hình hoặc đơn hàng" value={query} onChange={event => setQuery(event.target.value)}
+              className="flex-1 min-w-0 bg-transparent outline-none" placeholder="Tìm màn hình hoặc đơn hàng…" />
+            <button type="button" aria-label="Đóng tìm kiếm" onClick={() => setAwesomeOpen(false)}><X size={18} /></button>
+          </div>
+          <div className="max-h-[60dvh] overflow-auto p-2">
+            {matchedWorkspaces.map(({id, label, icon: Icon}) => (
+              <button type="button" key={id} className="search-result"
+                onClick={() => { onSelectWorkspace(id); setAwesomeOpen(false); setInsightsOpen(false); }}>
+                <Icon size={17} />{label}
+              </button>
+            ))}
+            <h2 className="p-3 text-xs text-[var(--text-secondary)]">Đơn hàng</h2>
+            {matchedOrders.slice(0, 10).map(order => (
+              <button key={order.id} type="button" className="search-result"
+                onClick={() => { openOrder(order.id); setAwesomeOpen(false); }}>
+                <span className="truncate">{order.title}</span>
+                <span className="ml-auto truncate text-xs text-[var(--text-secondary)]">{order.customer}</span>
+              </button>
+            ))}
+            {!matchedOrders.length && <p className="px-3 pb-3">Không tìm thấy đơn hàng.</p>}
           </div>
         </div>
-      )}
+      </dialog>
     </div>
   );
 }

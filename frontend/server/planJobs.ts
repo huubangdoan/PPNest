@@ -14,7 +14,6 @@ import {
 const DEFAULT_PLAN_SECONDS = 60;
 const SOLVER_GRACE_SEC = 30;
 const KEPT_JOB_COUNT = 20;
-const SPARE_THREADS = 2;
 const MAX_PLAN_SECONDS = 600;
 
 interface PlanJob {
@@ -31,11 +30,11 @@ interface PlanJobOptions {
 }
 
 function solverThreads(): number {
-  const available = Math.max(1, os.availableParallelism() - SPARE_THREADS);
+  const maxThreads = Math.max(1, os.availableParallelism());
   const configured = Number(process.env.SOLVER_THREADS);
   return configured >= 1
-    ? Math.min(configured, os.availableParallelism())
-    : available;
+    ? Math.min(Math.floor(configured), maxThreads)
+    : maxThreads;
 }
 
 function runPlan(

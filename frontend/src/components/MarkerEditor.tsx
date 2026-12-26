@@ -243,7 +243,7 @@ export function MarkerEditor({
   return (
     <section
       aria-label={`Chỉnh sơ đồ ${marker.marker_id}`}
-      className="panel p-4 space-y-4"
+      className="panel-mockup p-5 space-y-4"
       onKeyDown={(event) => {
         const step = ARROW_STEPS[event.key];
         if (!step || !selected || selectedIndex === null || running) return;

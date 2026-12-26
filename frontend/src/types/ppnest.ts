@@ -1,7 +1,7 @@
 import { CutOrderEntry } from "./cutting";
 
 export type WorkspaceId =
-  "dashboard" | "cutting" | "nesting" | "orders" | "digitizer";
+  "dashboard" | "cutting" | "orders" | "digitizer";
 
 export type FabricType = "one-way" | "striped" | "textured" | "wash";
 

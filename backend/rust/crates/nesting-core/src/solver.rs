@@ -34,7 +34,6 @@ use crate::verify::{compute_used_x, VerifiedLayout, VerifyReport};
 #[derive(Clone, Debug)]
 pub struct SolveConfig {
     pub time_limit_s: f64,
-    /// `None` = auto (`min(available_parallelism, 12)`).
     pub threads: Option<usize>,
     pub seed: u64,
     /// Seconds without a new best before the search may stop early. It stops only when the best
@@ -68,7 +67,6 @@ impl SolveConfig {
                 std::thread::available_parallelism()
                     .map(|p| p.get())
                     .unwrap_or(1)
-                    .min(12)
             })
             .max(1)
     }

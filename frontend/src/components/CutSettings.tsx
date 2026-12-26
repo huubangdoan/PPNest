@@ -22,14 +22,15 @@ interface ChoiceProps<T extends string | number> {
   onSelect: (value: T) => void;
 }
 
-const MODE_OPTIONS = [
-  { value: "plan", label: "Cả đơn hàng" },
-  { value: "marker", label: "Một sơ đồ" },
-] as const;
-
-const RATIO_OPTIONS = [
-  { value: "suggested", label: "Phần mềm gợi ý" },
-  { value: "manual", label: "Tự nhập" },
+const LAYER_MODE_OPTIONS = [
+  {
+    value: "suggest",
+    label: "Tự động lập kế hoạch",
+  },
+  {
+    value: "manual",
+    label: "Giác 1 sơ đồ theo tỉ lệ",
+  },
 ] as const;
 
 const TIME_OPTIONS = [
@@ -39,11 +40,8 @@ const TIME_OPTIONS = [
   { value: 600, label: "10 phút" },
 ];
 
-const LIMIT_FIELDS = [
-  { key: "maxLayers", label: "Số lớp tối đa trên một bàn trải" },
-  { key: "maxSets", label: "Số bộ tối đa trên một sơ đồ" },
-  { key: "maxLength", label: "Chiều dài bàn cắt (mm)" },
-] as const;
+const COMPACT_INPUT_CLASS =
+  "field !min-h-9 tabular-nums disabled:opacity-40";
 
 function Choice<T extends string | number>({
   label,
@@ -53,33 +51,37 @@ function Choice<T extends string | number>({
   onSelect,
 }: ChoiceProps<T>) {
   return (
-    <fieldset disabled={disabled}>
-      <legend className="mb-2 text-sm text-[var(--text-secondary)]">
+    <label className="block text-sm min-w-0">
+      <span className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
         {label}
-      </legend>
-      <div className="flex flex-wrap gap-1">
+      </span>
+      <select
+        disabled={disabled}
+        value={String(value)}
+        onChange={(event) => {
+          const matched = options.find(
+            (option) => String(option.value) === event.target.value
+          );
+          if (matched) onSelect(matched.value);
+        }}
+        className={`${COMPACT_INPUT_CLASS} cursor-pointer`}
+      >
         {options.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={option.value === value}
-            onClick={() => onSelect(option.value)}
-            className={`pill flex-1 whitespace-nowrap ${
-              option.value === value ? "pill-primary" : "pill-soft"
-            }`}
-          >
+          <option key={option.value} value={String(option.value)}>
             {option.label}
-          </button>
+          </option>
         ))}
-      </div>
-    </fieldset>
+      </select>
+    </label>
   );
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="block text-sm">
-      <span className="mb-1 block text-[var(--text-secondary)]">{label}</span>
+    <label className="block text-sm min-w-0">
+      <span className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+        {label}
+      </span>
       {children}
     </label>
   );
@@ -114,84 +116,113 @@ export function CutSettings({
     update({ rotations });
   };
 
-  return (
-    <div className="space-y-6">
-      <Choice
-        label="Cần giác"
-        value={settings.mode}
-        options={MODE_OPTIONS}
-        disabled={disabled}
-        onSelect={(mode) => update({ mode })}
-      />
+  const layerMode =
+    settings.mode === "marker" && settings.ratio !== null
+      ? "manual"
+      : "suggest";
 
-      {settings.mode === "marker" && (
-        <div className="space-y-3">
-          <Choice
-            label="Số bộ từng cỡ trên sơ đồ"
-            value={settings.ratio ? "manual" : "suggested"}
-            options={RATIO_OPTIONS}
-            disabled={disabled}
-            onSelect={(choice) =>
-              update({
-                ratio:
-                  choice === "manual"
-                    ? Object.fromEntries(sizes.map((size) => [size, 1]))
-                    : null,
-              })
-            }
-          />
-          {settings.ratio && (
-            <div className="grid grid-cols-4 gap-1">
-              {sizes.map((size) => (
-                <Field key={size} label={size}>
-                  <input
-                    type="number"
-                    min={0}
-                    disabled={disabled}
-                    value={settings.ratio?.[size] ?? 0}
-                    onChange={(event) =>
-                      update({
-                        ratio: {
-                          ...settings.ratio,
-                          [size]: readPositive(event.target.value) ?? 0,
-                        },
-                      })
-                    }
-                    className="field tabular-nums"
-                  />
-                </Field>
-              ))}
-            </div>
-          )}
+  const limits = [
+    { key: "maxLayers", label: "Số lớp tối đa mỗi bàn" },
+    { key: "maxSets", label: "Số bộ tối đa mỗi sơ đồ" },
+    { key: "maxLength", label: "Chiều dài bàn cắt (mm)" },
+  ] as const;
+  return (
+    <div className="space-y-3 pt-4 border-t border-[var(--border-hairline)]">
+      <div className="settings-grid">
+        <Choice
+          label="Chế độ"
+          value={layerMode}
+          options={LAYER_MODE_OPTIONS}
+          disabled={disabled}
+          onSelect={(choice) =>
+            choice === "manual"
+              ? update({
+                  mode: "marker",
+                  maxSets: null,
+                  maxLayers: null,
+                  ratio: Object.fromEntries(sizes.map((size) => [size, 1])),
+                })
+              : update({ mode: "plan", ratio: null })
+          }
+        />
+
+        <Choice
+          label="Thời gian tối đa"
+          value={settings.timeLimitSec}
+          options={TIME_OPTIONS}
+          disabled={disabled}
+          onSelect={(timeLimitSec) => update({ timeLimitSec })}
+        />
+
+        <Choice<Direction>
+          label="Hướng giác"
+          value={settings.direction}
+          options={DIRECTION_OPTIONS}
+          disabled={disabled}
+          onSelect={(direction) => update({ direction, rotations: {} })}
+        />
+        {limits.map(({ key, label }) => (layerMode === "suggest" || key === "maxLength") && (
+          <Field key={key} label={label}>
+            <input
+              type="number"
+              min={1}
+              step={1}
+              disabled={disabled}
+              value={settings[key] ?? ""}
+              placeholder="Tự đề xuất"
+              onChange={event => update({ [key]: event.target.value === "" ? null : Number(event.target.value) })}
+              className={COMPACT_INPUT_CLASS}
+            />
+          </Field>
+        ))}
+      </div>
+
+      {layerMode === "manual" && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+          {sizes.map((size) => (
+            <Field key={size} label={`Tỉ lệ cỡ ${size}`}>
+              <input
+                type="number"
+                min={0}
+                disabled={disabled}
+                value={settings.ratio?.[size] ?? 0}
+                onChange={(event) =>
+                  update({
+                    ratio: {
+                      ...settings.ratio,
+                      [size]: readPositive(event.target.value) ?? 0,
+                    },
+                  })
+                }
+                className={COMPACT_INPUT_CLASS}
+              />
+            </Field>
+          ))}
         </div>
       )}
 
-      <Choice<Direction>
-        label="Chiều hướng giác"
-        value={settings.direction}
-        options={DIRECTION_OPTIONS}
-        disabled={disabled}
-        onSelect={(direction) => update({ direction })}
-      />
-
-      {settings.direction === "free" && (
+      {settings.direction === "free" && pieceIds.length > 0 && (
         <details>
-          <summary className="cursor-pointer text-sm">
-            Góc xoay từng chi tiết ({Object.keys(settings.rotations).length} đã
-            đặt)
+          <summary className="cursor-pointer text-xs font-medium text-[var(--text-secondary)]">
+            Góc xoay từng chi tiết (
+            {Object.keys(settings.rotations).length} đã đặt)
           </summary>
-          <div className="mt-3 max-h-64 space-y-1 overflow-y-auto">
+          <div className="mt-2 max-h-48 grid grid-cols-1 sm:grid-cols-2 gap-2 overflow-y-auto pr-1">
             {pieceIds.map((pieceId) => (
               <label
                 key={pieceId}
-                className="flex items-center justify-between gap-3 text-sm"
+                className="flex items-center justify-between gap-2 text-sm"
               >
-                <span className="min-w-0 break-words">{pieceId}</span>
+                <span className="min-w-0 truncate text-[var(--text-body)]">
+                  {pieceId}
+                </span>
                 <select
                   disabled={disabled}
                   value={settings.rotations[pieceId] ?? ""}
-                  onChange={(event) => setRotation(pieceId, event.target.value)}
-                  className="field !w-36 shrink-0"
+                  onChange={(event) =>
+                    setRotation(pieceId, event.target.value)
+                  }
+                  className="field !w-28 !min-h-8 shrink-0"
                 >
                   <option value="">Tự động</option>
                   <option value="0">0°</option>
@@ -202,37 +233,6 @@ export function CutSettings({
           </div>
         </details>
       )}
-
-      <div className="space-y-3">
-        {LIMIT_FIELDS.filter(
-          ({ key }) =>
-            settings.mode === "plan" ||
-            (key === "maxSets" && settings.ratio === null) ||
-            key === "maxLength"
-        ).map(({ key, label }) => (
-          <Field key={key} label={label}>
-            <input
-              type="number"
-              min={1}
-              disabled={disabled}
-              value={settings[key] ?? ""}
-              placeholder="Phần mềm tự đề xuất"
-              onChange={(event) =>
-                update({ [key]: readPositive(event.target.value) })
-              }
-              className="field tabular-nums"
-            />
-          </Field>
-        ))}
-      </div>
-
-      <Choice
-        label="Thời gian tính (lâu hơn thường tốn ít vải hơn)"
-        value={settings.timeLimitSec}
-        options={TIME_OPTIONS}
-        disabled={disabled}
-        onSelect={(timeLimitSec) => update({ timeLimitSec })}
-      />
     </div>
   );
 }

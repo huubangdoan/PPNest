@@ -23,26 +23,28 @@ export function OrderFileList({
               type="button"
               aria-pressed={selected}
               onClick={() => onSelectFile(file.name)}
-              className={`w-full min-h-11 grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_9rem_9rem_5rem] items-center gap-x-4 rounded-xs px-3 py-2 text-left text-sm cursor-pointer hover:bg-[var(--bg-elevated)] ${
-                selected ? "bg-[var(--bg-elevated)] font-medium" : ""
+              className={`w-full min-h-11 grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_9rem_9rem_5rem] items-center gap-x-4 rounded-lg px-3 py-2 text-left text-sm cursor-pointer transition-colors duration-150 ${
+                selected
+                  ? "bg-[var(--btn-ghost-bg)] text-[var(--btn-ghost-text)] font-medium"
+                  : "hover:bg-[var(--bg-canvas)] text-[var(--text-primary)]"
               }`}
             >
               <span className="min-w-0 break-words text-sm">{file.name}</span>
-              <span className="hidden sm:block text-[var(--text-secondary)]">
+              <span className="hidden sm:block text-xs text-[var(--text-secondary)]">
                 {describeFile(file)}
               </span>
               <span
                 aria-hidden="true"
-                className="hidden sm:block h-1 bg-[var(--track)] overflow-hidden"
+                className="hidden sm:block h-1.5 rounded-full bg-[var(--track)] overflow-hidden"
               >
                 <span
                   style={{ width: `${percent ?? 0}%` }}
-                  className="block h-full bg-[var(--text-primary)]"
+                  className="block h-full rounded-full bg-[var(--btn-primary-bg)]"
                 />
               </span>
-              <span className="text-right text-sm tabular-nums">
+              <span className="text-right text-sm font-medium tabular-nums">
                 {percent === null ? (
-                  <span className="text-sm text-[var(--text-secondary)]">
+                  <span className="text-xs font-normal text-[var(--text-secondary)]">
                     Chưa xếp
                   </span>
                 ) : (

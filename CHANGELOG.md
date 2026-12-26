@@ -1,8 +1,47 @@
 # CHANGELOG.md — PPNest
 
+## 2026-12-26 · Tối giản phần Tổng quan
+
+- Bỏ nét gạch vàng và bốn hình minh họa trong `DashboardView`, gỡ `WorkshopArt` và thu gọn khoảng cách giữa các dòng trong `dashboard.css`. Giữ màu biểu đồ và dữ liệu thống kê.
+- Bản dựng frontend thành công. Đã kiểm tra giao diện ở chiều rộng 390 và 1440 px.
+
+## 2026-12-26 · Tinh gọn tab Kế hoạch cắt
+
+- Trong `CutPlanView` và `CutSettings`, thu gọn thiết lập của đơn đã tính, chỉ hiện ô chọn khi chọn nhiều đơn và chuyển thao tác xóa vào phần sửa đơn. Cho phép mở mô phỏng 3D theo nhu cầu ở đơn chưa tính.
+- Trong `CutResult` và `workspace.css`, gom phương án vào danh sách chọn, đặt các số liệu chính ngay trên bảng và cố định cột sơ đồ khi cuộn ngang trên điện thoại.
+- Bản dựng frontend thành công. Đã thử đổi phương án, chọn nhiều, chỉnh thiết lập và chuyển mục kết quả trên trình duyệt ở chế độ sáng và tối, với chiều rộng từ 320 đến 1280 px.
+
+## 2026-12-26 · Giao diện theo bộ tham khảo Notion
+
+- Đối chiếu `tokens.json`, `variables.css`, `theme.css` và `DESIGN.md` để cập nhật màu, phông chữ, hình dạng và khoảng cách trong `index.css`, `workspace.css` và `dashboard.css`. Dùng nền giấy ấm, thẻ trắng viền mảnh, điều hướng trung tính, nút chính xanh và giữ chế độ tối.
+- Thay logo và hình rập trong `public/`, cập nhật màu trình duyệt trong `index.html`, chuyển minh họa và biểu đồ sang nét phẳng trong `WorkshopArt`, `DashboardView` và `WorkshopCharts`. Hiển thị phần số của mã đơn khi chiều rộng nhãn bị hạn chế.
+- Đồng bộ trạng thái chọn, nút xuất, biểu mẫu và màn hình tách rập trong `CutPlanView`, `CutResult`, `OrdersView` và `server/formcut.ts`.
+- Kiểm tra bản dựng frontend và server, chế độ sáng/tối, dấu tiếng Việt và bố cục từ 320 đến 1440 px.
+
+## 2026-12-26 · Giao diện xưởng cắt
+
+- Thiết kế lại điều hướng, tìm nhanh, thông báo, trạng thái đơn, giao diện sáng/tối và bố cục điện thoại trong `DeskShell`, `InsightsPanel`, `StatusLabel`, `index.html`, `index.css`, `workspace.css` và `public/ppnest.svg`.
+- `App` hiển thị trạng thái tải, hỗ trợ thử lại và dùng chung yêu cầu tải kết quả đang chạy. `DashboardView`, `WorkshopArt`, `WorkshopCharts`, `OrderRow`, `OrdersView` và `dashboard.css` bổ sung minh họa, biểu đồ mở từng đơn, lọc trạng thái và danh sách đơn gần đây.
+- `CutPlanView`, `CutSettings` và `public/patterns.svg` làm rõ cách nhập JSON, hiển thị hướng giác cùng ba giới hạn độc lập và cảnh báo khi kết quả thuộc lần tính trước.
+- `CutResult` và `cutPlan.ts` hiển thị nguồn của các giới hạn, tách hiệu suất toàn đơn khỏi bảng 8 chỉ tiêu và làm rõ nút xuất JSON. `MarkerPreview` và `MarkerDrawing` hỗ trợ phóng to đến 400% và cuộn trên màn hình cảm ứng.
+- Đồng bộ giao diện sáng/tối cho Formcut và duy trì kiểm tra khi dịch vụ đang khởi động trong `DigitizerView` và `server/formcut.ts`.
+- Đã kiểm tra cả hai bản build, giao diện từ 320 đến 1440 px và 5 cấu hình của ví dụ 90 sản phẩm qua API cục bộ.
+
 ## [0.1.0] - 2026-12-24
 
 ### Changed
+- Thiết kế lại tab **Tổng quan** theo nguyên tắc tối đa hóa tỷ lệ mực dữ liệu (maximum data-ink ratio) và bổ sung insight hành động cho xưởng cắt: mở rộng `frontend/src/data/orderInsights.ts` (`EFFICIENCY_TARGET`, `fabricMeters`, `wasteMeters`, `computeEfficiencyAxis`, `buildDashboardAnalytics`), thêm biểu đồ chấm-trục ngang `frontend/src/components/EfficiencyDotPlot.tsx` có vạch mục tiêu 80% và đường trung bình, thu gọn `frontend/src/components/OrderRow.tsx` thành dòng mật độ cao kèm chỉ báo trạng thái và thước hiệu suất mảnh, đồng thời cập nhật `frontend/src/components/DashboardView.tsx` với dải 4 KPI thống nhất (biên độ hiệu suất, tổng vải & hao hụt, tiến độ, tồn cần xử lý) và khối **Nhận định xưởng cắt**.
+- Tự động khởi chạy ngầm Formcut (`backend/formcut/tee/studio/v11.py`) khi mở tab **Tách rập từ ảnh** trong `frontend/server/formcut.ts` (ưu tiên `FORMCUT_PYTHON` hoặc `backend/formcut/tee/.venv`), tự động kiểm tra lại mỗi 2 giây và mở iframe ngay khi sẵn sàng trong `DigitizerView.tsx`, hiển thị chi tiết lỗi nếu thiếu môi trường và đồng bộ CSS nhúng Formcut theo giao diện sáng PPJ.
+- Bỏ khối biểu đồ **Hiệu suất theo đơn** và **Tiến độ đơn hàng** ở màn **Tổng quan** (`DashboardView.tsx`) để trang gọn hơn, vào thẳng 4 thẻ KPI và danh sách đơn.
+- Tăng backend Rust và API server sử dụng tối đa số luồng CPU (`availableParallelism`) theo mặc định: bỏ `SPARE_THREADS = 2` trong `frontend/server/planJobs.ts`, đổi `DEFAULT_THREADS` sang `os.availableParallelism()` trong `frontend/server/nestingApi.ts`, bỏ trần `.min(12)` trong `backend/rust/crates/nesting-core/src/solver.rs` và đổi mặc định `threads` sang `available_parallelism()` trong `backend/rust/crates/nesting-core/src/plan.rs`.
+- Thiết kế lại UX cả 4 tab theo hướng tối giản, dịu mắt (`#f8f9fa` nền, `#ffffff` thẻ viền `#e5e7eb`, nhấn nhẹ PPJ Navy `#002b6b` và đỏ `#ad0303` dạng tint): bỏ các khối nền đặc nặng mắt trên **Tổng quan** (`DashboardView.tsx`), **Đơn ưu tiên** (`DeskShell.tsx`), **Phương án** (`CutResult.tsx`) và **Chi tiết đơn** (`OrdersView.tsx`); thêm pill lọc nhanh trực tiếp trên Tổng quan & Đơn hàng; gom **Chế độ / Thời gian / Nâng cao** thành 1 hàng trong `CutSettings.tsx`; đặt **Danh sách tệp** và **Sơ đồ cắt** cạnh nhau trên desktop và thu gọn **Lịch sử hoạt động** trong `OrdersView.tsx`.
+- Chuyển toàn bộ bảng màu giao diện sang đúng nhận diện thương hiệu **PPJ GROUP** (xanh navy `#002b6b`, đỏ `#ad0303`) kết hợp trắng, đen và xám trung tính; bỏ toàn bộ các màu vàng/cam/nâu/xanh sáng cũ (`index.css`, `DashboardView.tsx`, `DeskShell.tsx`, `StatusLabel.tsx`, `OrderRow.tsx`, `CutPlanView.tsx`, `CutResult.tsx`, `OrdersView.tsx`, `InsightsPanel.tsx`, `OrderDialogs.tsx`).
+- Làm sinh động màn **Tổng quan** (`DashboardView.tsx`, `OrderRow.tsx`): tạo điểm nhấn màu cho 3 thẻ trạng thái (Peach icon cho Chờ xếp, nền Marigold cho Đang xếp dở, nền Sky Tint cho Đã xếp) kèm tỉ trọng `%`, thêm vòng tiến độ SVG trên thẻ **Avg U**, bổ sung hàng phân tích nhanh gồm biểu đồ thanh **Hiệu suất theo đơn** tương tác (bấm mở đơn) + thanh **Phân bổ trạng thái** + thẻ **Hiệu suất cao nhất** & **Tổng tệp đơn**, và thêm icon trạng thái cùng hiệu ứng hover nhẹ trên từng dòng đơn.
+- Thu gọn các thẻ chọn **Phương án** trong `CutResult.tsx` thành dạng ngang 2 dòng (tên phương án + nhãn `Đề xuất` + `%` hiệu suất trên cùng 1 hàng, mét vải và số sơ đồ ở dòng phụ bên dưới).
+- Bỏ bớt các thanh tiêu đề dư thừa (gỡ mobile top header, hero `DashboardView`, tiêu đề `OrdersView`, thanh trạng thái trên iframe `DigitizerView` và đường kẻ dưới logo sidebar), gỡ màn hình **Xếp vải** (`nesting`) khỏi điều hướng (`ppnest.ts`, `App.tsx`, `DeskShell.tsx`, `DashboardView.tsx`, `OrderRow.tsx`, `OrdersView.tsx`), đồng thời thiết kế lại **Kế hoạch cắt** thân thiện và đỡ rối mắt hơn: danh sách đơn phẳng bỏ lớp thư mục `db / cutting` và đuôi `.json`, ẩn form sửa đơn sau nút **Sửa đơn**, thu gọn **Tùy chọn nâng cao** trong `CutSettings.tsx` và nhóm **Giá trị đề xuất** + **Chỉ tiêu** vào mục mở rộng trong `CutResult.tsx`.
+- Chuyển thanh điều hướng chính trên desktop sang sidebar bên trái có thể thu gọn/mở rộng (`DeskShell.tsx`, lưu trạng thái vào `localStorage`), tích hợp nút tìm nhanh `Ctrl+G`, badge số đơn chưa hoàn tất trên mục **Đơn hàng**, thẻ **Đơn ưu tiên** và cụm chuyển chế độ Sáng/Tối + nút Hoạt động ở cuối sidebar; giữ nguyên topbar gọn và bottom navigation trên mobile.
+- Thiết kế lại toàn bộ giao diện web `frontend/` theo hệ thống thiết kế Notion warm-paper (`#f6f5f4` nền giấy ấm, `#ffffff` thẻ nội dung bo `12px` viền mảnh `rgba(0,0,0,0.08)`, `#0075de` nút hành động chính, `#e6f3fe` nút phụ, thẻ nhấn `#02093a` & `#ffb110`): làm mới thanh điều hướng cố định `64px` (`DeskShell.tsx`), nhãn trạng thái dạng pill (`StatusLabel.tsx`), bảng điều khiển đơn hàng tương tác kèm lọc/tìm kiếm trực tiếp và thẻ Avg U (`DashboardView.tsx`, `OrderRow.tsx`, `OrdersView.tsx`, `OrderFileList.tsx`), cây thư mục chọn nhiều tệp và khu vực cấu hình/sơ đồ (`NestingView.tsx`, `CutPlanView.tsx`, `CutSettings.tsx`, `CutResult.tsx`, `MarkerEditor.tsx`), và không gian tách rập từ ảnh kèm thanh trạng thái Formcut & hướng dẫn 3 bước gợi ý mảnh tương tự (`DigitizerView.tsx`).
+- Tối ưu hiệu năng giao diện web: chỉ nạp từng màn hình khi người dùng mở lần đầu (`DeskShell.tsx`), chỉ đồng bộ nền `/api/db-tree` khi đang mở tab **Xếp vải** và đổi `buildFolderTree` sang tra cứu O(N) (`NestingView.tsx`), đổi `buildOrders` từ O(N²) sang O(N) (`orderRecords.ts`), gom cập nhật trạng thái đồng bộ đơn hàng trong 1 lượt render (`App.tsx`), bỏ `JSON.stringify`/`JSON.parse` trên mỗi lần render và tách bộ đếm thời gian 250ms khỏi toàn bộ `CutPlanView.tsx`, đồng thời memo hóa tọa độ SVG trong `MarkerDrawing.tsx`.
 - Bỏ đơn hàng mẫu và hàm xếp vải giả lập; `mockData.ts` đổi thành `fabricNesting.ts`. Khi bộ giải lỗi, màn hình báo lỗi thay vì hiện kết quả giả lập.
 - Đổi giao diện `frontend/` sang phong cách bảng điều khiển sáng, phẳng: khung bo tròn, sidebar chỉ còn 4 màn hình, thanh trên dạng đường dẫn, font Inter đóng gói sẵn (`@fontsource-variable/inter`) và bộ màu Sáng/Tối mới trong `index.css`; chế độ Sáng là mặc định.
 - Rút gọn `DashboardView.tsx` theo việc người dùng cần làm: số đơn cần xếp, 3 ô trạng thái bấm để lọc và danh sách đơn với một nút hành động (`Xếp vải` hoặc `Xem sơ đồ`); bỏ các thẻ chỉ số cũ.
@@ -26,6 +65,10 @@
 - Tách rập từ ảnh: bỏ người mẫu và bước chọn số đo cơ thể, còn 3 bước; màn hình 3D hiện bốn cỡ S, M, L, XL cạnh nhau, trong đó S, L, XL ước tính theo tỉ lệ từ cỡ M.
 
 ### Added
+- Thêm checkbox chọn nhiều đơn hoặc cả thư mục (`db`, `cutting`, nút `Hết`/`Bỏ`) để chạy lập kế hoạch hàng loạt và hiển thị phần sửa đơn (tên đơn, khách hàng, số lượng từng cỡ, tự lưu khi bấm tính) trực tiếp ngay trên khung tùy chọn của **Kế hoạch cắt** (`CutPlanView.tsx`, `App.tsx`).
+- Thu gọn phần thông tin đơn hàng và cấu hình trong **Kế hoạch cắt** (`CutPlanView.tsx`, `CutSettings.tsx`) vào chung 1 thẻ gọn phía trên: gộp khổ vải, số lượng từng cỡ và nút hành động trên cùng 1 hàng, đổi tùy chọn nhập thủ công sang 5 mục (chiều dài bàn cắt, hướng giác, thời gian tối đa chạy, chọn số bộ tối đa + gợi ý số bộ kèm size trên 1 layer, hoặc chọn số bộ theo size của 1 layer).
+- Tách kết quả trong `CutResult.tsx` thành 2 tab riêng: **Kế hoạch cắt** (bảng kế hoạch, giá trị đề xuất, chỉ tiêu) và **Sơ đồ giác** (trực quan hóa sơ đồ và chỉnh tay).
+- Thêm cột cây thư mục chọn đơn hàng riêng bên trái (`320px`, cuộn dọc độc lập) vào màn hình **Kế hoạch cắt** (`CutPlanView.tsx`, `CutSettings.tsx`) theo cùng định dạng với **Xếp vải**: nhãn `db`, cây thư mục `db / cutting` đóng/mở được, thanh thao tác làm mới, tải tệp/thư mục `.json`, xóa đơn đang chọn, ô lọc nhanh và danh sách đơn hiển thị số mảnh hoặc hiệu suất `%`; cột phải xếp thông tin đơn và cấu hình ở trên, kết quả và mô phỏng 3D ở dưới; tự đồng bộ danh sách khi chuyển sang tab Kế hoạch cắt (`App.tsx`).
 - Thêm **Mô phỏng 3D** trong Kế hoạch cắt (`GarmentSimulation.tsx`, `src/simulation/`): nhận kiểu trang phục (quần, chân váy, áo, túi) từ bộ rập, ráp các mảnh chính rồi mô phỏng vải ngay trên trình duyệt, hiện các cỡ S, M, L, XL cạnh nhau cùng tỉ lệ kèm số đo. Dùng thêm thư viện `three`.
 - Thêm màn hình **Kế hoạch cắt** (`CutPlanView.tsx`, `CutSettings.tsx`, `CutResult.tsx`, `MarkerDrawing.tsx`) theo đề Vòng Chung kết: tải tệp đơn hàng `W`/`order`/`pieces`, tự phối cỡ, chia số lớp và bàn trải, đưa ra các phương án rồi chọn hiệu suất cao nhất, hiện bảng 9 dòng chỉ tiêu, xuất JSON kết quả, hình sơ đồ và báo cáo in được. Chế độ **Một sơ đồ** giác theo số bộ tự nhập hoặc được gợi ý.
 - Thêm chỉnh tay sơ đồ (`MarkerEditor.tsx`): kéo, khóa, xoay, bỏ chi tiết, báo ngay khi thiếu chi tiết hoặc chồng lấn, giác lại phần chưa khóa.

@@ -179,6 +179,23 @@ pub fn staircase_steps(order: &[usize], max_sets: usize) -> Vec<(Vec<usize>, usi
     steps
 }
 
+pub fn size_ladder(order: &[usize], max_sets: usize) -> Vec<Vec<usize>> {
+    let mut counts = vec![0usize; order.len()];
+    let mut ladder = Vec::new();
+    for _ in 0..max_sets {
+        let next = (0..order.len())
+            .filter(|&size| counts[size] < order[size])
+            .min_by(|&a, &b| {
+                let need = |size: usize| order[size] as f64 / (2 * counts[size] + 1) as f64;
+                need(b).total_cmp(&need(a))
+            });
+        let Some(next) = next else { break };
+        counts[next] += 1;
+        ladder.push(counts.clone());
+    }
+    ladder
+}
+
 pub fn split_layers(layers: usize, max_layers: usize) -> Vec<usize> {
     let tables = layers.div_ceil(max_layers.max(1)).max(1);
     let base = layers / tables;
@@ -231,6 +248,18 @@ mod tests {
             }
             assert!(steps.iter().all(|(c, _)| c.iter().sum::<usize>() <= max_sets));
         }
+    }
+
+    #[test]
+    fn ladder_adds_one_set_at_a_time_and_follows_the_order() {
+        let order = [200, 400, 200, 0];
+        let ladder = size_ladder(&order, 8);
+        assert_eq!(ladder.len(), 8);
+        for (index, counts) in ladder.iter().enumerate() {
+            assert_eq!(counts.iter().sum::<usize>(), index + 1);
+        }
+        assert_eq!(ladder[7], vec![2, 4, 2, 0]);
+        assert_eq!(size_ladder(&[1, 2], 9).last(), Some(&vec![1, 2]));
     }
 
     #[test]

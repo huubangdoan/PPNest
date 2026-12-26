@@ -4,7 +4,6 @@ import { CutPlanView } from "./components/CutPlanView";
 import { DashboardView } from "./components/DashboardView";
 import { DeskShell } from "./components/DeskShell";
 import { DigitizerView } from "./components/DigitizerView";
-import { NestingView } from "./components/NestingView";
 import {
   DeleteOrderDialog,
   EditableOrder,
@@ -21,13 +20,10 @@ import {
   saveCutOrder,
   saveOrderDetails,
 } from "./data/cutApi";
-import { fabricTypeOf } from "./data/orderInsights";
 import {
   buildOrders,
-  CompletedNestingRun,
   DbOutputEntry,
   DbTreeEntry,
-  NestingSeed,
 } from "./data/orderRecords";
 import { CutOrderEntry } from "./types/cutting";
 import { OrderItem, WorkspaceId } from "./types/ppnest";
@@ -47,6 +43,14 @@ async function loadDbItems<T>(command: string, url: string): Promise<T[]> {
   if (!response.ok) throw new Error(`${url}: ${response.status}`);
   const payload = (await response.json()) as { items?: T[] };
   return payload.items ?? [];
+}
+
+let pendingOutputs: Promise<DbOutputEntry[]> | null = null;
+
+function loadOutputs() {
+  pendingOutputs ??= loadDbItems<DbOutputEntry>("list_db_outputs", "/api/db-outputs")
+    .finally(() => { pendingOutputs = null; });
+  return pendingOutputs;
 }
 
 async function loadInto<T>(request: Promise<T>, store: (value: T) => void) {
@@ -70,17 +74,17 @@ function toEditable(order: OrderItem): EditableOrder {
 export function App() {
   const [activeWorkspace, setActiveWorkspace] =
     useState<WorkspaceId>("dashboard");
+  const [loading, setLoading] = useState(true);
+  const [syncFailed, setSyncFailed] = useState(false);
   const [treeEntries, setTreeEntries] = useState<DbTreeEntry[]>([]);
   const [outputEntries, setOutputEntries] = useState<DbOutputEntry[]>([]);
   const [cutOrders, setCutOrders] = useState<CutOrderEntry[]>([]);
   const [orderDetails, setOrderDetails] = useState<
     Record<string, OrderDetails>
   >({});
-  const [sessionRuns, setSessionRuns] = useState<CompletedNestingRun[]>([]);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
   const [activeCutOrderId, setActiveCutOrderId] = useState<string | null>(null);
-  const [nestingSeed, setNestingSeed] = useState<NestingSeed | null>(null);
   const [editing, setEditing] = useState<EditableOrder | null>(null);
   const [deleting, setDeleting] = useState<OrderItem | null>(null);
   const [deletedOrder, setDeletedOrder] = useState<DeletedOrder | null>(null);
@@ -91,11 +95,11 @@ export function App() {
       buildOrders(
         treeEntries,
         outputEntries,
-        sessionRuns,
+        [],
         cutOrders,
         orderDetails
       ),
-    [treeEntries, outputEntries, sessionRuns, cutOrders, orderDetails]
+    [treeEntries, outputEntries, cutOrders, orderDetails]
   );
 
   const syncCutOrders = useCallback(
@@ -104,25 +108,27 @@ export function App() {
   );
 
   const syncOrders = useCallback(async () => {
-    await Promise.all([
-      loadInto(
-        loadDbItems<DbTreeEntry>("list_db_tree", "/api/db-tree"),
-        setTreeEntries
-      ),
-      loadInto(
-        loadDbItems<DbOutputEntry>("list_db_outputs", "/api/db-outputs"),
-        setOutputEntries
-      ),
-      loadInto(loadOrderDetails(), setOrderDetails),
-      syncCutOrders(),
+    const [tree, outputs, details, cutting] = await Promise.allSettled([
+      loadDbItems<DbTreeEntry>("list_db_tree", "/api/db-tree"),
+      loadOutputs(),
+      loadOrderDetails(),
+      listCutOrders(),
     ]);
-  }, [syncCutOrders]);
+    setLoading(false);
+    setSyncFailed([tree, outputs, details, cutting].some(item => item.status === "rejected"));
+    if (tree.status === "fulfilled") setTreeEntries(tree.value);
+    if (outputs.status === "fulfilled") setOutputEntries(outputs.value);
+    if (details.status === "fulfilled") setOrderDetails(details.value);
+    if (cutting.status === "fulfilled") setCutOrders(cutting.value);
+  }, []);
 
   useEffect(() => {
     if (activeWorkspace === "orders" || activeWorkspace === "dashboard") {
       void syncOrders();
+    } else if (activeWorkspace === "cutting") {
+      void syncCutOrders();
     }
-  }, [activeWorkspace, syncOrders]);
+  }, [activeWorkspace, syncCutOrders, syncOrders]);
 
   useEffect(() => {
     if (!deletedOrder) return;
@@ -139,16 +145,6 @@ export function App() {
     setSelectedOrderId(orderId);
     setSelectedFileName(null);
     setActiveWorkspace("orders");
-  };
-
-  const handleOpenInNesting = (order: OrderItem) => {
-    const unfinished = order.files.filter((file) => file.output === null);
-    setNestingSeed({
-      orderId: order.id,
-      fabricType: fabricTypeOf(order),
-      files: unfinished.length > 0 ? unfinished : order.files,
-    });
-    setActiveWorkspace("nesting");
   };
 
   const saveEditedOrder = async (edited: EditableOrder) => {
@@ -178,7 +174,6 @@ export function App() {
       order.id,
       order.cutting ? "cut" : "files"
     );
-    setSessionRuns((runs) => runs.filter((run) => run.orderId !== order.id));
     setSelectedOrderId((id) => (id === order.id ? null : id));
     setActiveCutOrderId((id) => (id === order.id ? null : id));
     setRestoreError(null);
@@ -219,9 +214,9 @@ export function App() {
           dashboard: (
             <DashboardView
               orders={orders}
+              loading={loading}
               onNavigate={setActiveWorkspace}
               onOpenOrder={handleOpenOrder}
-              onOpenInNesting={handleOpenInNesting}
             />
           ),
           cutting: (
@@ -230,16 +225,7 @@ export function App() {
               activeOrderId={activeCutOrderId}
               onSelectOrder={setActiveCutOrderId}
               onOrdersChanged={syncCutOrders}
-              onEditOrder={withOrder((order) => setEditing(toEditable(order)))}
               onDeleteOrder={withOrder(setDeleting)}
-            />
-          ),
-          nesting: (
-            <NestingView
-              seed={nestingSeed}
-              onNestingCompleted={(runs) =>
-                setSessionRuns((prev) => [...prev, ...runs])
-              }
             />
           ),
           orders: (
@@ -252,7 +238,6 @@ export function App() {
                 else setSelectedOrderId(null);
               }}
               onSelectFile={setSelectedFileName}
-              onOpenInNesting={handleOpenInNesting}
               onEditOrder={(order) => setEditing(toEditable(order))}
               onDeleteOrder={setDeleting}
             />
@@ -260,6 +245,12 @@ export function App() {
           digitizer: <DigitizerView />,
         }}
       />
+      {syncFailed && activeWorkspace === "dashboard" && (
+        <div role="alert" className="fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-3 panel p-3">
+          Một phần dữ liệu chưa tải được.
+          <button type="button" className="pill pill-ghost" onClick={() => void syncOrders()}>Thử lại</button>
+        </div>
+      )}
       {editing && (
         <EditOrderDialog
           target={editing}
@@ -278,7 +269,7 @@ export function App() {
       {deletedOrder && (
         <div
           role="status"
-          className="fixed inset-x-4 bottom-20 z-40 mx-auto flex w-fit max-w-full items-center gap-4 rounded-full bg-[var(--btn-primary-bg)] py-1 pl-5 pr-1 text-[var(--btn-primary-text)] md:bottom-6"
+          className="relative overflow-hidden fixed inset-x-4 bottom-20 z-40 mx-auto flex w-fit max-w-full items-center gap-4 rounded-full bg-[var(--bg-dark-card)] py-1.5 pl-5 pr-2 text-white md:bottom-6"
         >
           <span className="min-w-0 break-words">
             {restoreError ?? `Đã xóa đơn ${deletedOrder.title}`}
@@ -290,6 +281,12 @@ export function App() {
           >
             Hoàn tác
           </button>
+          <span
+            key={deletedOrder.restoreToken}
+            aria-hidden="true"
+            style={{ animation: `toast-drain ${UNDO_VISIBLE_MS}ms linear forwards` }}
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-white/75"
+          />
         </div>
       )}
     </>

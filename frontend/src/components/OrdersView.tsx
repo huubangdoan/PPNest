@@ -1,5 +1,5 @@
 import { MouseEvent, useState } from "react";
-import { ArrowLeft, Layers, Pencil, Search, Trash2 } from "lucide-react";
+import { ArrowLeft, LayoutGrid, List, Pencil, Search, Trash2 } from "lucide-react";
 import {
   activitiesOf,
   fabricTypeOf,
@@ -13,6 +13,7 @@ import {
 import { OrderItem, OrderStatus, PlacedPiece } from "../types/ppnest";
 import { StatusLabel } from "./StatusLabel";
 import { OrderFileList } from "./OrderFileList";
+import { TabCapsule } from "./TabCapsule";
 
 interface OrdersViewProps {
   orders: OrderItem[];
@@ -20,13 +21,31 @@ interface OrdersViewProps {
   selectedFileName: string | null;
   onSelectOrder: (orderId: string | null) => void;
   onSelectFile: (fileName: string) => void;
-  onOpenInNesting: (order: OrderItem) => void;
   onEditOrder: (order: OrderItem) => void;
   onDeleteOrder: (order: OrderItem) => void;
 }
 
 const ICON_BUTTON_CLASS =
-  "flex h-11 w-11 items-center justify-center rounded-full hover:bg-[var(--bg-canvas)] cursor-pointer";
+  "flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer transition-colors duration-200";
+
+function utilizationBarClass(percent: number): string {
+  if (percent >= 80) return "bg-ppj-navy";
+  if (percent >= 65) return "bg-amber-500";
+  return "bg-ppj-red";
+}
+
+function StripedSwatch() {
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-block w-3.5 h-3.5 rounded-xs border border-[var(--border-strong)] shrink-0 align-middle mr-1.5"
+      style={{
+        backgroundImage:
+          "repeating-linear-gradient(0deg, var(--text-nav-muted) 0 2px, transparent 2px 5px)",
+      }}
+    />
+  );
+}
 
 export function OrdersView({
   orders,
@@ -34,12 +53,12 @@ export function OrdersView({
   selectedFileName,
   onSelectOrder,
   onSelectFile,
-  onOpenInNesting,
   onEditOrder,
   onDeleteOrder,
 }: OrdersViewProps) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<OrderStatus | "all">("all");
+  const [viewMode, setViewMode] = useState<"table" | "cards">("table");
   const [hoveredPiece, setHoveredPiece] = useState<PlacedPiece | null>(null);
   const [hoverPos, setHoverPos] = useState<{
     x: number;
@@ -59,7 +78,17 @@ export function OrdersView({
     const sheet = activeFile?.output ?? null;
     const details = [
       { label: "Khách hàng", value: activeOrder.customer },
-      { label: "Loại vải", value: summary.fabricLabel ?? "Chưa chọn" },
+      {
+        label: "Loại vải",
+        value: summary.fabricLabel ? (
+          <span className="inline-flex items-center">
+            {isStriped && <StripedSwatch />}
+            {summary.fabricLabel}
+          </span>
+        ) : (
+          "Chưa chọn"
+        ),
+      },
       {
         label: "Tệp đã xếp",
         value: `${summary.nestedFileCount}/${summary.fileCount} tệp`,
@@ -68,32 +97,33 @@ export function OrdersView({
     ];
 
     return (
-      <div className="p-4 sm:p-6 space-y-1">
+      <div className="notion-container p-4 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
               type="button"
+              aria-label="Quay lại danh sách đơn hàng"
               onClick={() => onSelectOrder(null)}
-              className="p-1.5 rounded-full bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
+              className="w-9 h-9 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] flex items-center justify-center cursor-pointer transition-colors duration-200"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-medium text-[var(--text-primary)]">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
                   {activeOrder.title}
                 </h1>
                 <StatusLabel status={summary.status} />
               </div>
               {activeOrder.id !== activeOrder.title && (
-                <p className="text-sm text-[var(--text-primary)] mt-0.5">
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                   {activeOrder.id}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => onEditOrder(activeOrder)}
@@ -108,33 +138,34 @@ export function OrdersView({
             >
               Xóa đơn
             </button>
-            <button
-              type="button"
-              onClick={() => onOpenInNesting(activeOrder)}
-              className="pill pill-primary"
-            >
-              <Layers className="w-3.5 h-3.5" />
-              Mở vào Xếp vải
-            </button>
           </div>
         </div>
 
-        <section className="panel p-5 flex flex-wrap items-center gap-x-10 gap-y-5">
-          <div>
-            <span className="block text-sm text-[var(--text-secondary)]">
-              Avg U của đơn
+        <section className="panel p-5 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <div className="w-44 shrink-0">
+            <span className="text-xs font-medium text-[var(--text-secondary)]">
+              Avg U của đơn hàng
             </span>
-            <strong className="block text-display font-medium tabular-nums text-[var(--text-primary)]">
+            <strong className="mt-1 block text-3xl font-semibold tabular-nums text-[var(--btn-primary-bg)] dark:text-[var(--text-primary)]">
               {formatPercent(summary.averageUtilization)}
             </strong>
+            <div className="mt-2 h-1.5 w-full rounded-full bg-[var(--track)] overflow-hidden">
+              <div
+                style={{
+                  width: `${Math.min(100, summary.averageUtilization ?? 0)}%`,
+                }}
+                className="h-full rounded-full bg-ppj-navy"
+              />
+            </div>
           </div>
+
           <dl className="grid flex-1 basis-72 grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
             {details.map((detail) => (
               <div key={detail.label}>
-                <dt className="text-sm text-[var(--text-secondary)]">
+                <dt className="text-xs text-[var(--text-secondary)]">
                   {detail.label}
                 </dt>
-                <dd className="mt-0.5 break-words font-medium">
+                <dd className="mt-1 break-words text-sm sm:text-base font-semibold text-[var(--text-primary)]">
                   {detail.value}
                 </dd>
               </div>
@@ -142,35 +173,38 @@ export function OrdersView({
           </dl>
         </section>
 
-        <section className="panel p-5">
-          <h2 className="mb-2 text-sm font-medium">Các tệp trong đơn</h2>
-          <div className="-mx-3 max-h-80 overflow-y-auto">
-            <OrderFileList
-              files={activeOrder.files}
-              selectedFileName={activeFile?.name}
-              onSelectFile={onSelectFile}
-            />
-          </div>
-        </section>
-
-        <section className="panel overflow-hidden">
-          <div className="px-5 pt-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="min-w-0 break-words text-sm font-medium">
-              Sơ đồ {activeFile?.name}
+        <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-4 items-start">
+          <section className="panel p-4">
+            <h2 className="mb-2.5 text-sm font-semibold text-[var(--text-primary)]">
+              Các tệp trong đơn ({activeOrder.files.length})
             </h2>
-            {sheet && (
-              <span className="text-sm text-[var(--text-secondary)]">
-                U của tệp {formatPercent(sheet.utilizationPercent)},{" "}
-                {sheet.totalPiecesPlaced} mảnh
-              </span>
+            <div className="-mx-1 max-h-[420px] overflow-y-auto px-1">
+              <OrderFileList
+                files={activeOrder.files}
+                selectedFileName={activeFile?.name}
+                onSelectFile={onSelectFile}
+              />
+            </div>
+          </section>
+
+          <section className="panel overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
+              <h2 className="min-w-0 break-words text-sm font-semibold">
+                Sơ đồ {activeFile?.name}
+              </h2>
+              {sheet && (
+                <span className="tag-pill bg-[var(--btn-ghost-bg)] text-[var(--btn-ghost-text)] tabular-nums">
+                  U {formatPercent(sheet.utilizationPercent)} ·{" "}
+                  {sheet.totalPiecesPlaced} mảnh
+                </span>
+              )}
+            </div>
+            {!sheet && (
+              <p className="p-10 text-center text-sm text-[var(--text-secondary)]">
+                Tệp này chưa có sơ đồ cắt.
+              </p>
             )}
-          </div>
-          {!sheet && (
-            <p className="p-8 text-center text-sm text-[var(--text-secondary)]">
-              Tệp này chưa xếp vải.
-            </p>
-          )}
-          {sheet && (
+            {sheet && (
             <div
               className="p-4 relative overflow-hidden"
               onMouseMove={(e: MouseEvent<HTMLDivElement>) => {
@@ -187,7 +221,7 @@ export function OrdersView({
                 viewBox="0 0 6000 1500"
                 preserveAspectRatio="xMidYMid meet"
                 style={{ backgroundColor: "var(--svg-bg)" }}
-                className="w-full h-auto block"
+                className="w-full h-auto block rounded-lg border border-[var(--border-hairline)]"
               >
                 <defs>
                   <pattern
@@ -215,7 +249,7 @@ export function OrdersView({
                         y1="0"
                         x2="80"
                         y2="0"
-                        stroke="rgba(56,189,248,0.18)"
+                        stroke="rgba(0,117,222,0.18)"
                         strokeWidth="6"
                       />
                     </pattern>
@@ -274,8 +308,8 @@ export function OrdersView({
                       <polygon
                         points={pointsAttr}
                         fill={piece.color}
-                        fillOpacity={isHovered ? 0.52 : 0.3}
-                        stroke={isHovered ? "#38bdf8" : piece.color}
+                        fillOpacity={isHovered ? 0.56 : 0.32}
+                        stroke={isHovered ? "var(--text-primary)" : piece.color}
                         strokeWidth={isHovered ? 11 : 7}
                       />
                     </g>
@@ -296,44 +330,46 @@ export function OrdersView({
                           top: `${Math.max(8, hoverPos.y - 44)}px`,
                         }
                   }
-                  className="pointer-events-none absolute z-20 flex flex-wrap items-center gap-3 px-3 py-1.5 rounded-full bg-[var(--bg-surface)]/95 backdrop-blur-xs text-sm text-[var(--text-primary)] whitespace-nowrap"
+                  className="pointer-events-none absolute z-20 flex flex-wrap items-center gap-3 px-3.5 py-1.5 rounded-full bg-[var(--bg-dark-card)] text-xs text-white whitespace-nowrap"
                 >
-                  <span className="font-medium text-[var(--text-primary)]">
-                    {hoveredPiece.name}
-                  </span>
-                  <span className="text-[var(--text-secondary)]">
+                  <span className="font-semibold">{hoveredPiece.name}</span>
+                  <span className="text-white/80">
                     {(hoveredPiece.width / 10).toFixed(1)} ×{" "}
                     {(hoveredPiece.height / 10).toFixed(1)} cm
                   </span>
-                  <span className="text-[var(--text-secondary)]">
+                  <span className="text-white font-semibold">
                     {hoveredPiece.areaCm2} cm²
                   </span>
                 </div>
               )}
             </div>
           )}
-        </section>
+          </section>
+        </div>
 
-        <section className="panel p-5 space-y-3">
-          <h2 className="text-sm font-medium text-[var(--text-primary)]">
-            Hoạt động
-          </h2>
-          <div className="space-y-2.5">
+        <details className="panel p-4">
+          <summary className="cursor-pointer text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+            Lịch sử hoạt động ({activitiesOf(activeOrder).length})
+          </summary>
+          <div className="mt-3 pt-3 border-t border-[var(--border-hairline)] space-y-2">
             {activitiesOf(activeOrder).map((activity) => (
               <div
                 key={`${activity.timeMs}-${activity.action}`}
                 className="flex flex-wrap items-baseline gap-x-3 text-sm"
               >
-                <span className="tabular-nums text-[var(--text-secondary)]">
+                <span className="tabular-nums text-xs text-[var(--text-secondary)]">
                   {formatDateTime(activity.timeMs)}
                 </span>
-                <span>
-                  {activity.action} ({activity.actor})
+                <span className="text-[var(--text-body)]">
+                  <strong className="font-medium text-[var(--text-primary)]">
+                    {activity.action}
+                  </strong>{" "}
+                  ({activity.actor})
                 </span>
               </div>
             ))}
           </div>
-        </section>
+        </details>
       </div>
     );
   }
@@ -351,7 +387,7 @@ export function OrdersView({
   });
 
   const renderActions = (order: OrderItem) => (
-    <div className="flex justify-end">
+    <div className="flex justify-end gap-1">
       <button
         type="button"
         aria-label={`Sửa đơn ${order.title}`}
@@ -380,111 +416,285 @@ export function OrdersView({
   );
 
   return (
-    <div className="p-4 sm:p-6 space-y-1">
-      <div className="panel p-3 flex flex-wrap items-center gap-2.5 sm:gap-3">
-        <div className="relative flex-1 min-w-[180px]">
-          <Search className="w-3.5 h-3.5 text-[var(--text-secondary)] absolute left-3 top-1/2 -translate-y-1/2" />
+    <div className="notion-container p-4 sm:p-6 space-y-4">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="workspace-heading">Quản lý đơn hàng</h1>
+        <span className="text-[var(--text-secondary)]">{orders.length} đơn hàng</span>
+      </header>
+      <div className="panel p-3.5 flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-[200px]">
+          <Search className="w-4 h-4 text-[var(--text-secondary)] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Tìm theo tên đơn hoặc khách hàng"
-            className="w-full pl-8 pr-3 py-1.5 rounded-full bg-[var(--bg-elevated)] text-sm text-[var(--text-primary)]"
+            aria-label="Tìm theo tên đơn hoặc khách hàng"
+            placeholder="Tìm theo tên đơn hoặc khách hàng..."
+            className="field !pl-9 !min-h-9"
           />
         </div>
 
-        <select
+        <TabCapsule<"all" | OrderStatus>
+          ariaLabel="Lọc theo trạng thái đơn hàng"
           value={statusFilter}
-          onChange={(e) =>
-            setStatusFilter(e.target.value as OrderStatus | "all")
-          }
-          className="w-full sm:w-auto px-3 py-1.5 rounded-full bg-[var(--bg-elevated)] text-sm text-[var(--text-primary)]"
-        >
-          <option value="all">Tất cả trạng thái</option>
-          {ORDER_STATUSES.map((status) => (
-            <option key={status} value={status}>
-              {ORDER_STATUS_LABELS[status]}
-            </option>
-          ))}
-        </select>
+          onChange={setStatusFilter}
+          buttonClassName="px-3 py-1.5 rounded-lg text-xs font-medium"
+          inactiveTextClassName="text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]/70 hover:text-[var(--text-primary)]"
+          options={[
+            { value: "all", label: "Tất cả" },
+            ...ORDER_STATUSES.map((status) => ({
+              value: status,
+              label: ORDER_STATUS_LABELS[status],
+            })),
+          ]}
+        />
+
+        <span className="tag-pill bg-[var(--bg-elevated)] text-[var(--text-secondary)] tabular-nums shrink-0">
+          {filtered.length}/{orders.length} đơn
+        </span>
+
+        <TabCapsule<"table" | "cards">
+          ariaLabel="Chế độ hiển thị"
+          value={viewMode}
+          onChange={setViewMode}
+          className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-0.5 shrink-0"
+          buttonClassName="px-2.5 py-1 rounded-md text-xs font-medium"
+          pillClassName="rounded-md bg-[var(--bg-surface)] border border-[var(--border-hairline)]"
+          activeTextClassName="text-[var(--text-primary)]"
+          inactiveTextClassName="text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          options={[
+            {
+              value: "table",
+              title: "Xem dạng bảng",
+              label: (
+                <>
+                  <List className="w-3.5 h-3.5" />
+                  Bảng
+                </>
+              ),
+            },
+            {
+              value: "cards",
+              title: "Xem dạng thẻ",
+              label: (
+                <>
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                  Thẻ
+                </>
+              ),
+            },
+          ]}
+        />
       </div>
 
-      <div className="panel overflow-hidden">
-        <div className="md:hidden">
+      {viewMode === "cards" ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((order) => {
             const summary = summarizeOrder(order);
+            const previewSheet =
+              order.files.find((file) => file.output !== null)?.output ?? null;
+            const isStriped = fabricTypeOf(order) === "striped";
+            const utilization = summary.averageUtilization;
             return (
-              <div key={order.id} className="p-3">
-                <button
-                  type="button"
-                  onClick={() => onSelectOrder(order.id)}
-                  className="w-full space-y-1.5 text-left text-sm cursor-pointer"
-                >
-                  <span className="flex items-center justify-between gap-2">
-                    <span className="min-w-0 truncate text-base font-medium">
-                      {order.title}
-                    </span>
+              <article
+                key={order.id}
+                onClick={() => onSelectOrder(order.id)}
+                className="panel overflow-hidden cursor-pointer hover:border-[var(--border-strong)] transition-colors flex flex-col"
+              >
+                <div className="h-28 bg-cutting-grid border-b border-[var(--border-hairline)] p-2.5 flex items-center justify-center">
+                  {previewSheet ? (
+                    <svg
+                      viewBox="0 0 6000 1500"
+                      preserveAspectRatio="xMidYMid meet"
+                      aria-hidden="true"
+                      className="w-full h-full rounded border border-[var(--border-hairline)] bg-[var(--svg-bg)]"
+                    >
+                      {previewSheet.visualPlacements.map((piece) => (
+                        <polygon
+                          key={piece.id}
+                          points={piece.polygon
+                            .map((p) => `${p.x},${p.y}`)
+                            .join(" ")}
+                          fill={piece.color}
+                          fillOpacity={0.45}
+                          stroke={piece.color}
+                          strokeWidth={10}
+                        />
+                      ))}
+                    </svg>
+                  ) : (
+                    <div className="flex flex-wrap items-center justify-center gap-1.5 px-2">
+                      {summary.facts.map((fact) => (
+                        <span
+                          key={fact}
+                          className="tag-pill bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-secondary)] !py-0.5 !px-2"
+                        >
+                          {fact}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="p-4 flex-1 flex flex-col gap-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                        <button type="button" className="hover:text-[var(--brand)]">{order.title}</button>
+                      </h3>
+                      <p className="text-xs text-[var(--text-secondary)] truncate mt-0.5 inline-flex items-center">
+                        {isStriped && <StripedSwatch />}
+                        {order.customer || summary.progressLabel}
+                      </p>
+                    </div>
                     <StatusLabel status={summary.status} />
-                  </span>
-                  <span className="flex items-center justify-between gap-2 text-[var(--text-secondary)]">
-                    <span className="min-w-0">{summary.progressLabel}</span>
-                    <strong className="text-base font-medium tabular-nums text-[var(--text-primary)]">
-                      {formatPercent(summary.averageUtilization)}
-                    </strong>
-                  </span>
-                </button>
-                {renderActions(order)}
-              </div>
+                  </div>
+                  <div className="mt-auto space-y-1.5">
+                    <div className="flex items-baseline justify-between text-xs">
+                      <span className="text-[var(--text-secondary)]">
+                        {summary.progressLabel}
+                      </span>
+                      <strong className="text-sm font-semibold tabular-nums text-[var(--text-primary)]">
+                        {formatPercent(utilization)}
+                      </strong>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-[var(--track)] overflow-hidden">
+                      <div
+                        style={{ width: `${Math.min(100, utilization ?? 0)}%` }}
+                        className={`h-full rounded-full transition-all duration-300 ${
+                          utilization === null
+                            ? "bg-transparent"
+                            : utilizationBarClass(utilization)
+                        }`}
+                      />
+                    </div>
+                  </div>
+                  <div className="pt-1 border-t border-[var(--border-hairline)] -mx-4 px-3 -mb-2 flex justify-end">
+                    {renderActions(order)}
+                  </div>
+                </div>
+              </article>
             );
           })}
           {filtered.length === 0 && (
-            <div className="py-8 text-center text-[var(--text-secondary)] text-sm">
+            <div className="sm:col-span-2 lg:col-span-3 panel bg-cutting-grid py-10 text-center text-[var(--text-secondary)] text-sm">
               Không có đơn hàng nào khớp bộ lọc.
             </div>
           )}
         </div>
-        <div className="hidden md:block overflow-x-auto">
+      ) : (
+      <div className="panel overflow-hidden">
+        <div className="lg:hidden divide-y divide-[var(--border-hairline)]">
+          {filtered.map((order) => {
+            const summary = summarizeOrder(order);
+            const utilization = summary.averageUtilization;
+            return (
+              <div key={order.id} className="p-4">
+                <button
+                  type="button"
+                  onClick={() => onSelectOrder(order.id)}
+                  className="w-full space-y-2 text-left text-sm cursor-pointer"
+                >
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 truncate text-base font-semibold">
+                      {order.title}
+                    </span>
+                    <StatusLabel status={summary.status} />
+                  </span>
+                  <span className="flex items-center justify-between gap-2 text-[var(--text-body)]">
+                    <span className="min-w-0">{summary.progressLabel}</span>
+                    <span className="flex items-center gap-2 shrink-0">
+                      <span className="block h-1.5 w-16 rounded-full bg-[var(--track)] overflow-hidden">
+                        <span
+                          style={{ width: `${Math.min(100, utilization ?? 0)}%` }}
+                          className={`block h-full rounded-full ${
+                            utilization === null
+                              ? "bg-transparent"
+                              : utilizationBarClass(utilization)
+                          }`}
+                        />
+                      </span>
+                      <strong className="text-base font-semibold tabular-nums text-[var(--text-primary)]">
+                        {formatPercent(utilization)}
+                      </strong>
+                    </span>
+                  </span>
+                </button>
+                <div className="mt-2">{renderActions(order)}</div>
+              </div>
+            );
+          })}
+          {filtered.length === 0 && (
+            <div className="py-10 text-center text-[var(--text-secondary)] text-sm">
+              Không có đơn hàng nào khớp bộ lọc.
+            </div>
+          )}
+        </div>
+        <div className="hidden lg:block overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="text-[var(--text-secondary)]">
-                <th className="py-2.5 px-4 font-medium">Tên đơn</th>
-                <th className="py-2.5 px-4 font-medium">Khách hàng</th>
-                <th className="py-2.5 px-4 font-medium">Chi tiết</th>
-                <th className="py-2.5 px-4 font-medium">Tiến độ</th>
-                <th className="py-2.5 px-4 font-medium">Hiệu suất đơn</th>
-                <th className="py-2.5 px-4 font-medium">Trạng thái</th>
-                <th className="py-2.5 px-4 font-medium">
+              <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/60 text-xs uppercase tracking-wider text-[var(--text-secondary)]">
+                <th className="py-3 px-4 font-medium">Tên đơn</th>
+                <th className="py-3 px-4 font-medium">Khách hàng</th>
+                <th className="py-3 px-4 font-medium">Chi tiết</th>
+                <th className="py-3 px-4 font-medium">Tiến độ</th>
+                <th className="py-3 px-4 font-medium">Hiệu suất đơn</th>
+                <th className="py-3 px-4 font-medium">Trạng thái</th>
+                <th className="py-3 px-4 font-medium">
                   <span className="sr-only">Sửa hoặc xóa</span>
                 </th>
               </tr>
             </thead>
-            <tbody className="">
+            <tbody className="divide-y divide-[var(--border-hairline)]">
               {filtered.map((order) => {
                 const summary = summarizeOrder(order);
+                const utilization = summary.averageUtilization;
+                const isStriped = fabricTypeOf(order) === "striped";
                 return (
                   <tr
                     key={order.id}
                     onClick={() => onSelectOrder(order.id)}
-                    className="hover:bg-[var(--bg-elevated)] cursor-pointer"
+                    className="hover:bg-[var(--bg-canvas)]/70 cursor-pointer transition-colors duration-150"
                   >
-                    <td className="py-3 px-4 font-medium text-[var(--text-primary)]">
-                      {order.title}
+                    <td className="py-3.5 px-4 font-semibold text-[var(--text-primary)]">
+                      <button type="button" className="text-left hover:text-[var(--brand)]" onClick={event => {
+                        event.stopPropagation();
+                        onSelectOrder(order.id);
+                      }}>
+                        {order.title}
+                      </button>
                     </td>
-                    <td className="py-3 px-4 text-[var(--text-secondary)]">
-                      {order.customer}
+                    <td className="py-3.5 px-4 text-[var(--text-body)]">
+                      {order.customer || "—"}
                     </td>
-                    <td className="py-3 px-4 text-[var(--text-secondary)]">
-                      {summary.facts.join(", ")}
+                    <td className="py-3.5 px-4 text-[var(--text-body)]">
+                      <span className="inline-flex items-center">
+                        {isStriped && <StripedSwatch />}
+                        {summary.facts.join(", ")}
+                      </span>
                     </td>
-                    <td className="py-3 px-4 text-[var(--text-secondary)]">
+                    <td className="py-3.5 px-4 text-[var(--text-body)]">
                       {summary.progressLabel}
                     </td>
-                    <td className="py-3 px-4 text-xl font-medium tabular-nums text-[var(--text-primary)]">
-                      {formatPercent(summary.averageUtilization)}
+                    <td className="py-3.5 px-4">
+                      <div className="space-y-1">
+                        <span className="block text-base font-semibold tabular-nums text-[var(--text-primary)]">
+                          {formatPercent(utilization)}
+                        </span>
+                        <div className="h-1.5 w-20 rounded-full bg-[var(--track)] overflow-hidden">
+                          <div
+                            style={{ width: `${Math.min(100, utilization ?? 0)}%` }}
+                            className={`h-full rounded-full transition-all duration-300 ${
+                              utilization === null
+                                ? "bg-transparent"
+                                : utilizationBarClass(utilization)
+                            }`}
+                          />
+                        </div>
+                      </div>
                     </td>
-                    <td className="py-3 px-4">
+                    <td className="py-3.5 px-4">
                       <StatusLabel status={summary.status} />
                     </td>
-                    <td className="py-1 px-4">{renderActions(order)}</td>
+                    <td className="py-2 px-4">{renderActions(order)}</td>
                   </tr>
                 );
               })}
@@ -492,7 +702,7 @@ export function OrdersView({
                 <tr>
                   <td
                     colSpan={7}
-                    className="py-8 text-center text-[var(--text-secondary)] text-sm"
+                    className="py-10 text-center text-[var(--text-secondary)] text-sm"
                   >
                     Không có đơn hàng nào khớp bộ lọc.
                   </td>
@@ -502,6 +712,7 @@ export function OrdersView({
           </table>
         </div>
       </div>
+      )}
     </div>
   );
 }
