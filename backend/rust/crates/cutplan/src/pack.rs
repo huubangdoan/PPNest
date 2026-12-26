@@ -199,7 +199,7 @@ pub fn pack(
         cfg.expl_cfg.separator_config,
     );
     let steps = [(0.02, Some(1)), (0.005, Some(2)), (0.001, None)];
-    for &(step, fails) in &steps[if warm.is_some() { 2 } else { 0 }..] {
+    for &(step, fails) in &steps[if warm.is_some() { 1 } else { 0 }..] {
         let until = Until(start + budget.mul_f64(0.8));
         if until.kill() {
             break;

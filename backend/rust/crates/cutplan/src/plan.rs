@@ -47,15 +47,18 @@ impl Search<'_> {
         if left == 1 {
             let g = rest.iter().fold(0, |a, &b| gcd(a, b));
             for p in (1..=g.min(cap)).filter(|p| g % p == 0 && total / p <= self.max_sets) {
+                if plies + p + 2 * (now.len() + 1) > bound {
+                    break;
+                }
                 let r: Ratio = rest.iter().map(|v| v / p).collect();
-                if plies + p + 2 * (now.len() + 1) <= bound && (self.allowed)(&r) {
+                if (self.allowed)(&r) {
                     let mut m = now.clone();
                     m.push((r, p));
                     let plan = Plan { markers: m };
                     self.best = self.best.min(plan.cost());
                     self.found.push(plan);
+                    break;
                 }
-                break;
             }
             return;
         }
@@ -156,17 +159,23 @@ pub fn plans(
             r[k] = n;
             r
         };
-        let Some(n) = (1..=max_sets.min(q)).rev().find(|&n| allowed(&one(n))) else {
-            return Vec::new();
+        let Some(n) = (1..=max_sets.min(q))
+            .rev()
+            .find(|&n| allowed(&one(n)) && (q % n == 0 || allowed(&one(q % n))))
+        else {
+            simple.clear();
+            break;
         };
         simple.push((one(n), q / n));
         if q % n > 0 {
             simple.push((one(q % n), 1));
         }
     }
-    let simple = Plan { markers: simple };
-    s.best = simple.cost();
-    s.found.push(simple);
+    if !simple.is_empty() {
+        let simple = Plan { markers: simple };
+        s.best = simple.cost();
+        s.found.push(simple);
+    }
     for m in 1..=4 {
         s.end = Instant::now() + limit / 4;
         s.over = false;
@@ -203,6 +212,24 @@ pub fn plans(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn last_marker_tries_more_layers_when_the_first_ratio_does_not_fit() {
+        let mut search = Search {
+            ratios: Vec::new(),
+            allowed: &|ratio| ratio.iter().sum::<usize>() <= 6,
+            max_sets: 12,
+            best: 10,
+            slack: 0,
+            end: Instant::now(),
+            found: Vec::new(),
+            ticks: 0,
+            over: false,
+        };
+        search.go(&[6, 6], 1, 6, 0, &mut Vec::new());
+        assert_eq!(search.found.len(), 1);
+        assert_eq!(search.found[0].markers, vec![(vec![3, 3], 2)]);
+    }
+
     fn right(want: &[usize], p: &Plan, max: usize) {
         for (k, q) in want.iter().enumerate() {
             assert_eq!(p.markers.iter().map(|(r, n)| r[k] * n).sum::<usize>(), *q);
@@ -213,6 +240,31 @@ mod tests {
                 .all(|(r, n)| *n > 0 && r.iter().sum::<usize>() <= max)
         );
     }
+    #[test]
+    fn single_size_fallback_skips_rejected_remainders() {
+        let found = plans(&[7], 3, &|r| r[0] != 1, Duration::from_millis(100));
+        assert!(!found.is_empty());
+        assert!(
+            found
+                .iter()
+                .flat_map(|p| &p.markers)
+                .all(|(r, _)| r[0] != 1)
+        );
+    }
+
+    #[test]
+    fn rejected_single_sizes_do_not_exclude_mixed_plans() {
+        let allowed = |r: &[usize]| r[0] == r[1];
+        let found = plans(&[3, 3], 4, &allowed, Duration::from_millis(100));
+        assert!(!found.is_empty());
+        assert!(
+            found
+                .iter()
+                .flat_map(|p| &p.markers)
+                .all(|(r, _)| allowed(r))
+        );
+    }
+
     #[test]
     fn every_plan_makes_exactly_the_order() {
         for want in [

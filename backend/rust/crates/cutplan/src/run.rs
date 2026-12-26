@@ -222,7 +222,9 @@ pub fn solve(order: &Order, o: &Opts, t0: Instant, progress: Progress) -> Result
                 })
                 .cloned(),
         );
-        if good.len() >= 3 || (!good.is_empty() && round >= 4) {
+        if good.len() >= 3
+            || (!good.is_empty() && (round >= 4 || t0.elapsed().as_secs_f64() >= o.time * 0.5))
+        {
             chosen = good;
             break;
         }

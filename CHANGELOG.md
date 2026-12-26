@@ -1,5 +1,17 @@
 # CHANGELOG.md — PPNest
 
+## 2026-12-27 · Nâng mục tiêu hiệu suất lên 91%
+
+- Dùng chung mốc 91% trong báo cáo và khi phân bổ lượt tìm kiếm nền của giac90. Khi đã đạt mục tiêu, diện tích cần tiết kiệm bằng 0.
+- Kiểm tra ba trường hợp dưới, bằng và trên mục tiêu. Đơn 282626 cần dùng tối đa khoảng 660,796 m cho từng hướng vải.
+
+## 2026-12-27 · Tìm tỷ lệ giác vừa bàn và tinh chỉnh sơ đồ
+
+- Rust tiếp tục thử thêm lớp nếu tỷ lệ cuối vượt giới hạn. Kiểm tra cả phần dư và tiếp tục tìm phương án phối cỡ khi không thể tách từng cỡ.
+- Dừng khảo sát sau vòng đã dùng ít nhất nửa ngân sách tìm phương án tốt nhất nếu có phương án vừa bàn. Thử co 0,5% trước 0,1% khi tinh chỉnh sơ đồ có sẵn. Cập nhật CLI Windows và bổ sung ba kiểm thử hồi quy.
+- Đo từng hướng một lượt bằng 6 luồng, bàn 8.000 mm, tối đa 80 lớp, khe 0 mm. Tính trên toàn đơn theo số lớp và kiểm tra bằng evaluatePlans. Máy có chạy tác vụ khác trong khi đo.
+- Đơn 282626 (60 giây) đạt 86,33% một chiều và 88,08% theo bộ, trước đó là 83,45% và 85,83%. Đơn dev3-105-pcs (20 giây) đạt 92,78% và 94,64%. Bộ giải tự do giac90 giữ nguyên, lần lượt đạt 87,33% và 95,13%.
+
 ## 2026-12-26 · Phân tích vải thừa
 
 - Thêm tab phân tích cho cả đơn và một sơ đồ. Tính diện tích thừa, chiều dài quy đổi và tỷ lệ thừa theo số lớp thực tế.
