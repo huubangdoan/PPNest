@@ -1,5 +1,16 @@
 # CHANGELOG.md — PPNest
 
+## 2026-12-26 · Phân tích vải thừa
+
+- Thêm tab phân tích cho cả đơn và một sơ đồ. Tính diện tích thừa, chiều dài quy đổi và tỷ lệ thừa theo số lớp thực tế.
+- Tô vùng thừa trên sơ đồ, mặc định xem sơ đồ có tổng diện tích thừa lớn nhất. Gợi ý một vùng chữ nhật trống ước tính theo lưới, chưa tính đường cắt.
+
+## 2026-12-26 · Sửa lỗi hợp lệ của phương án cắt
+
+- Đối chiếu số bộ thực tế từ các chi tiết với tỷ lệ và đơn hàng. Chặn lưu khi mất cả bộ, thiếu hoặc thừa chi tiết, sai hình, sai thứ tự đỉnh hay sai chiều.
+- Giữ góc đã đặt khi chỉnh tay và thêm lại chi tiết. Kiểm tra hai đa giác trùng khít ở cả web và Python.
+- Chỉ đề xuất phương án hợp lệ. Chặn xuất kết quả sai và tách tên tệp của một sơ đồ khỏi kết quả cả đơn.
+
 ## 2026-12-26 · Ghép kế hoạch cắt vào giao diện xưởng
 
 - Giữ giao diện của nhánh `workshop-ui-cutplan`, thêm vào `CutSettings.tsx` chế độ **Một sơ đồ: gợi ý số bộ** theo tổng số bộ hoặc chiều dài bàn cắt (`setSuggestion.ts`); **Tự nhập** bắt đầu từ số bộ được gợi ý. Tệp Excel chọn `marker` mà bỏ trống số bộ thì dùng gợi ý.

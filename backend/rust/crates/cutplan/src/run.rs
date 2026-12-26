@@ -11,6 +11,7 @@ use crate::plan::{Plan, Ratio, plans};
 
 pub struct Opts {
     pub mode: Mode,
+    pub min_gap: f64,
     pub time: f64,
     pub threads: usize,
     pub seed: u64,
@@ -42,6 +43,7 @@ fn pack_all(
     o: &Opts,
     jobs: &[(Ratio, f64)],
     end: Instant,
+    hard_end: Instant,
     seed: u64,
     cache: &mut Cache,
     stage: &str,
@@ -52,6 +54,9 @@ fn pack_all(
     let rounds = jobs.len().div_ceil(group);
     for (k, part) in jobs.chunks(group).enumerate() {
         let now = Instant::now();
+        if k > 0 && now >= hard_end {
+            break;
+        }
         let stop = now + end.saturating_duration_since(now) / (rounds - k) as u32;
         let sum: f64 = part.iter().map(|j| j.1.sqrt()).sum();
         let spare = o.threads.saturating_sub(part.len()) as f64;
@@ -66,6 +71,7 @@ fn pack_all(
                         order,
                         r,
                         o.mode,
+                        o.min_gap,
                         stop,
                         runs,
                         (threads / runs).max(1),
@@ -121,6 +127,17 @@ pub fn solve(order: &Order, o: &Opts, t0: Instant, progress: Progress) -> Result
     let mut good: Vec<Plan> = Vec::new();
     let mut round = 0;
     loop {
+        let now = Instant::now();
+        let left = end.saturating_duration_since(now).as_secs_f64();
+        if round > 0 && left <= 1.0 {
+            if !good.is_empty() {
+                chosen = good;
+                break;
+            }
+            anyhow::bail!(
+                "Chưa tìm được phương án vừa chiều dài bàn cắt. Hãy tăng thời gian hoặc chiều dài bàn cắt."
+            );
+        }
         let allowed = |r: &[usize]| {
             o.table.is_none_or(|t| {
                 order.sets_area(r) / (order.w * guess)
@@ -183,6 +200,7 @@ pub fn solve(order: &Order, o: &Opts, t0: Instant, progress: Progress) -> Result
             o,
             &todo,
             now + Duration::from_secs_f64(secs),
+            end,
             o.seed + round,
             &mut cache,
             "survey",
@@ -219,6 +237,15 @@ pub fn solve(order: &Order, o: &Opts, t0: Instant, progress: Progress) -> Result
             .map(|p| p.layout.eff(order))
             .fold(0.0, f64::max);
         guess = (guess - 0.01_f64).min(seen + 0.005);
+        if Instant::now() >= end {
+            if !good.is_empty() {
+                chosen = good;
+                break;
+            }
+            anyhow::bail!(
+                "Chưa tìm được phương án vừa chiều dài bàn cắt. Hãy tăng thời gian hoặc chiều dài bàn cắt."
+            );
+        }
         round += 1;
         ensure!(
             round < 12 && guess > 0.3,
@@ -234,6 +261,7 @@ pub fn solve(order: &Order, o: &Opts, t0: Instant, progress: Progress) -> Result
             o,
             &jobs(order, std::slice::from_ref(&best)),
             end - Duration::from_millis(100),
+            end,
             o.seed + 50,
             &mut cache,
             "refine",
@@ -260,10 +288,14 @@ pub fn pack_plans(
     cache: &mut Cache,
     progress: Progress,
 ) {
+    if Instant::now() >= end {
+        return;
+    }
     pack_all(
         order,
         o,
         &jobs(order, plans),
+        end,
         end,
         o.seed + 90,
         cache,

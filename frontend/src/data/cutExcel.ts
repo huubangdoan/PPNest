@@ -52,6 +52,18 @@ function parsePositiveNumber(value: CellValue | undefined): number | null {
   return Number.isFinite(numeric) && numeric > 0 ? numeric : null;
 }
 
+function parseNonNegativeNumber(
+  value: CellValue | undefined
+): number | null {
+  if (typeof value === "number") {
+    return Number.isFinite(value) && value >= 0 ? value : null;
+  }
+  const text = asText(value).replace(",", ".");
+  if (!text) return null;
+  const numeric = Number(text);
+  return Number.isFinite(numeric) && numeric >= 0 ? numeric : null;
+}
+
 function parseNonNegativeInt(value: CellValue | undefined): number | null {
   if (typeof value === "number") {
     return Number.isFinite(value) && value >= 0 && Number.isInteger(value)
@@ -231,6 +243,7 @@ export function buildOrderExcelTemplate(
     ["Số lớp tối đa mỗi bàn", settings.maxLayers ?? "", "Để trống = tự đề xuất"],
     ["Số bộ tối đa mỗi sơ đồ", settings.maxSets ?? "", "Để trống = tự đề xuất"],
     ["Chiều dài bàn cắt (mm)", settings.maxLength ?? "", "Để trống = tự đề xuất"],
+    ["Khoảng tối thiểu giữa 2 tấm vải (mm)", settings.minGapMm, "Số không âm (mm), mặc định 0"],
     [],
   ];
   const sizeHeaderIndex = rows.length;
@@ -545,6 +558,29 @@ export function parseOrderExcelRows(
           warnings.push(`Bỏ qua chiều dài bàn "${asText(value)}": phải là số dương`);
         } else {
           settingsPatch.maxLength = parsed;
+          appliedCount += 1;
+        }
+      }
+      continue;
+    }
+
+    if (
+      key.startsWith("khoang toi thieu") ||
+      key.startsWith("khoang cach toi thieu") ||
+      key.startsWith("khoang ho") ||
+      key.startsWith("min gap") ||
+      key.startsWith("spacing")
+    ) {
+      const text = normalizeLabel(value);
+      if (!text || text === "-") {
+        settingsPatch.minGapMm = 0;
+        appliedCount += 1;
+      } else {
+        const parsed = parseNonNegativeNumber(value);
+        if (parsed === null) {
+          warnings.push(`Bỏ qua "${rawKey}": giá trị "${asText(value)}" phải là số không âm`);
+        } else {
+          settingsPatch.minGapMm = parsed;
           appliedCount += 1;
         }
       }

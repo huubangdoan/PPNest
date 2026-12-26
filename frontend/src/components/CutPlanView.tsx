@@ -15,6 +15,10 @@ import {
   Box,
   Check,
   ChevronDown,
+  ChevronRight,
+  Folder,
+  FolderOpen,
+  FolderPlus,
   FolderUp,
   Pencil,
   Play,
@@ -27,7 +31,9 @@ import {
 } from "lucide-react";
 import {
   CancelledError,
+  CutOrderOrganizeUpdate,
   loadCutOrder,
+  organizeCutOrders,
   saveCutOrder,
   SolverProgress,
   startPlan,
@@ -41,12 +47,12 @@ import {
   DEFAULT_SETTINGS,
   findIncompleteSizes,
   formatNumber,
-  inspectPlan,
-  measurePlan,
+  evaluatePlans,
   normalizeSettings,
   orderedSizes,
   parseOrderData,
   resolveRunUntilMs,
+  settingsSignature,
   sortSizes,
   summarizePlan,
   sumOf,
@@ -73,9 +79,200 @@ const GarmentSimulation = lazy(async () => {
 interface CutPlanViewProps {
   orders: CutOrderEntry[];
   activeOrderId: string | null;
+  activeRunId?: string | null;
   onSelectOrder: (orderId: string | null) => void;
+  onSelectRun?: (runId: string | null) => void;
   onOrdersChanged: () => Promise<void>;
   onDeleteOrder: (orderId: string) => void;
+  onDeleteOrders: (ids: string[], label: string) => void;
+}
+
+function createRunId(): string {
+  return (
+    globalThis.crypto?.randomUUID?.() ??
+    `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+  );
+}
+
+interface CutFolderNode {
+  path: string;
+  name: string;
+  folders: CutFolderNode[];
+  orders: CutOrderEntry[];
+  allOrderIds: string[];
+}
+
+interface ImportedFile {
+  file: File;
+  folder: string;
+}
+
+type DragPayload =
+  | { kind: "orders"; ids: string[] }
+  | { kind: "folder"; path: string };
+
+type DropTarget =
+  | { kind: "folder"; path: string }
+  | { kind: "order"; id: string; position: "before" | "after" }
+  | { kind: "root" }
+  | null;
+
+const INTERNAL_DRAG_MIME = "application/x-ppnest-drag";
+const CUSTOM_FOLDERS_STORAGE_KEY = "ppnest-cut-folders";
+
+function compareOrderEntries(a: CutOrderEntry, b: CutOrderEntry): number {
+  const ao = a.sortOrder ?? Number.POSITIVE_INFINITY;
+  const bo = b.sortOrder ?? Number.POSITIVE_INFINITY;
+  if (ao !== bo) return ao - bo;
+  return b.updatedAtMs - a.updatedAtMs;
+}
+
+function normalizeFolderInput(raw: string): string {
+  return raw
+    .replace(/\\/g, "/")
+    .split("/")
+    .map((part) => part.trim())
+    .filter((part) => part !== "" && part !== "." && part !== "..")
+    .join("/");
+}
+
+function folderFromPath(relativePath: string): string {
+  const parts = relativePath
+    .replace(/\\/g, "/")
+    .split("/")
+    .map((part) => part.trim())
+    .filter((part) => part !== "" && part !== "." && part !== "..");
+  parts.pop();
+  return parts.join("/");
+}
+
+function readAllEntries(
+  reader: FileSystemDirectoryReader
+): Promise<FileSystemEntry[]> {
+  return new Promise((resolve, reject) => {
+    const collected: FileSystemEntry[] = [];
+    const readNext = () => {
+      reader.readEntries((batch) => {
+        if (batch.length === 0) {
+          resolve(collected);
+          return;
+        }
+        collected.push(...batch);
+        readNext();
+      }, reject);
+    };
+    readNext();
+  });
+}
+
+async function collectEntryFiles(
+  entry: FileSystemEntry,
+  parentFolder: string
+): Promise<ImportedFile[]> {
+  if (entry.isFile) {
+    const file = await new Promise<File>((resolve, reject) =>
+      (entry as FileSystemFileEntry).file(resolve, reject)
+    );
+    return [{ file, folder: parentFolder }];
+  }
+  if (entry.isDirectory) {
+    const nextFolder = parentFolder ? `${parentFolder}/${entry.name}` : entry.name;
+    const children = await readAllEntries(
+      (entry as FileSystemDirectoryEntry).createReader()
+    );
+    const nested = await Promise.all(
+      children.map((child) => collectEntryFiles(child, nextFolder))
+    );
+    return nested.flat();
+  }
+  return [];
+}
+
+async function readDroppedFiles(
+  dataTransfer: DataTransfer
+): Promise<ImportedFile[]> {
+  const items = [...(dataTransfer.items ?? [])];
+  const entries = items
+    .map((item) =>
+      typeof item.webkitGetAsEntry === "function"
+        ? item.webkitGetAsEntry()
+        : null
+    )
+    .filter((entry): entry is FileSystemEntry => entry !== null);
+  if (entries.some((entry) => entry.isDirectory)) {
+    const nested = await Promise.all(
+      entries.map((entry) => collectEntryFiles(entry, ""))
+    );
+    return nested.flat();
+  }
+  return [...dataTransfer.files].map((file) => ({ file, folder: "" }));
+}
+
+function buildCutFolderTree(
+  entries: CutOrderEntry[],
+  extraFolders: string[] = []
+): CutFolderNode {
+  const root: CutFolderNode = {
+    path: "",
+    name: "",
+    folders: [],
+    orders: [],
+    allOrderIds: [],
+  };
+  const folderMaps = new WeakMap<CutFolderNode, Map<string, CutFolderNode>>();
+  const getMap = (node: CutFolderNode) => {
+    let map = folderMaps.get(node);
+    if (!map) {
+      map = new Map<string, CutFolderNode>();
+      folderMaps.set(node, map);
+    }
+    return map;
+  };
+  const ensureFolder = (folderPath: string): CutFolderNode => {
+    const segments = folderPath
+      .replace(/\\/g, "/")
+      .split("/")
+      .map((s) => s.trim())
+      .filter((s) => s !== "" && s !== "." && s !== "..");
+    let current = root;
+    let currentPath = "";
+    for (const segment of segments) {
+      currentPath = currentPath ? `${currentPath}/${segment}` : segment;
+      const map = getMap(current);
+      let child = map.get(segment);
+      if (!child) {
+        child = {
+          path: currentPath,
+          name: segment,
+          folders: [],
+          orders: [],
+          allOrderIds: [],
+        };
+        map.set(segment, child);
+        current.folders.push(child);
+      }
+      current = child;
+    }
+    return current;
+  };
+
+  for (const folderPath of extraFolders) {
+    ensureFolder(folderPath);
+  }
+  for (const entry of entries) {
+    ensureFolder(entry.folder ?? "").orders.push(entry);
+  }
+
+  const finalize = (node: CutFolderNode): string[] => {
+    node.folders.sort((a, b) => a.name.localeCompare(b.name, "vi", { numeric: true }));
+    const ids: string[] = [];
+    for (const child of node.folders) ids.push(...finalize(child));
+    for (const order of node.orders) ids.push(order.id);
+    node.allOrderIds = ids;
+    return ids;
+  };
+  finalize(root);
+  return root;
 }
 
 const SOLVER_STEPS: { id: string; shortLabel: string; label: string }[] = [
@@ -107,25 +304,19 @@ function messageOf(reason: unknown): string {
 }
 
 function withSummary(result: PlanResult, order: CutOrder): PlanResult {
-  const best = result.plans[result.recommendedIndex];
-  const isValid = inspectPlan(best, order.data, result.settings).length === 0;
-  const isWholeOrder = result.settings.mode === "plan";
+  const { figures, issues, recommendedIndex } = evaluatePlans(result.plans, order.data, result.settings);
+  if (recommendedIndex < 0) {
+    throw new Error(`Không có phương án hợp lệ. ${issues[0]?.[0]?.message ?? "Hãy thử thay đổi giới hạn."}`);
+  }
   return {
     ...result,
-    summary:
-      isWholeOrder && isValid
-        ? summarizePlan(measurePlan(best, order.data.W))
-        : null,
+    recommendedIndex,
+    summary: result.settings.mode === "plan" ? summarizePlan(figures[recommendedIndex]) : null,
   };
 }
 
 function resultSlotOf({ mode }: PlanSettings): "result" | "markerResult" {
   return mode === "plan" ? "result" : "markerResult";
-}
-
-function bestPlanIndex(plans: PlanResult["plans"], width: number): number {
-  const efficiencies = plans.map((plan) => measurePlan(plan, width).efficiency);
-  return efficiencies.indexOf(Math.max(...efficiencies));
 }
 
 const FOLDER_INPUT_PROPS = {
@@ -265,9 +456,12 @@ function RunningProgress({
 export function CutPlanView({
   orders,
   activeOrderId,
+  activeRunId = null,
   onSelectOrder,
+  onSelectRun,
   onOrdersChanged,
   onDeleteOrder,
+  onDeleteOrders,
 }: CutPlanViewProps) {
   const [order, setOrder] = useState<CutOrder | null>(null);
   const [editingInfo, setEditingInfo] = useState(false);
@@ -294,6 +488,26 @@ export function CutPlanView({
   const [selectedOrderIds, setSelectedOrderIds] = useState<
     Record<string, boolean>
   >({});
+  const [collapsedFolders, setCollapsedFolders] = useState<
+    Record<string, boolean>
+  >({});
+  const [customFolders, setCustomFolders] = useState<string[]>(() => {
+    try {
+      const parsed = JSON.parse(
+        localStorage.getItem(CUSTOM_FOLDERS_STORAGE_KEY) ?? "[]"
+      );
+      return Array.isArray(parsed)
+        ? parsed.filter((item): item is string => typeof item === "string")
+        : [];
+    } catch {
+      return [];
+    }
+  });
+  const [creatingFolder, setCreatingFolder] = useState(false);
+  const [newFolderName, setNewFolderName] = useState("");
+  const [dropTarget, setDropTarget] = useState<DropTarget>(null);
+  const [isDraggingInternal, setIsDraggingInternal] = useState(false);
+  const dragPayloadRef = useRef<DragPayload | null>(null);
   const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
     const saved = Number(localStorage.getItem(SPLIT_STORAGE_KEY));
     return Number.isFinite(saved) && saved > 0
@@ -316,7 +530,11 @@ export function CutPlanView({
   const lassoRef = useRef<LassoState | null>(null);
   const suppressClickRef = useRef(false);
   const running = startedAtMs !== null;
-  const shownResult = order?.[resultSlotOf(settings)] ?? null;
+  const matchedRun =
+    settings.mode === "plan" && activeRunId
+      ? order?.resultHistory?.find((item) => item.runId === activeRunId) ?? null
+      : null;
+  const shownResult = matchedRun ?? order?.[resultSlotOf(settings)] ?? null;
   const settingsOpen = showSettings ?? !shownResult;
   const showOrderList = !order || listOpen || batchMode;
   const simulatedData: OrderData | null = order?.data ?? null;
@@ -335,6 +553,13 @@ export function CutPlanView({
   useEffect(() => {
     localStorage.setItem(SPLIT_STORAGE_KEY, String(sidebarWidth));
   }, [sidebarWidth]);
+
+  useEffect(() => {
+    localStorage.setItem(
+      CUSTOM_FOLDERS_STORAGE_KEY,
+      JSON.stringify(customFolders)
+    );
+  }, [customFolders]);
 
   useEffect(() => {
     const validIds = new Set(orders.map((entry) => entry.id));
@@ -370,7 +595,14 @@ export function CutPlanView({
         if (!isCurrent) return;
         setOrder((known) => {
           if (known?.id !== loaded.id) {
-            setSettings(normalizeSettings(loaded.result?.settings));
+            const selectedRun = activeRunId
+              ? loaded.resultHistory?.find((item) => item.runId === activeRunId)
+              : null;
+            setSettings(
+              normalizeSettings(
+                selectedRun?.settings ?? loaded.result?.settings
+              )
+            );
             setError(null);
             return loaded;
           }
@@ -385,23 +617,35 @@ export function CutPlanView({
     };
   }, [activeOrderId, activeVersion]);
 
+  useEffect(() => {
+    if (!order || !activeRunId) return;
+    const matched = order.resultHistory?.find(
+      (item) => item.runId === activeRunId
+    );
+    if (matched) {
+      setSettings(normalizeSettings(matched.settings));
+      setError(null);
+    }
+  }, [activeRunId, order?.id, order?.resultHistory]);
+
   const importFiles = useCallback(
-    async (files: File[], jsonOnly = false) => {
-      const targetFiles = jsonOnly
-        ? files.filter((file) => file.name.toLowerCase().endsWith(".json"))
-        : files;
-      if (targetFiles.length === 0) {
+    async (items: ImportedFile[], jsonOnly = false) => {
+      const targetItems = jsonOnly
+        ? items.filter((item) => item.file.name.toLowerCase().endsWith(".json"))
+        : items;
+      if (targetItems.length === 0) {
         if (jsonOnly) setError("Thư mục không có tệp .json nào");
         return;
       }
       setError(null);
       const problems: string[] = [];
       let lastId: string | null = null;
-      for (const file of targetFiles) {
+      for (const { file, folder } of targetItems) {
         try {
           const data = parseOrderData(await file.text());
           const saved = await saveCutOrder({
             title: file.name.replace(/\.json$/i, ""),
+            folder,
             data,
             fileOrder: data.order,
             result: null,
@@ -420,15 +664,50 @@ export function CutPlanView({
 
   const storeResult = async (target: CutOrder, result: PlanResult) => {
     const slot = resultSlotOf(result.settings);
-    const stored = withSummary(result, target);
+    const stored: PlanResult = {
+      ...withSummary(result, target),
+      completedAtMs: Date.now(),
+      runId: result.runId ?? createRunId(),
+    };
     const latest = await loadCutOrder(target.id);
     if (JSON.stringify(latest.data) !== JSON.stringify(target.data)) {
       throw new Error("Số lượng của đơn vừa được sửa, hãy tính lại");
     }
-    setOrder((known) =>
-      known?.id === target.id ? { ...known, [slot]: stored } : known
-    );
-    await saveCutOrder({ id: target.id, [slot]: stored });
+    if (slot === "result" && stored.summary !== null) {
+      const baseHistory: PlanResult[] =
+        Array.isArray(latest.resultHistory) && latest.resultHistory.length > 0
+          ? latest.resultHistory
+          : latest.result?.summary
+            ? [{ ...latest.result, runId: latest.result.runId ?? "latest" }]
+            : [];
+      const sig = settingsSignature(stored.settings);
+      const existingIndex = baseHistory.findIndex(
+        (item) => settingsSignature(item.settings) === sig
+      );
+      const nextHistory = [...baseHistory];
+      if (existingIndex >= 0) {
+        stored.runId = baseHistory[existingIndex].runId ?? stored.runId;
+        nextHistory[existingIndex] = stored;
+      } else {
+        nextHistory.push(stored);
+      }
+      setOrder((known) =>
+        known?.id === target.id
+          ? { ...known, result: stored, resultHistory: nextHistory }
+          : known
+      );
+      await saveCutOrder({
+        id: target.id,
+        result: stored,
+        resultHistory: nextHistory,
+      });
+      onSelectRun?.(stored.runId ?? null);
+    } else {
+      setOrder((known) =>
+        known?.id === target.id ? { ...known, [slot]: stored } : known
+      );
+      await saveCutOrder({ id: target.id, [slot]: stored });
+    }
     await onOrdersChanged();
   };
 
@@ -452,6 +731,7 @@ export function CutPlanView({
         : {
             data: { ...order.data, order: draftCounts },
             result: null,
+            resultHistory: [],
             markerResult: null,
           };
       const saved = await saveCutOrder({
@@ -515,6 +795,7 @@ export function CutPlanView({
           ? {
               data: { ...order.data, W: nextWidth, order: nextCounts },
               result: null,
+              resultHistory: [],
               markerResult: null,
             }
           : {};
@@ -562,6 +843,10 @@ export function CutPlanView({
     }
     if (!settings.runUntil && (!Number.isFinite(settings.timeLimitSec) || settings.timeLimitSec < 1)) {
       setError("Thời gian chạy trên mỗi tệp phải lớn hơn hoặc bằng 1 giây.");
+      return;
+    }
+    if (!Number.isFinite(settings.minGapMm) || settings.minGapMm < 0) {
+      setError("Khoảng tối thiểu giữa 2 tấm vải phải lớn hơn hoặc bằng 0.");
       return;
     }
 
@@ -619,7 +904,7 @@ export function CutPlanView({
           await storeResult(target, {
             settings,
             plans,
-            recommendedIndex: bestPlanIndex(plans, target.data.W),
+            recommendedIndex: 0,
             elapsedSec: (Date.now() - started) / 1000,
             summary: null,
           });
@@ -657,28 +942,30 @@ export function CutPlanView({
     storeResult(order, {
       ...shownResult,
       plans,
-      recommendedIndex: bestPlanIndex(plans, order.data.W),
     }).catch((reason: unknown) => setError(messageOf(reason)));
   };
 
   const dropFiles = (event: DragEvent) => {
     event.preventDefault();
-    if (running) return;
-    const dropped = [...event.dataTransfer.files];
-    const excelFile = order
-      ? dropped.find((file) => file.name.toLowerCase().endsWith(".xlsx"))
-      : undefined;
-    if (excelFile) {
-      void handleImportExcel(excelFile);
-    }
-    const jsonFiles = dropped.filter((file) =>
-      file.name.toLowerCase().endsWith(".json")
-    );
-    if (jsonFiles.length > 0) {
-      void importFiles(jsonFiles);
-    } else if (!excelFile && dropped.length > 0) {
-      void importFiles(dropped);
-    }
+    if (running || event.dataTransfer.types.includes(INTERNAL_DRAG_MIME)) return;
+    void readDroppedFiles(event.dataTransfer).then((items) => {
+      const excelFile = order
+        ? items.find((item) =>
+            item.file.name.toLowerCase().endsWith(".xlsx")
+          )?.file
+        : undefined;
+      if (excelFile) {
+        void handleImportExcel(excelFile);
+      }
+      const jsonItems = items.filter((item) =>
+        item.file.name.toLowerCase().endsWith(".json")
+      );
+      if (jsonItems.length > 0) {
+        void importFiles(jsonItems);
+      } else if (!excelFile && items.length > 0) {
+        void importFiles(items);
+      }
+    });
   };
 
   const allSizes = order
@@ -706,14 +993,23 @@ export function CutPlanView({
   const filteredOrders = useMemo(() => {
     const query = orderSearch.trim().toLowerCase();
     return [...orders]
-      .sort((a, b) => b.updatedAtMs - a.updatedAtMs)
+      .sort(compareOrderEntries)
       .filter(
         (entry) =>
           !query ||
           entry.title.toLowerCase().includes(query) ||
-          entry.customer.toLowerCase().includes(query)
+          entry.customer.toLowerCase().includes(query) ||
+          (entry.folder ?? "").toLowerCase().includes(query)
       );
   }, [orders, orderSearch]);
+
+  const folderTree = useMemo(() => {
+    const query = orderSearch.trim().toLowerCase();
+    const visibleExtras = query
+      ? customFolders.filter((path) => path.toLowerCase().includes(query))
+      : customFolders;
+    return buildCutFolderTree(filteredOrders, visibleExtras);
+  }, [filteredOrders, customFolders, orderSearch]);
 
   const visibleOrderIds = filteredOrders.map((entry) => entry.id);
   const selectedVisibleCount = visibleOrderIds.filter(
@@ -722,9 +1018,10 @@ export function CutPlanView({
   const allVisibleChecked =
     visibleOrderIds.length > 0 &&
     selectedVisibleCount === visibleOrderIds.length;
-  const totalSelectedCount = orders.filter(
-    (entry) => selectedOrderIds[entry.id]
-  ).length;
+  const selectedIds = orders
+    .filter((entry) => selectedOrderIds[entry.id])
+    .map((entry) => entry.id);
+  const totalSelectedCount = selectedIds.length;
 
   const includesThisOrder =
     order !== null &&
@@ -744,6 +1041,442 @@ export function CutPlanView({
     const willCheck = !selectedOrderIds[id];
     setSelectedOrderIds((prev) => ({ ...prev, [id]: willCheck }));
     if (willCheck && !order) onSelectOrder(id);
+  };
+
+  const toggleFolderSelection = (ids: string[]) => {
+    if (ids.length === 0) return;
+    const allChecked = ids.every((id) => selectedOrderIds[id]);
+    setSelectedOrderIds((prev) => {
+      const next = { ...prev };
+      for (const id of ids) {
+        if (allChecked) delete next[id];
+        else next[id] = true;
+      }
+      return next;
+    });
+    if (!allChecked && !order) onSelectOrder(ids[0]);
+  };
+
+  const describeSelectedForDelete = (): string => {
+    const selectedSet = new Set(selectedIds);
+    let folderCount = 0;
+    const coveredIds = new Set<string>();
+    const walk = (node: CutFolderNode) => {
+      if (
+        node.path &&
+        node.allOrderIds.length > 0 &&
+        node.allOrderIds.every((id) => selectedSet.has(id))
+      ) {
+        folderCount += 1;
+        for (const id of node.allOrderIds) coveredIds.add(id);
+        return;
+      }
+      for (const child of node.folders) walk(child);
+    };
+    walk(folderTree);
+    if (folderCount > 0 && coveredIds.size === selectedSet.size) {
+      return `${folderCount} thư mục (${selectedIds.length} đơn)`;
+    }
+    return `${selectedIds.length} đơn cắt`;
+  };
+
+  const isSearching = orderSearch.trim() !== "";
+
+  const clearDragState = () => {
+    dragPayloadRef.current = null;
+    setIsDraggingInternal(false);
+    setDropTarget(null);
+  };
+
+  const applyOrganize = async (updates: CutOrderOrganizeUpdate[]) => {
+    if (updates.length === 0) return;
+    setError(null);
+    try {
+      await organizeCutOrders(updates);
+      await onOrdersChanged();
+    } catch (reason) {
+      setError(messageOf(reason));
+    }
+  };
+
+  const moveOrdersToFolder = async (ids: string[], targetFolder: string) => {
+    const movedSet = new Set(ids);
+    const existing = orders
+      .filter(
+        (entry) =>
+          (entry.folder ?? "") === targetFolder && !movedSet.has(entry.id)
+      )
+      .sort(compareOrderEntries);
+    const moved = orders
+      .filter((entry) => movedSet.has(entry.id))
+      .sort(compareOrderEntries);
+    if (moved.length === 0) return;
+    const nextList = [...existing, ...moved];
+    const updates: CutOrderOrganizeUpdate[] = nextList.map((entry, index) => ({
+      id: entry.id,
+      folder: targetFolder,
+      sortOrder: index,
+    }));
+    if (targetFolder) {
+      setCollapsedFolders((prev) => ({ ...prev, [targetFolder]: false }));
+    }
+    await applyOrganize(updates);
+  };
+
+  const moveOrdersRelativeTo = async (
+    ids: string[],
+    targetEntry: CutOrderEntry,
+    position: "before" | "after"
+  ) => {
+    const movedSet = new Set(ids);
+    if (movedSet.has(targetEntry.id)) return;
+    const targetFolder = targetEntry.folder ?? "";
+    const siblings = orders
+      .filter(
+        (entry) =>
+          (entry.folder ?? "") === targetFolder && !movedSet.has(entry.id)
+      )
+      .sort(compareOrderEntries);
+    const moved = orders
+      .filter((entry) => movedSet.has(entry.id))
+      .sort(compareOrderEntries);
+    if (moved.length === 0) return;
+    const anchorIndex = siblings.findIndex((entry) => entry.id === targetEntry.id);
+    if (anchorIndex < 0) return;
+    const insertAt = position === "before" ? anchorIndex : anchorIndex + 1;
+    siblings.splice(insertAt, 0, ...moved);
+    const updates: CutOrderOrganizeUpdate[] = siblings.map((entry, index) => ({
+      id: entry.id,
+      folder: targetFolder,
+      sortOrder: index,
+    }));
+    await applyOrganize(updates);
+  };
+
+  const moveFolderTo = async (sourcePath: string, targetParent: string) => {
+    const sourceName = sourcePath.split("/").pop() ?? sourcePath;
+    const newPrefix = targetParent ? `${targetParent}/${sourceName}` : sourceName;
+    if (
+      newPrefix === sourcePath ||
+      newPrefix.startsWith(`${sourcePath}/`)
+    ) {
+      return;
+    }
+    const matches = (path: string) =>
+      path === sourcePath || path.startsWith(`${sourcePath}/`);
+    const rename = (path: string) =>
+      path === sourcePath
+        ? newPrefix
+        : `${newPrefix}${path.slice(sourcePath.length)}`;
+
+    setCustomFolders((prev) => {
+      const next = prev.map((path) => (matches(path) ? rename(path) : path));
+      if (!next.includes(newPrefix)) next.push(newPrefix);
+      return [...new Set(next)];
+    });
+    if (targetParent) {
+      setCollapsedFolders((prev) => ({ ...prev, [targetParent]: false }));
+    }
+    const updates: CutOrderOrganizeUpdate[] = orders
+      .filter((entry) => matches(entry.folder ?? ""))
+      .map((entry) => ({
+        id: entry.id,
+        folder: rename(entry.folder ?? ""),
+      }));
+    await applyOrganize(updates);
+  };
+
+  const createFolder = () => {
+    const normalized = normalizeFolderInput(newFolderName);
+    if (!normalized) return;
+    setCustomFolders((prev) =>
+      prev.includes(normalized) ? prev : [...prev, normalized]
+    );
+    setCollapsedFolders((prev) => ({ ...prev, [normalized]: false }));
+    setNewFolderName("");
+    setCreatingFolder(false);
+  };
+
+  const readDragPayload = (dataTransfer: DataTransfer): DragPayload | null => {
+    if (dragPayloadRef.current) return dragPayloadRef.current;
+    try {
+      const raw = dataTransfer.getData(INTERNAL_DRAG_MIME);
+      if (!raw) return null;
+      return JSON.parse(raw) as DragPayload;
+    } catch {
+      return null;
+    }
+  };
+
+  const renderOrderRow = (entry: CutOrderEntry) => {
+    const selected = entry.id === order?.id;
+    const checked = Boolean(selectedOrderIds[entry.id]);
+    const inLasso = lassoIds.has(entry.id);
+    const dropPos =
+      dropTarget?.kind === "order" && dropTarget.id === entry.id
+        ? dropTarget.position
+        : null;
+    return (
+      <div
+        key={entry.id}
+        data-order-id={entry.id}
+        draggable={!running}
+        onDragStart={(event) => {
+          event.stopPropagation();
+          const ids =
+            selectedOrderIds[entry.id] && selectedIds.length > 1
+              ? selectedIds
+              : [entry.id];
+          const payload: DragPayload = { kind: "orders", ids };
+          dragPayloadRef.current = payload;
+          setIsDraggingInternal(true);
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData(
+            INTERNAL_DRAG_MIME,
+            JSON.stringify(payload)
+          );
+        }}
+        onDragEnd={clearDragState}
+        onDragOver={(event) => {
+          const payload = dragPayloadRef.current;
+          if (!payload || payload.kind !== "orders") return;
+          if (payload.ids.includes(entry.id)) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const rect = event.currentTarget.getBoundingClientRect();
+          const position =
+            event.clientY - rect.top < rect.height / 2 ? "before" : "after";
+          event.dataTransfer.dropEffect = "move";
+          setDropTarget({ kind: "order", id: entry.id, position });
+        }}
+        onDrop={(event) => {
+          const payload = readDragPayload(event.dataTransfer);
+          if (!payload || payload.kind !== "orders") return;
+          event.preventDefault();
+          event.stopPropagation();
+          const rect = event.currentTarget.getBoundingClientRect();
+          const position =
+            event.clientY - rect.top < rect.height / 2 ? "before" : "after";
+          clearDragState();
+          void moveOrdersRelativeTo(payload.ids, entry, position);
+        }}
+        className={`cut-row !pr-1 ${
+          dropPos === "before"
+            ? "border-t-2 border-t-[var(--color-signal-blue)]"
+            : dropPos === "after"
+              ? "border-b-2 border-b-[var(--color-signal-blue)]"
+              : ""
+        }`}
+        data-current={selected}
+        data-selected={checked || inLasso}
+      >
+        {batchMode && (
+          <input
+            type="checkbox"
+            disabled={running}
+            checked={checked}
+            aria-label={`Chọn đơn ${entry.title}`}
+            onChange={() => toggleOrderSelection(entry.id)}
+            className="size-4 accent-[var(--btn-primary-bg)] cursor-pointer shrink-0"
+          />
+        )}
+        <button
+          type="button"
+          disabled={running}
+          aria-pressed={selected}
+          onClick={() => {
+            setListOpen(false);
+            onSelectOrder(entry.id);
+          }}
+        >
+          <span className="truncate">{entry.title}</span>
+          <span aria-hidden="true" className="shrink-0 text-xs tabular-nums">
+            {entry.summary
+              ? `${formatNumber(entry.summary.efficiency, 2)}%`
+              : `${formatNumber(entry.pieceCount)} mảnh`}
+          </span>
+        </button>
+        <button
+          type="button"
+          data-delete-btn=""
+          disabled={running}
+          title="Xóa đơn"
+          aria-label={`Xóa đơn ${entry.title}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            onDeleteOrder(entry.id);
+          }}
+          className="!flex-none !justify-center !min-h-7 h-7 w-7 shrink-0 rounded-md text-[var(--text-secondary)] opacity-60 hover:opacity-100 hover:text-ppj-red hover:bg-ppj-red-tint cursor-pointer"
+        >
+          <Trash2 size={14} />
+        </button>
+      </div>
+    );
+  };
+
+  const renderFolderNode = (node: CutFolderNode) => {
+    const collapsed = !isSearching && Boolean(collapsedFolders[node.path]);
+    const selectedInFolder = node.allOrderIds.filter(
+      (id) => selectedOrderIds[id]
+    ).length;
+    const allSelected =
+      node.allOrderIds.length > 0 &&
+      selectedInFolder === node.allOrderIds.length;
+    const someSelected = selectedInFolder > 0 && !allSelected;
+    const FolderIcon = collapsed ? Folder : FolderOpen;
+    const isDropOver =
+      dropTarget?.kind === "folder" && dropTarget.path === node.path;
+
+    return (
+      <div key={node.path} className="space-y-0.5">
+        <div
+          draggable={!running}
+          onDragStart={(event) => {
+            event.stopPropagation();
+            const payload: DragPayload = { kind: "folder", path: node.path };
+            dragPayloadRef.current = payload;
+            setIsDraggingInternal(true);
+            event.dataTransfer.effectAllowed = "move";
+            event.dataTransfer.setData(
+              INTERNAL_DRAG_MIME,
+              JSON.stringify(payload)
+            );
+          }}
+          onDragEnd={clearDragState}
+          onDragOver={(event) => {
+            const payload = dragPayloadRef.current;
+            if (payload) {
+              if (
+                payload.kind === "folder" &&
+                (payload.path === node.path ||
+                  node.path.startsWith(`${payload.path}/`))
+              ) {
+                return;
+              }
+              event.preventDefault();
+              event.stopPropagation();
+              event.dataTransfer.dropEffect = "move";
+              setDropTarget({ kind: "folder", path: node.path });
+              return;
+            }
+            if (event.dataTransfer.types.includes("Files")) {
+              event.preventDefault();
+              event.stopPropagation();
+              setDropTarget({ kind: "folder", path: node.path });
+            }
+          }}
+          onDrop={(event) => {
+            const payload = readDragPayload(event.dataTransfer);
+            if (payload) {
+              event.preventDefault();
+              event.stopPropagation();
+              clearDragState();
+              if (payload.kind === "orders") {
+                void moveOrdersToFolder(payload.ids, node.path);
+              } else {
+                void moveFolderTo(payload.path, node.path);
+              }
+              return;
+            }
+            if (event.dataTransfer.types.includes("Files")) {
+              event.preventDefault();
+              event.stopPropagation();
+              clearDragState();
+              if (running) return;
+              void readDroppedFiles(event.dataTransfer).then((items) => {
+                const prefixed = items.map((item) => ({
+                  ...item,
+                  folder: item.folder
+                    ? `${node.path}/${item.folder}`
+                    : node.path,
+                }));
+                setCollapsedFolders((prev) => ({
+                  ...prev,
+                  [node.path]: false,
+                }));
+                void importFiles(prefixed, true);
+              });
+            }
+          }}
+          className={`group flex items-center gap-1 rounded-lg px-1.5 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-canvas)] ${
+            isDropOver
+              ? "ring-2 ring-[var(--color-signal-blue)] bg-[var(--btn-ghost-bg)]"
+              : ""
+          }`}
+        >
+          {batchMode && node.allOrderIds.length > 0 && (
+            <input
+              type="checkbox"
+              disabled={running}
+              checked={allSelected}
+              ref={(el) => {
+                if (el) el.indeterminate = someSelected;
+              }}
+              aria-label={`Chọn thư mục ${node.name}`}
+              onChange={() => toggleFolderSelection(node.allOrderIds)}
+              className="size-4 accent-[var(--btn-primary-bg)] cursor-pointer shrink-0 ml-0.5"
+            />
+          )}
+          <button
+            type="button"
+            disabled={running}
+            aria-expanded={!collapsed}
+            onClick={() =>
+              setCollapsedFolders((prev) => ({
+                ...prev,
+                [node.path]: !prev[node.path],
+              }))
+            }
+            className="flex flex-1 min-w-0 items-center gap-1.5 py-2 text-left cursor-pointer"
+          >
+            {collapsed ? (
+              <ChevronRight size={14} className="shrink-0 text-[var(--text-secondary)]" />
+            ) : (
+              <ChevronDown size={14} className="shrink-0 text-[var(--text-secondary)]" />
+            )}
+            <FolderIcon size={15} className="shrink-0 text-[var(--brand)]" />
+            <span className="truncate font-medium">{node.name}</span>
+            <span className="ml-auto shrink-0 text-xs tabular-nums text-[var(--text-secondary)]">
+              {node.allOrderIds.length}
+            </span>
+          </button>
+          <button
+            type="button"
+            data-delete-btn=""
+            disabled={running}
+            title="Xóa thư mục"
+            aria-label={`Xóa thư mục ${node.name}`}
+            onClick={() => {
+              const removeEmpty = () =>
+                setCustomFolders((prev) =>
+                  prev.filter(
+                    (path) =>
+                      path !== node.path && !path.startsWith(`${node.path}/`)
+                  )
+                );
+              if (node.allOrderIds.length === 0) {
+                removeEmpty();
+                return;
+              }
+              removeEmpty();
+              onDeleteOrders(
+                node.allOrderIds,
+                `thư mục ${node.name} (${node.allOrderIds.length} đơn)`
+              );
+            }}
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--text-secondary)] opacity-60 hover:opacity-100 hover:text-ppj-red hover:bg-ppj-red-tint cursor-pointer"
+          >
+            <Trash2 size={14} />
+          </button>
+        </div>
+        {!collapsed && (
+          <div className="ml-4 pl-2 border-l border-[var(--border-hairline)] space-y-0.5">
+            {node.folders.map((child) => renderFolderNode(child))}
+            {node.orders.map((entry) => renderOrderRow(entry))}
+          </div>
+        )}
+      </div>
+    );
   };
 
   const toggleSelectAllVisible = () => {
@@ -796,7 +1529,7 @@ export function CutPlanView({
   const startLasso = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (running || event.pointerType === "touch" || event.button !== 0) return;
     const target = event.target as HTMLElement | null;
-    if (target?.closest('input[type="checkbox"]')) return;
+    if (target?.closest('[draggable="true"], input[type="checkbox"], [data-delete-btn]')) return;
     const container = listRef.current;
     if (!container) return;
     const rect = container.getBoundingClientRect();
@@ -912,6 +1645,19 @@ export function CutPlanView({
                   {batchMode ? "Hủy chọn" : "Chọn nhiều"}
                 </button>
               )}
+              <button
+                type="button"
+                disabled={running}
+                title="Tạo thư mục mới"
+                aria-label="Tạo thư mục mới"
+                onClick={() => {
+                  setCreatingFolder((open) => !open);
+                  setNewFolderName("");
+                }}
+                className={ICON_ACTION_CLASS}
+              >
+                <FolderPlus size={15} />
+              </button>
               <button type="button" disabled={running} title="Làm mới danh sách" aria-label="Làm mới danh sách"
                 onClick={() => void onOrdersChanged()} className={ICON_ACTION_CLASS}>
                 <RefreshCw size={15} />
@@ -927,13 +1673,69 @@ export function CutPlanView({
                 className="field !pl-9 !py-1.5 !min-h-9"
               />
             </div>
-            {batchMode && (
-              <div className="flex items-center justify-between text-xs pt-2">
-                <span aria-live="polite">Đã chọn {totalSelectedCount} đơn</span>
-                <button type="button" disabled={running || !visibleOrderIds.length}
-                  onClick={toggleSelectAllVisible} className="py-1.5 px-1 font-medium text-[var(--brand)]">
-                  {allVisibleChecked ? "Bỏ chọn" : "Chọn hết"}
+            {creatingFolder && (
+              <div className="mt-2 flex items-center gap-1.5">
+                <input
+                  type="text"
+                  autoFocus
+                  value={newFolderName}
+                  onChange={(event) => setNewFolderName(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      createFolder();
+                    } else if (event.key === "Escape") {
+                      setCreatingFolder(false);
+                    }
+                  }}
+                  placeholder="Tên thư mục (vd: Don-A)"
+                  aria-label="Tên thư mục mới"
+                  className="field !min-h-8 !py-1 !text-xs flex-1 min-w-0"
+                />
+                <button
+                  type="button"
+                  onClick={createFolder}
+                  disabled={!normalizeFolderInput(newFolderName)}
+                  className="pill pill-primary !min-h-8 !px-2.5 !py-1 !text-xs shrink-0"
+                >
+                  Lưu
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setCreatingFolder(false)}
+                  className="pill pill-secondary !min-h-8 !px-2 !py-1 !text-xs shrink-0"
+                >
+                  Hủy
+                </button>
+              </div>
+            )}
+            {batchMode && (
+              <div className="flex items-center justify-between gap-2 text-xs pt-2">
+                <span aria-live="polite" className="truncate">
+                  Đã chọn {totalSelectedCount} đơn
+                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={running || !visibleOrderIds.length}
+                    onClick={toggleSelectAllVisible}
+                    className="py-1 px-1 font-medium text-[var(--brand)]"
+                  >
+                    {allVisibleChecked ? "Bỏ chọn" : "Chọn hết"}
+                  </button>
+                  {totalSelectedCount > 0 && (
+                    <button
+                      type="button"
+                      disabled={running}
+                      onClick={() =>
+                        onDeleteOrders(selectedIds, describeSelectedForDelete())
+                      }
+                      className="inline-flex items-center gap-1 py-1 px-1.5 rounded-md font-medium text-ppj-red hover:bg-ppj-red-tint cursor-pointer"
+                    >
+                      <Trash2 size={13} /> Xóa
+                    </button>
+                  )}
+                </div>
               </div>
             )}
           </div>
@@ -952,42 +1754,42 @@ export function CutPlanView({
             }}
             className="relative p-2 flex-1 min-h-0 overflow-y-auto space-y-1 select-none"
           >
-            {filteredOrders.map((entry) => {
-              const selected = entry.id === order?.id;
-              const checked = Boolean(selectedOrderIds[entry.id]);
-              const inLasso = lassoIds.has(entry.id);
-              return (
-                <div
-                  key={entry.id}
-                  data-order-id={entry.id}
-                  className="cut-row"
-                  data-current={selected}
-                  data-selected={checked || inLasso}
-                >
-                  {batchMode && (
-                    <input type="checkbox" disabled={running} checked={checked}
-                      aria-label={`Chọn đơn ${entry.title}`}
-                      onChange={() => toggleOrderSelection(entry.id)}
-                      className="size-4 accent-[var(--btn-primary-bg)] cursor-pointer shrink-0"
-                    />
-                  )}
-                  <button type="button" disabled={running} aria-pressed={selected}
-                    onClick={() => {
-                      setListOpen(false);
-                      onSelectOrder(entry.id);
-                    }}>
-                    <span className="truncate">{entry.title}</span>
-                    <span aria-hidden="true" className="shrink-0 text-xs tabular-nums">
-                      {entry.summary
-                        ? `${formatNumber(entry.summary.efficiency, 1)}%`
-                        : `${formatNumber(entry.pieceCount)} mảnh`}
-                    </span>
-                  </button>
-                </div>
-              );
-            })}
+            {folderTree.folders.map((folder) => renderFolderNode(folder))}
+            {folderTree.orders.map((entry) => renderOrderRow(entry))}
 
-            {filteredOrders.length === 0 && (
+            {isDraggingInternal && (
+              <div
+                onDragOver={(event) => {
+                  const payload = dragPayloadRef.current;
+                  if (!payload) return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  event.dataTransfer.dropEffect = "move";
+                  setDropTarget({ kind: "root" });
+                }}
+                onDrop={(event) => {
+                  const payload = readDragPayload(event.dataTransfer);
+                  if (!payload) return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  clearDragState();
+                  if (payload.kind === "orders") {
+                    void moveOrdersToFolder(payload.ids, "");
+                  } else {
+                    void moveFolderTo(payload.path, "");
+                  }
+                }}
+                className={`mt-2 rounded-lg border border-dashed px-3 py-2.5 text-center text-xs transition-colors ${
+                  dropTarget?.kind === "root"
+                    ? "border-[var(--color-signal-blue)] bg-[var(--btn-ghost-bg)] text-[var(--btn-ghost-text)]"
+                    : "border-[var(--border-strong)] text-[var(--text-secondary)]"
+                }`}
+              >
+                Thả vào đây để đưa ra ngoài thư mục
+              </div>
+            )}
+
+            {filteredOrders.length === 0 && folderTree.folders.length === 0 && (
               <div className="py-10 px-3 text-center text-sm text-[var(--text-secondary)]">
                 {orders.length === 0
                   ? "Chưa có đơn hàng nào. Bấm nút tải lên để thêm tệp .json."
@@ -1038,7 +1840,10 @@ export function CutPlanView({
             hidden
             aria-label="Tệp đơn hàng"
             onChange={(event) => {
-              const files = [...(event.target.files ?? [])];
+              const files = [...(event.target.files ?? [])].map((file) => ({
+                file,
+                folder: "",
+              }));
               event.target.value = "";
               void importFiles(files);
             }}
@@ -1050,7 +1855,13 @@ export function CutPlanView({
             hidden
             aria-label="Thư mục đơn hàng"
             onChange={(event) => {
-              const files = [...(event.target.files ?? [])];
+              const files = [...(event.target.files ?? [])].map((file) => ({
+                file,
+                folder: folderFromPath(
+                  (file as File & { webkitRelativePath?: string })
+                    .webkitRelativePath ?? ""
+                ),
+              }));
               event.target.value = "";
               void importFiles(files, true);
             }}
@@ -1281,7 +2092,7 @@ export function CutPlanView({
                 )}
                 {order && shownResult ? (
                   <CutResult
-                    key={`${order.id}-${settings.mode}-${shownResult.elapsedSec}`}
+                    key={`${order.id}-${settings.mode}-${shownResult.runId ?? ""}-${shownResult.elapsedSec}`}
                     order={order}
                     result={shownResult}
                     onChangeMarker={changeMarker}

@@ -57,6 +57,7 @@ const WORKSPACE_ITEMS: {
 
 const THEME_STORAGE_KEY = "ppnest-appearance";
 const ALIGNED_WITHIN_PX = 2;
+const MOBILE_SWIPE_QUERY = "(max-width: 799px)";
 export function DeskShell({
   activeWorkspace,
   onSelectWorkspace,
@@ -170,6 +171,8 @@ export function DeskShell({
       return;
     }
 
+    if (!window.matchMedia(MOBILE_SWIPE_QUERY).matches) return;
+
     if (pagesTrack.clientWidth > 0) {
       const idx = Math.round(pagesTrack.scrollLeft / pagesTrack.clientWidth);
       const target = WORKSPACE_ITEMS[idx];
@@ -239,7 +242,6 @@ export function DeskShell({
         <div
           ref={pagesTrackRef}
           onScroll={handlePagesScroll}
-          onWheel={releaseScrollTarget}
           onTouchStart={releaseScrollTarget}
           className="pages-track min-w-0"
         >

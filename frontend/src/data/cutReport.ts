@@ -4,11 +4,13 @@ import {
   Marker,
   MarkerPlacement,
   PlanResult,
+  PlanSettings,
 } from "../types/cutting";
 import { boundsOf } from "./cutGeometry";
 import {
   DIRECTION_OPTIONS,
   formatNumber,
+  inspectPlan,
   listIndicators,
   listLimits,
   markerFabricMeters,
@@ -132,9 +134,14 @@ export function buildReport(
     const { lengthMm, efficiency } = figures.markers[index];
     return `<section><h2>Sơ đồ ${marker.marker_id}: dài ${formatNumber(lengthMm / 1000, 2)} m, hiệu suất ${formatNumber(efficiency, 2)} %</h2>${markerSvg(marker, data.W, lengthMm)}</section>`;
   });
+  const gap = result.settings.minGapMm ?? 0;
+  const gapNote =
+    gap > 0
+      ? ` Khoảng tối thiểu giữa 2 tấm vải: ${formatNumber(gap, Number.isInteger(gap) ? 0 : 1)} mm.`
+      : "";
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Cutting Plan ${escapeHtml(order.title)}</title><style>${REPORT_STYLE}</style></head><body>
 <h1>Kế hoạch cắt ${escapeHtml(order.title)}</h1>
-<p>${order.customer ? `Khách hàng: ${escapeHtml(order.customer)}. ` : ""}Khổ vải ${formatNumber(data.W)} mm. Chiều hướng: ${direction}. Phương án: ${escapeHtml(plan.name)}.</p>
+<p>${order.customer ? `Khách hàng: ${escapeHtml(order.customer)}. ` : ""}Khổ vải ${formatNumber(data.W)} mm. Chiều hướng: ${direction}.${gapNote} Phương án: ${escapeHtml(plan.name)}.</p>
 <button onclick="print()">In hoặc lưu PDF</button>
 <h2>Đơn hàng</h2>${tableOf(
     ["Cỡ", ...sizes, "Tổng"],
@@ -183,9 +190,11 @@ export function downloadFile(name: string, content: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function downloadResult(order: CutOrder, plan: CutPlan) {
+export function downloadResult(order: CutOrder, plan: CutPlan, settings: PlanSettings) {
+  if (inspectPlan(plan, order.data, settings).length) return;
+  const suffix = settings.mode === "marker" ? "mot-so-do" : "ket-qua";
   downloadFile(
-    `${fileNameOf(order.title)}_ket-qua.json`,
+    `${fileNameOf(order.title)}_${suffix}.json`,
     JSON.stringify(toResultFile(plan)),
     "application/json"
   );
@@ -196,6 +205,7 @@ export function downloadReport(
   result: PlanResult,
   plan: CutPlan
 ) {
+  if (inspectPlan(plan, order.data, result.settings).length) return;
   downloadFile(
     `${fileNameOf(order.title)}_cutting-plan.html`,
     buildReport(order, result, plan),

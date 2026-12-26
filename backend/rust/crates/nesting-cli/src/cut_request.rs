@@ -31,6 +31,17 @@ struct Limits {
     max_layers: usize,
     max_sets: Option<usize>,
     max_length: Option<f64>,
+    min_gap: f64,
+}
+
+fn non_negative_number(options: &Value, key: &str) -> Result<f64, String> {
+    match options.get(key) {
+        None | Some(Value::Null) => Ok(0.0),
+        Some(value) => value
+            .as_f64()
+            .filter(|&n| n.is_finite() && n >= 0.0)
+            .ok_or_else(|| format!("Khoảng tối thiểu phải là số không âm")),
+    }
 }
 
 fn positive_integer(options: &Value, key: &str) -> Result<Option<usize>, String> {
@@ -56,6 +67,7 @@ fn read_limits(options: &Value) -> Result<Limits, String> {
         max_layers: positive_integer(options, "maxLayers")?.unwrap_or(DEFAULT_MAX_LAYERS),
         max_sets: positive_integer(options, "maxSets")?,
         max_length: options["maxLength"].as_f64().filter(|length| *length > 0.0),
+        min_gap: non_negative_number(options, "minGapMm")?,
     })
 }
 
@@ -165,6 +177,7 @@ fn lower_spread_limits(plan: &Plan, max_layers: usize) -> Vec<usize> {
 fn solve_order(order: &Order, limits: &Limits, started: Instant) -> Result<Value, String> {
     let options = Opts {
         mode: limits.mode,
+        min_gap: limits.min_gap,
         time: limits.seconds * BEST_PLAN_SHARE,
         threads: limits.threads,
         seed: SEED,
@@ -178,8 +191,11 @@ fn solve_order(order: &Order, limits: &Limits, started: Instant) -> Result<Value
     let mut markers = solved.markers;
     let familiar = familiar_plans(order, limits);
     let wanted: Vec<Plan> = familiar.iter().map(|(_, plan)| plan.clone()).collect();
-    let end = started + Duration::from_secs_f64(limits.seconds);
-    pack_plans(order, &options, &wanted, end, &mut markers, &report_progress);
+    let margin = (limits.seconds * 0.02).min(1.5);
+    let end = started + Duration::from_secs_f64(limits.seconds - margin);
+    if Instant::now() < end {
+        pack_plans(order, &options, &wanted, end, &mut markers, &report_progress);
+    }
 
     let fits = |plan: &Plan| {
         let limit = limits.max_length.unwrap_or(f64::INFINITY);
@@ -243,7 +259,7 @@ fn solve_ratio(order: &Order, ratio: &[usize], limits: &Limits, started: Instant
     let end = started + Duration::from_secs_f64(limits.seconds);
     let runs = (limits.threads / WORKERS_PER_RUN).max(1);
     let workers = (limits.threads / runs).max(1);
-    let packed = pack_best(order, ratio, limits.mode, end, runs, workers, SEED, None)
+    let packed = pack_best(order, ratio, limits.mode, limits.min_gap, end, runs, workers, SEED, None)
         .map_err(|e| e.to_string())?;
     let length = packed.layout.len;
     if length > table + LENGTH_TOLERANCE_MM {
@@ -425,5 +441,118 @@ mod tests {
         assert!(answer(&request(options(200.0))).unwrap_err().contains("cần ít nhất"));
         assert!(answer(&request(options(300.0))).unwrap_err().contains("vượt bàn cắt"));
         assert!(answer(&request(options(5000.0))).is_ok());
+    }
+
+    fn pt_seg_dist(p: [f64; 2], a: [f64; 2], b: [f64; 2]) -> f64 {
+        let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
+        let len_sq = dx * dx + dy * dy;
+        let t = if len_sq == 0.0 {
+            0.0
+        } else {
+            (((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len_sq).clamp(0.0, 1.0)
+        };
+        ((p[0] - a[0] - t * dx).powi(2) + (p[1] - a[1] - t * dy).powi(2)).sqrt()
+    }
+
+    fn poly_verts(placement: &Value) -> Vec<[f64; 2]> {
+        placement["vertices"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| [v[0].as_f64().unwrap(), v[1].as_f64().unwrap()])
+            .collect()
+    }
+
+    fn min_poly_distance(a: &[[f64; 2]], b: &[[f64; 2]]) -> f64 {
+        let mut best = f64::INFINITY;
+        for &p in a {
+            for i in 0..b.len() {
+                best = best.min(pt_seg_dist(p, b[i], b[(i + 1) % b.len()]));
+            }
+        }
+        for &p in b {
+            for i in 0..a.len() {
+                best = best.min(pt_seg_dist(p, a[i], a[(i + 1) % a.len()]));
+            }
+        }
+        best
+    }
+
+    fn assert_placements_respect_gap(placements: &[Value], width: f64, min_gap: f64) {
+        let polys: Vec<Vec<[f64; 2]>> = placements.iter().map(poly_verts).collect();
+        for poly in &polys {
+            for &[x, y] in poly {
+                assert!(x >= -0.01 && y >= -0.01 && y <= width + 0.01, "vertex out of bounds: ({x}, {y})");
+            }
+        }
+        for i in 0..polys.len() {
+            for j in (i + 1)..polys.len() {
+                let d = min_poly_distance(&polys[i], &polys[j]);
+                assert!(
+                    d >= min_gap - 0.01,
+                    "pair ({i}, {j}) distance {d:.4} < min_gap {min_gap}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn min_gap_is_respected_in_plan_marker_and_relayout() {
+        let gap = 10.0;
+        let width = 1000.0;
+
+        let plan_opts = json!({
+            "mode": "plan", "timeLimitSec": 2, "threads": 2, "maxSets": 3, "maxLayers": 2, "minGapMm": gap
+        });
+        let plan_res = answer(&request(plan_opts)).unwrap();
+        for plan in plan_res["plans"].as_array().unwrap() {
+            for marker in plan["markers"].as_array().unwrap() {
+                assert_placements_respect_gap(marker["placements"].as_array().unwrap(), width, gap);
+            }
+        }
+
+        let marker_opts = json!({
+            "mode": "marker", "timeLimitSec": 2, "threads": 2, "ratio": {"S": 2, "M": 1}, "minGapMm": gap
+        });
+        let marker_res = answer(&request(marker_opts)).unwrap();
+        let marker_placements = marker_res["plans"][0]["markers"][0]["placements"].as_array().unwrap();
+        assert_placements_respect_gap(marker_placements, width, gap);
+
+        let fallback_opts = json!({
+            "mode": "marker", "timeLimitSec": 2, "threads": 2, "ratio": null, "maxLength": 5000, "minGapMm": gap
+        });
+        let fallback_res = answer(&request(fallback_opts)).unwrap();
+        let fallback_placements = fallback_res["plans"][0]["markers"][0]["placements"].as_array().unwrap();
+        assert_placements_respect_gap(fallback_placements, width, gap);
+
+        let mut relayout_items = marker_placements.clone();
+        relayout_items[0]["locked"] = json!(true);
+        let relayout_opts = json!({
+            "mode": "relayout", "timeLimitSec": 2, "threads": 2, "minGapMm": gap, "placements": relayout_items
+        });
+        let relayout_res = answer(&request(relayout_opts)).unwrap();
+        assert_placements_respect_gap(relayout_res["placements"].as_array().unwrap(), width, gap);
+
+        let neg_opts = json!({"mode": "plan", "timeLimitSec": 1, "minGapMm": -1});
+        assert!(answer(&request(neg_opts)).is_err());
+    }
+
+    #[test]
+    fn plan_respects_time_limit_with_table_length() {
+        let start = Instant::now();
+        let opts = json!({
+            "mode": "plan",
+            "timeLimitSec": 2,
+            "threads": 2,
+            "maxSets": 3,
+            "maxLayers": 2,
+            "maxLength": 750
+        });
+        let _ = answer(&request(opts));
+        assert!(
+            start.elapsed() < Duration::from_secs(7),
+            "solver overran time limit: {:?}",
+            start.elapsed()
+        );
     }
 }

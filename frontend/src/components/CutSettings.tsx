@@ -205,8 +205,18 @@ export function CutSettings({
     )
   );
   const [customTime, setCustomTime] = useState(false);
+  const [gapDraft, setGapDraft] = useState(() =>
+    String(settings.minGapMm ?? 0)
+  );
   const [extraSetSlots, setExtraSetSlots] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const typed = Number(gapDraft);
+    const current = settings.minGapMm ?? 0;
+    if (gapDraft !== "" && typed === current) return;
+    setGapDraft(String(current));
+  }, [settings.minGapMm]);
 
   useEffect(() => {
     const typed = Math.round(Number(timeDraft) * (timeUnit === "m" ? 60 : 1));
@@ -549,6 +559,30 @@ export function CutSettings({
                 update({ direction, rotations: {}, setDirections: {} })
               }
             />
+            <Field label="Khoảng tối thiểu giữa 2 tấm vải (mm)">
+              <input
+                type="number"
+                min={0}
+                step="any"
+                disabled={disabled}
+                value={gapDraft}
+                placeholder="0"
+                onChange={(event) => {
+                  const text = event.target.value;
+                  setGapDraft(text);
+                  if (text === "") {
+                    update({ minGapMm: 0 });
+                    return;
+                  }
+                  const parsed = Number(text);
+                  if (Number.isFinite(parsed) && parsed >= 0) {
+                    update({ minGapMm: parsed });
+                  }
+                }}
+                onBlur={() => setGapDraft(String(settings.minGapMm ?? 0))}
+                className={COMPACT_INPUT_CLASS}
+              />
+            </Field>
           </div>
       {scheduleActive && deadlineMs !== null && (
         <p className="text-xs text-[var(--text-body)] tabular-nums">

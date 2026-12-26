@@ -19,6 +19,15 @@ use sparrow::util::terminator::Terminator;
 
 use crate::model::{Layout, Mode, Order, Pose, signed_area};
 const SLACK: f64 = 0.001;
+const ROUND_JOIN_COS: f64 = 0.998_750_26;
+
+fn solver_separation(min_gap: f64) -> f64 {
+    if min_gap > 0.0 {
+        min_gap / ROUND_JOIN_COS + 4.0 * SLACK
+    } else {
+        0.0
+    }
+}
 
 pub struct Until(pub Instant);
 
@@ -38,7 +47,7 @@ struct Problem {
     kinds: Vec<(usize, bool)>,
 }
 
-fn problem(order: &Order, ratio: &[usize], mode: Mode) -> Result<Problem> {
+fn problem(order: &Order, ratio: &[usize], mode: Mode, min_gap: f64) -> Result<Problem> {
     let cfg = DEFAULT_SPARROW_CONFIG;
     let importer = Importer::new(
         cfg.cde_config,
@@ -92,11 +101,12 @@ fn problem(order: &Order, ratio: &[usize], mode: Mode) -> Result<Problem> {
             kinds.push((k, flip));
         }
     }
+    let sep = solver_separation(min_gap);
     let ext = spp::ExtSPInstance {
         name: String::new(),
-        min_item_separation: 0.0,
+        min_item_separation: sep as f32,
         items,
-        strip_height: (order.w + 2.0 * SLACK) as f32,
+        strip_height: (order.w + 2.0 * sep + 2.0 * SLACK) as f32,
     };
     Ok(Problem {
         inst: jagua_rs::probs::spp::io::import_instance(&importer, &ext)?,
@@ -110,7 +120,9 @@ fn layout(
     kinds: &[(usize, bool)],
     inst: &SPInstance,
     sol: &SPSolution,
+    min_gap: f64,
 ) -> Result<Layout> {
+    let sep = solver_separation(min_gap);
     let mut prob = jagua_rs::probs::spp::entities::SPProblem::new(inst.clone())?;
     prob.restore(sol);
     let poses = prob
@@ -125,7 +137,7 @@ fn layout(
                 piece: kinds[pi.item().idx()].0,
                 flip: t.rotation().cos() < 0.0,
                 x: f64::from(x),
-                y: f64::from(y) - SLACK,
+                y: f64::from(y) - sep - SLACK,
             }
         })
         .collect();
@@ -140,12 +152,18 @@ pub fn pack(
     order: &Order,
     ratio: &[usize],
     mode: Mode,
+    min_gap: f64,
     end: Instant,
     workers: usize,
     seed: u64,
     warm: Option<&Packed>,
 ) -> Result<Packed> {
-    let p = problem(order, ratio, mode)?;
+    if Instant::now() >= end {
+        if let Some(w) = warm {
+            return Ok(w.clone());
+        }
+    }
+    let p = problem(order, ratio, mode, min_gap)?;
     let mut rng = Xoshiro256PlusPlus::seed_from_u64(seed);
     let start = Instant::now();
     let budget = end.saturating_duration_since(start);
@@ -166,6 +184,12 @@ pub fn pack(
         }
     };
     let mut best = prob.save();
+    if Instant::now() >= end {
+        return Ok(Packed {
+            layout: layout(order, ratio, &p.kinds, &p.inst, &best, min_gap)?,
+            sol: best,
+        });
+    }
     let mut cfg = DEFAULT_SPARROW_CONFIG;
     cfg.expl_cfg.separator_config.n_workers = workers;
     cfg.cmpr_cfg.separator_config.n_workers = workers;
@@ -206,7 +230,7 @@ pub fn pack(
         best = compression_phase(&mut sep, &best, &mut DummySolListener, &Until(end), &c);
     }
     Ok(Packed {
-        layout: layout(order, ratio, &p.kinds, &p.inst, &best)?,
+        layout: layout(order, ratio, &p.kinds, &p.inst, &best, min_gap)?,
         sol: best,
     })
 }
@@ -214,6 +238,7 @@ pub fn pack_best(
     order: &Order,
     ratio: &[usize],
     mode: Mode,
+    min_gap: f64,
     end: Instant,
     runs: usize,
     workers: usize,
@@ -222,7 +247,11 @@ pub fn pack_best(
 ) -> Result<Packed> {
     let all: Vec<Result<Packed>> = std::thread::scope(|s| {
         let h: Vec<_> = (0..runs as u64)
-            .map(|r| s.spawn(move || pack(order, ratio, mode, end, workers, seed * 1000 + r, warm)))
+            .map(|r| {
+                s.spawn(move || {
+                    pack(order, ratio, mode, min_gap, end, workers, seed * 1000 + r, warm)
+                })
+            })
             .collect();
         h.into_iter()
             .map(|t| {

@@ -90,6 +90,26 @@ export async function deleteOrder(
   return restoreToken;
 }
 
+export async function deleteCutOrders(ids: string[]): Promise<string> {
+  const { restoreToken } = await postJson<{ restoreToken: string }>(
+    "/api/order-delete",
+    { ids, kind: "cut" }
+  );
+  return restoreToken;
+}
+
+export interface CutOrderOrganizeUpdate {
+  id: string;
+  folder?: string;
+  sortOrder?: number;
+}
+
+export function organizeCutOrders(
+  updates: CutOrderOrganizeUpdate[]
+): Promise<{ updatedCount: number }> {
+  return postJson("/api/cut-orders-organize", { updates });
+}
+
 export function restoreOrder(restoreToken: string) {
   return postJson("/api/order-restore", { restoreToken });
 }

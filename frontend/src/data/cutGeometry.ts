@@ -1,4 +1,4 @@
-import { Vertex } from "../types/cutting";
+import type { Vertex } from "../types/cutting";
 
 export const TOLERANCE_MM = 0.01;
 
@@ -80,9 +80,13 @@ function crossingShare([a, b]: Edge, [c, d]: Edge): number | null {
   return along >= 0 && along <= 1 && other >= 0 && other <= 1 ? along : null;
 }
 
-function penetrates(firstEdges: Edge[], secondEdges: Edge[]): boolean {
+function penetrates(firstEdges: Edge[], secondEdges: Edge[], bounds: Bounds): boolean {
   return firstEdges.some((edge) => {
     const [[x1, y1], [x2, y2]] = edge;
+    if (Math.max(x1, x2) <= bounds.minX + TOLERANCE_MM ||
+        Math.min(x1, x2) >= bounds.maxX - TOLERANCE_MM ||
+        Math.max(y1, y2) <= bounds.minY + TOLERANCE_MM ||
+        Math.min(y1, y2) >= bounds.maxY - TOLERANCE_MM) return false;
     const cuts = [0, 1];
     for (const other of secondEdges) {
       const share = crossingShare(edge, other);
@@ -92,6 +96,8 @@ function penetrates(firstEdges: Edge[], secondEdges: Edge[]): boolean {
     const middles = cuts.slice(1).map((cut, index) => (cut + cuts[index]) / 2);
     return [...cuts, ...middles].some((share) => {
       const point: Vertex = [x1 + share * (x2 - x1), y1 + share * (y2 - y1)];
+      if (point[0] <= bounds.minX || point[0] >= bounds.maxX ||
+          point[1] <= bounds.minY || point[1] >= bounds.maxY) return false;
       return (
         isInside(point, secondEdges) &&
         secondEdges.every(
@@ -113,7 +119,45 @@ export function polygonsOverlap(first: Vertex[], second: Vertex[]): boolean {
   if (apart) return false;
   const firstEdges = edgesOf(first);
   const secondEdges = edgesOf(second);
+  const sameBounds =
+    Math.abs(a.minX - b.minX) <= TOLERANCE_MM &&
+    Math.abs(a.minY - b.minY) <= TOLERANCE_MM &&
+    Math.abs(a.maxX - b.maxX) <= TOLERANCE_MM &&
+    Math.abs(a.maxY - b.maxY) <= TOLERANCE_MM;
+  if (sameBounds && firstEdges.every(([[x, y], [u, v]]) =>
+    secondEdges.some((edge) => distanceToEdge([(x + u) / 2, (y + v) / 2], edge) <= TOLERANCE_MM)
+  )) return true;
   return (
-    penetrates(firstEdges, secondEdges) || penetrates(secondEdges, firstEdges)
+    penetrates(firstEdges, secondEdges, b) || penetrates(secondEdges, firstEdges, a)
+  );
+}
+
+export function polygonsTooClose(
+  first: Vertex[],
+  second: Vertex[],
+  minGapMm: number
+): boolean {
+  if (minGapMm <= TOLERANCE_MM) return polygonsOverlap(first, second);
+  const threshold = minGapMm - TOLERANCE_MM;
+  const a = boundsOf(first);
+  const b = boundsOf(second);
+  if (
+    a.maxX + threshold <= b.minX ||
+    b.maxX + threshold <= a.minX ||
+    a.maxY + threshold <= b.minY ||
+    b.maxY + threshold <= a.minY
+  ) {
+    return false;
+  }
+  if (polygonsOverlap(first, second)) return true;
+  const firstEdges = edgesOf(first);
+  const secondEdges = edgesOf(second);
+  return (
+    first.some((vertex) =>
+      secondEdges.some((edge) => distanceToEdge(vertex, edge) < threshold)
+    ) ||
+    second.some((vertex) =>
+      firstEdges.some((edge) => distanceToEdge(vertex, edge) < threshold)
+    )
   );
 }

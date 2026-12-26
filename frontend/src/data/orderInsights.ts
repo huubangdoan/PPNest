@@ -1,6 +1,12 @@
-import { CutOrderEntry } from "../types/cutting";
+import { CutOrderEntry, CutOrderRunSummary } from "../types/cutting";
 import { FabricType, OrderFile, OrderItem, OrderStatus } from "../types/ppnest";
-import { formatNumber, orderedSizes, sumOf } from "./cutPlan";
+import {
+  describeRunSettings,
+  directionLabelOf,
+  formatNumber,
+  orderedSizes,
+  sumOf,
+} from "./cutPlan";
 import { FABRIC_TYPE_OPTIONS } from "./fabricNesting";
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
@@ -24,10 +30,13 @@ export interface OrderSummary {
   fileCount: number;
   placedPieceCount: number;
   fabricLabel: string | null;
+  directionLabel: string | null;
   utilizationLabel: string;
   progressLabel: string;
   facts: string[];
+  settingsTags: string[];
   updatedAtMs: number;
+  completedAtMs: number | null;
   fabricMeters: number | null;
   wasteMeters: number | null;
   productCount: number;
@@ -71,6 +80,8 @@ export interface DashboardAnalytics {
   totalWasteMeters: number;
   wasteRatePercent: number | null;
   totalMarkersOrFiles: number;
+  distinctFileCount: number;
+  totalCompletedRuns: number;
   pendingProducts: number;
   remainingFiles: number;
   rankedEfficiency: EfficiencyEntry[];
@@ -92,7 +103,7 @@ export function fabricLabelOf(fabricType: FabricType): string {
 }
 
 export function formatPercent(percent: number | null): string {
-  return percent === null ? "—" : `${percent.toFixed(1)}%`;
+  return percent === null ? "—" : `${percent.toFixed(2)}%`;
 }
 
 export function formatDateTime(timeMs: number): string {
@@ -110,6 +121,25 @@ export function averageOf(values: number[]): number | null {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
+export function averageUtilizationByFile(
+  entries: { fileKey: string; utilization: number }[]
+): { average: number | null; fileCount: number } {
+  const groups = new Map<string, number[]>();
+  for (const entry of entries) {
+    const key = entry.fileKey.trim().toLowerCase();
+    const list = groups.get(key);
+    if (list) list.push(entry.utilization);
+    else groups.set(key, [entry.utilization]);
+  }
+  const groupAverages = [...groups.values()].map(
+    (values) => values.reduce((sum, v) => sum + v, 0) / values.length
+  );
+  return {
+    average: averageOf(groupAverages),
+    fileCount: groups.size,
+  };
+}
+
 export function fabricTypeOf(order: OrderItem): FabricType | null {
   const newestNestedFile = order.files
     .filter((file) => file.output !== null)
@@ -117,36 +147,89 @@ export function fabricTypeOf(order: OrderItem): FabricType | null {
   return newestNestedFile?.output?.fabricType ?? order.fabricType ?? null;
 }
 
+export function summarizeCutRun(
+  { order }: CutOrderEntry,
+  run: CutOrderRunSummary
+): OrderSummary {
+  const sizes = orderedSizes(order);
+  const productCount = sumOf(sizes.map((size) => order[size]));
+  const settingTags = describeRunSettings(run.settings);
+  return {
+    status: "completed",
+    averageUtilization: run.summary.efficiency,
+    nestedFileCount: 1,
+    fileCount: 1,
+    placedPieceCount: 0,
+    fabricLabel: null,
+    directionLabel: directionLabelOf(run.settings?.direction),
+    utilizationLabel: "Hiệu suất đơn",
+    progressLabel: `${run.summary.markerCount} sơ đồ, ${formatNumber(run.summary.fabricMeters, 1)} m vải`,
+    facts: [
+      `${formatNumber(productCount)} sản phẩm`,
+      sizes.map((size) => `${size} ${order[size]}`).join(", "),
+      ...settingTags,
+    ],
+    settingsTags: settingTags,
+    updatedAtMs: run.completedAtMs,
+    completedAtMs: run.completedAtMs,
+    fabricMeters: run.summary.fabricMeters,
+    wasteMeters: run.summary.fabricMeters * (1 - run.summary.efficiency / 100),
+    productCount,
+    remainingFileCount: 0,
+    markerCount: run.summary.markerCount,
+  };
+}
+
 function summarizeCutOrder({
   order,
+  settings,
   summary,
+  runs,
+  completedAtMs,
   updatedAtMs,
 }: CutOrderEntry): OrderSummary {
   const sizes = orderedSizes(order);
   const productCount = sumOf(sizes.map((size) => order[size]));
+  const hasRuns = Array.isArray(runs) && runs.length > 0;
+  const latestRun = hasRuns
+    ? [...runs].sort((a, b) => b.completedAtMs - a.completedAtMs)[0]
+    : null;
+  const activeSettings = latestRun?.settings ?? settings ?? null;
+  const activeSummary = latestRun?.summary ?? summary;
+  const averageUtilization = hasRuns
+    ? averageOf(runs.map((run) => run.summary.efficiency))
+    : (activeSummary?.efficiency ?? null);
+  const activeCompletedAt = latestRun?.completedAtMs ?? (activeSummary ? (completedAtMs ?? updatedAtMs) : null);
+  const settingTags = describeRunSettings(activeSettings);
   return {
-    status: summary ? "completed" : "pending",
-    averageUtilization: summary?.efficiency ?? null,
-    nestedFileCount: summary ? 1 : 0,
+    status: activeSummary ? "completed" : "pending",
+    averageUtilization,
+    nestedFileCount: activeSummary ? 1 : 0,
     fileCount: 1,
     placedPieceCount: 0,
     fabricLabel: null,
+    directionLabel: directionLabelOf(activeSettings?.direction),
     utilizationLabel: "Hiệu suất đơn",
-    progressLabel: summary
-      ? `${summary.markerCount} sơ đồ, ${formatNumber(summary.fabricMeters, 1)} m vải`
+    progressLabel: activeSummary
+      ? hasRuns && runs.length > 1
+        ? `${runs.length} kết quả · mới nhất ${activeSummary.markerCount} sơ đồ, ${formatNumber(activeSummary.fabricMeters, 1)} m vải`
+        : `${activeSummary.markerCount} sơ đồ, ${formatNumber(activeSummary.fabricMeters, 1)} m vải`
       : "Chưa lập kế hoạch cắt",
     facts: [
       `${formatNumber(productCount)} sản phẩm`,
       sizes.map((size) => `${size} ${order[size]}`).join(", "),
+      ...settingTags,
     ],
-    updatedAtMs,
-    fabricMeters: summary ? summary.fabricMeters : null,
-    wasteMeters: summary
-      ? summary.fabricMeters * (1 - summary.efficiency / 100)
+    settingsTags: settingTags,
+    updatedAtMs: activeCompletedAt ?? updatedAtMs,
+    completedAtMs: activeCompletedAt,
+    fabricMeters: activeSummary ? activeSummary.fabricMeters : null,
+    wasteMeters: activeSummary
+      ? activeSummary.fabricMeters * (1 - activeSummary.efficiency / 100)
       : null,
     productCount,
     remainingFileCount: 0,
-    markerCount: summary?.markerCount ?? 0,
+    markerCount: activeSummary?.markerCount ?? 0,
   };
 }
 
@@ -176,6 +259,14 @@ export function summarizeOrder(order: OrderItem): OrderSummary {
   let status: OrderStatus = "processing";
   if (outputs.length === 0) status = "pending";
   else if (outputs.length === fileCount) status = "completed";
+  const completedAtMs =
+    status === "completed" && order.files.length > 0
+      ? Math.max(
+          ...order.files
+            .filter((file) => file.output !== null)
+            .map((file) => file.updatedAtMs)
+        )
+      : null;
 
   return {
     status,
@@ -186,16 +277,19 @@ export function summarizeOrder(order: OrderItem): OrderSummary {
     fileCount,
     placedPieceCount,
     fabricLabel,
+    directionLabel: null,
     utilizationLabel: "Avg U của đơn",
     progressLabel: `Đã xếp ${outputs.length}/${fileCount} tệp`,
     facts: [
       fabricLabel ?? "Chưa chọn loại vải",
       `${formatNumber(placedPieceCount)} mảnh`,
     ],
+    settingsTags: fabricLabel ? [fabricLabel] : [],
     updatedAtMs:
       order.files.length > 0
         ? Math.max(...order.files.map((file) => file.updatedAtMs))
         : 0,
+    completedAtMs,
     fabricMeters,
     wasteMeters,
     productCount: 0,
@@ -404,6 +498,7 @@ export function buildDashboardAnalytics(
   const summaries = new Map<string, OrderSummary>();
   const processingOrders: { order: OrderItem; summary: OrderSummary }[] = [];
   const rankedEfficiency: EfficiencyEntry[] = [];
+  const allRunEntries: { fileKey: string; utilization: number }[] = [];
   let completed = 0;
   let processing = 0;
   let pending = 0;
@@ -430,6 +525,19 @@ export function buildDashboardAnalytics(
     totalFabricMeters += summary.fabricMeters ?? 0;
     totalWasteMeters += summary.wasteMeters ?? 0;
     totalMarkersOrFiles += summary.markerCount;
+    if (order.cutting?.runs && order.cutting.runs.length > 0) {
+      for (const run of order.cutting.runs) {
+        allRunEntries.push({
+          fileKey: order.title,
+          utilization: run.summary.efficiency,
+        });
+      }
+    } else if (summary.averageUtilization !== null) {
+      allRunEntries.push({
+        fileKey: order.title,
+        utilization: summary.averageUtilization,
+      });
+    }
     if (summary.averageUtilization !== null) {
       rankedEfficiency.push({
         order,
@@ -448,9 +556,9 @@ export function buildDashboardAnalytics(
       b.summary.updatedAtMs - a.summary.updatedAtMs
   );
 
-  const averageUtilization = averageOf(
-    rankedEfficiency.map((entry) => entry.utilization)
-  );
+  const { average: averageUtilization, fileCount: distinctFileCount } =
+    averageUtilizationByFile(allRunEntries);
+  const totalCompletedRuns = allRunEntries.length;
   const maxUtilization =
     rankedEfficiency.length > 0
       ? {
@@ -487,6 +595,8 @@ export function buildDashboardAnalytics(
     totalWasteMeters,
     wasteRatePercent,
     totalMarkersOrFiles,
+    distinctFileCount,
+    totalCompletedRuns,
     pendingProducts,
     remainingFiles,
     rankedEfficiency,

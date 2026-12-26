@@ -1,12 +1,11 @@
 import { ReactNode, useMemo, useState } from "react";
-import { Box, Check, Download, FileText, ListChecks, LayoutGrid, Table2, TriangleAlert } from "lucide-react";
+import { Box, Check, Download, FileText, ListChecks, LayoutGrid, Scissors, Table2, TriangleAlert } from "lucide-react";
 import {
   formatNumber,
-  inspectPlan,
+  evaluatePlans,
   listIndicators,
   listLimits,
   markerFabricMeters,
-  measurePlan,
   orderedSizes,
 } from "../data/cutPlan";
 import {
@@ -21,6 +20,7 @@ import { MarkerEditor } from "./MarkerEditor";
 import { MarkerPreview } from "./MarkerPreview";
 import { OdometerText } from "./OdometerText";
 import { PlanCards } from "./PlanCards";
+import { FabricWaste } from "./FabricWaste";
 
 interface CutResultProps {
   order: CutOrder;
@@ -32,7 +32,7 @@ interface CutResultProps {
 const VISIBLE_ISSUE_COUNT = 5;
 const WANTED_PLAN_COUNT = 3;
 
-type ResultTab = "plan" | "markers" | "indicators" | "3d";
+type ResultTab = "plan" | "markers" | "indicators" | "waste" | "3d";
 
 export function CutResult({
   order,
@@ -41,28 +41,27 @@ export function CutResult({
   simulationSlot,
 }: CutResultProps) {
   const { data } = order;
-  const { settings, plans, recommendedIndex, elapsedSec } = result;
-  const [planIndex, setPlanIndex] = useState(recommendedIndex);
+  const { settings, plans, elapsedSec } = result;
+  const { figures: allFigures, issues: allIssues, recommendedIndex } = useMemo(
+    () => evaluatePlans(plans, data, settings), [plans, data, settings]
+  );
+  const [planIndex, setPlanIndex] = useState(Math.max(0, recommendedIndex));
   const [activeTab, setActiveTab] = useState<ResultTab>("plan");
   const [editingId, setEditingId] = useState<number | null>(null);
   const isWholeOrder = settings.mode === "plan";
   const sizes = orderedSizes(data.order);
 
-  const allFigures = useMemo(
-    () => plans.map((plan) => measurePlan(plan, data.W)),
-    [plans, data.W]
-  );
+  if (!plans[planIndex]) return <p role="alert">Không có phương án để hiển thị.</p>;
   const plan = plans[planIndex];
   const figures = allFigures[planIndex];
-  const issues = useMemo(
-    () => inspectPlan(plan, data, settings),
-    [plan, data, settings]
-  );
+  const issues = allIssues[planIndex];
+  const validCount = allIssues.filter(list => !list.length).length;
 
   const tabs = [
     { id: "plan", name: isWholeOrder ? "Cách cắt" : "Số bộ", Icon: Table2 },
     { id: "markers", name: `Sơ đồ giác (${plan.markers.length})`, compact: `Sơ đồ (${plan.markers.length})`, Icon: LayoutGrid },
     { id: "indicators", name: "8 chỉ tiêu", Icon: ListChecks },
+    { id: "waste", name: "Phân tích vải thừa", compact: "Vải thừa", Icon: Scissors },
     { id: "3d", name: "Mô phỏng 3D", compact: "3D", Icon: Box },
   ] as const;
   const limits = listLimits(settings, figures);
@@ -75,8 +74,8 @@ export function CutResult({
             <h2 className="text-lg font-semibold">Chọn phương án cắt</h2>
             <p className="result-note">
               Phần trăm càng cao thì càng ít vải thừa.
-              {plans.length < WANTED_PLAN_COUNT &&
-                ` Đơn này chỉ tìm được ${plans.length} cách cắt khác nhau.`}
+              {validCount < WANTED_PLAN_COUNT &&
+                ` Đơn này chỉ tìm được ${validCount} cách cắt hợp lệ.`}
             </p>
           </div>
           <PlanCards
@@ -84,6 +83,7 @@ export function CutResult({
             figures={allFigures}
             selectedIndex={planIndex}
             recommendedIndex={recommendedIndex}
+            invalid={allIssues.map(list => list.length > 0)}
             onSelect={(index) => {
               setPlanIndex(index);
               setEditingId(null);
@@ -96,7 +96,7 @@ export function CutResult({
           <div className="flex flex-wrap items-center gap-3 min-w-0">
             <h2 className="text-lg font-semibold">
               {isWholeOrder
-                ? `Phương án ${planIndex + 1}: ${plan.name}`
+                ? `Phương án ${planIndex + 1}${plan.name === "Ít vải nhất" && planIndex !== recommendedIndex ? "" : " · " + plan.name}`
                 : "Sơ đồ đã giác"}
             </h2>
             <span
@@ -119,18 +119,18 @@ export function CutResult({
             </span>
           </div>
           <div className="cut-exports">
-            <button type="button" className="pill pill-secondary"
+            <button type="button" className="pill pill-secondary" disabled={issues.length > 0}
               onClick={() => downloadReport(order, result, plan)}>
               <FileText size={16} /> Tải báo cáo
             </button>
             <button type="button" className="pill pill-primary" disabled={issues.length > 0}
-              onClick={() => downloadResult(order, plan)}>
-              <Download size={16} /> Xuất kết quả
+              onClick={() => downloadResult(order, plan, settings)}>
+              <Download size={16} /> {isWholeOrder ? "Xuất kết quả" : "Xuất một sơ đồ"}
             </button>
           </div>
         </div>
-        {issues.slice(0, VISIBLE_ISSUE_COUNT).map(issue => (
-          <p key={issue} className="px-5 pt-2 text-sm text-ppj-red">{issue}</p>
+        {issues.slice(0, VISIBLE_ISSUE_COUNT).map((issue, index) => (
+          <p key={index} className="px-5 pt-2 text-sm text-ppj-red">{issue.message}</p>
         ))}
         {isWholeOrder ? (
           <dl className="result-tiles">
@@ -281,6 +281,16 @@ export function CutResult({
         )}
       </section>
 
+      {activeTab === "waste" && (
+        issues.length > 0 ? (
+          <p className="panel p-5 text-sm" role="status">
+            Cần sửa lỗi trên phương án này để tính đúng lượng vải thừa.
+          </p>
+        ) : (
+          <FabricWaste key={planIndex} plan={plan} figures={figures} width={data.W} />
+        )
+      )}
+
       {activeTab === "indicators" && (
         <section className="panel tab-panel p-5">
           <table className="indicator-table w-full text-sm" aria-label="8 chỉ tiêu kỹ thuật">
@@ -357,6 +367,7 @@ export function CutResult({
                     <MarkerPreview marker={marker} width={data.W} lengthMm={figures.markers[index].lengthMm} />
                     <button
                       type="button"
+                      disabled={issues.length > 0}
                       onClick={() =>
                         downloadMarker(
                           order,
@@ -380,6 +391,7 @@ export function CutResult({
                 <MarkerDrawing
                   label={`Sơ đồ ${marker.marker_id}`}
                   placements={marker.placements}
+                  problemIndexes={new Set(issues.filter(issue => issue.markerId === marker.marker_id).flatMap(issue => issue.placementIndexes))}
                   width={data.W}
                   lengthMm={figures.markers[index].lengthMm}
                   scaleLengthMm={Math.max(figures.longestMarkerMm, data.W * 4)}

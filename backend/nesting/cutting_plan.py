@@ -69,6 +69,13 @@ def overlap(first, second):
     a, b = bounds(first), bounds(second)
     if a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1]:
         return False
+    if all(abs(x - y) <= TOLERANCE for x, y in zip(a, b)):
+        boundary = edges(second)
+        if all(
+            any(distance_to_edge(((x + u) / 2, (y + v) / 2), *edge) <= TOLERANCE for edge in boundary)
+            for (x, y), (u, v) in edges(first)
+        ):
+            return True
     return penetrates(first, second) or penetrates(second, first)
 
 
@@ -108,16 +115,27 @@ def check_plan(order_file, result, direction="per-set", max_layers=None, max_set
     placements = defaultdict(list)
     for placement in result["placements"]:
         placements[placement["marker_id"]].append(placement)
+    seen = set()
     for marker in result["markers"]:
         name = f"marker {marker['marker_id']}"
-        layers = sum(marker["spreads"])
         placed = placements.pop(marker["marker_id"], [])
+        if marker["marker_id"] in seen or not placed:
+            errors.append(f"{name}: duplicate or empty marker")
+            continue
+        seen.add(marker["marker_id"])
+        if not marker["spreads"] or any(type(n) is not int or n < 1 for n in marker["spreads"]):
+            errors.append(f"{name}: invalid spreads")
+            continue
+        layers = sum(marker["spreads"])
         if max_layers and max(marker["spreads"]) > max_layers:
             errors.append(f"{name}: too many layers")
         contents = defaultdict(Counter)
         set_sizes = {}
         angles = defaultdict(set)
         for item in placed:
+            if len(item["vertices"]) < 3:
+                errors.append(f"{name}: invalid vertices")
+                continue
             angle = next(
                 (a for s in sources[item["size"], item["piece_id"]]
                  if (a := placement_angle(s, item["vertices"])) is not None),
@@ -140,6 +158,8 @@ def check_plan(order_file, result, direction="per-set", max_layers=None, max_set
             produced[set_sizes[set_id]] += layers
         if max_sets and len(contents) > max_sets:
             errors.append(f"{name}: too many sets")
+        if any(len(item["vertices"]) < 3 for item in placed):
+            continue
         length = max(bounds(item["vertices"])[2] for item in placed)
         if max_length and length > max_length + TOLERANCE:
             errors.append(f"{name}: longer than the table")

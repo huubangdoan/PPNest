@@ -626,12 +626,58 @@
   top: 0
 }
 
+.waste-summary {
+  --pad: 20px;
+  padding-top: var(--pad);
+  overflow: hidden
+}
+
+.waste-summary h3 {
+  margin: 0 var(--pad) 12px
+}
+
+.waste-summary .result-tiles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-top: 0
+}
+
+.waste-summary .result-note {
+  margin: 8px var(--pad) var(--pad)
+}
+
+.waste-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px
+}
+
+.waste-key i {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px
+}
+
+@container (max-width: 480px) {
+  .waste-summary .result-tiles {
+    grid-template-columns: 1fr;
+    gap: 8px
+  }
+  .waste-summary .result-tiles div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap
+  }
+}
+
 .cut-tabs {
   padding-inline: var(--pad);
   border-bottom: 1px solid var(--border-hairline);
   color: var(--text-secondary);
   gap: 24px;
   margin-top: 12px;
+  flex-wrap: wrap;
+  row-gap: 0;
   font-size: 14px;
   font-weight: 500;
   display: flex
@@ -689,6 +735,15 @@
 }
 
 @container (max-width:825px) {
+  .cut-tabs {
+    column-gap: 16px
+  }
+  .cut-tabs .tab-full {
+    display: none
+  }
+  .cut-tabs .tab-short {
+    display: inline
+  }
   .cut-table th,.cut-table td {
     padding-inline: 6px;
     font-size: 12px
@@ -710,7 +765,7 @@
   }
   .cut-tabs {
     justify-content: space-between;
-    gap: 12px;
+    gap: 0 12px;
     font-size: 13px
   }
   .cut-tabs svg,.cut-tabs .tab-full {
@@ -764,7 +819,7 @@
 
 @container (max-width:380px) {
   .cut-tabs {
-    gap: 6px;
+    gap: 0 6px;
     margin-top: 4px;
     font-size: 12px
   }

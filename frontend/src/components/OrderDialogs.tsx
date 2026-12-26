@@ -28,6 +28,13 @@ interface DeleteOrderDialogProps {
   onClose: () => void;
 }
 
+interface DeleteOrdersDialogProps {
+  label: string;
+  count: number;
+  onConfirm: () => Promise<void>;
+  onClose: () => void;
+}
+
 function DialogFrame({ label, onClose, children }: DialogFrameProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
 
@@ -204,6 +211,44 @@ export function DeleteOrderDialog({
             className="pill bg-ppj-red text-white hover:opacity-90"
           >
             Xóa đơn
+          </button>
+        </div>
+      </form>
+    </DialogFrame>
+  );
+}
+
+export function DeleteOrdersDialog({
+  label,
+  count,
+  onConfirm,
+  onClose,
+}: DeleteOrdersDialogProps) {
+  const { busy, error, submit } = useSubmit(onConfirm);
+  return (
+    <DialogFrame label="Xóa nhiều đơn hàng" onClose={onClose}>
+      <form onSubmit={(event) => void submit(event)} className="space-y-4">
+        <h2 className="break-words text-xl font-semibold tracking-tight">
+          Xóa {label}?
+        </h2>
+        <p className="text-sm text-[var(--text-body)]">
+          {count} đơn, bộ rập và kế hoạch cắt sẽ được chuyển vào thùng rác.
+        </p>
+        {error !== null && (
+          <p role="alert" className="text-sm text-ppj-red">
+            {error}
+          </p>
+        )}
+        <div className="flex justify-end gap-2 pt-2">
+          <button type="button" onClick={onClose} className="pill pill-secondary">
+            Giữ lại
+          </button>
+          <button
+            type="submit"
+            disabled={busy}
+            className="pill bg-ppj-red text-white hover:opacity-90"
+          >
+            Xóa
           </button>
         </div>
       </form>

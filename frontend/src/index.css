@@ -156,15 +156,21 @@
 .pages-track {
   flex: 1;
   display: flex;
-  overflow-x: auto;
+  overflow-x: hidden;
   overflow-y: hidden;
-  scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 
 .pages-track::-webkit-scrollbar {
   display: none;
+}
+
+@media (max-width: 799px) {
+  .pages-track {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
 }
 
 .page-item {

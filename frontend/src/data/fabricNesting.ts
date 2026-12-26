@@ -214,7 +214,7 @@ export function buildOutputFromRustPlacements(
   const usedAreaCm2 = visualPlacements.reduce((sum, p) => sum + p.areaCm2, 0);
   const sheetAreaCm2 = Math.max(1, (sheetLengthMm / 10) * (fabricWidthMm / 10));
   const utilizationPercent = Number(
-    Math.min(99.9, (usedAreaCm2 / sheetAreaCm2) * 100).toFixed(1)
+    Math.min(99.99, (usedAreaCm2 / sheetAreaCm2) * 100).toFixed(2)
   );
 
   return {

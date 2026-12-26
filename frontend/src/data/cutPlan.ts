@@ -1,13 +1,10 @@
-import {
-  CutPlan,
-  Marker,
-  MarkerPlacement,
-  OrderData,
-  PlanSettings,
-  PlanSummary,
-  SizeCounts,
+import type {
+  CutPlan, Direction, Marker, OrderData, PlanSettings, PlanSummary, SizeCounts,
 } from "../types/cutting";
-import { areaOf, boundsOf, polygonsOverlap, TOLERANCE_MM } from "./cutGeometry";
+import { areaOf, boundsOf } from "./cutGeometry.ts";
+import { actualCounts, inspectPlan } from "./cutValidation.ts";
+
+export { inspectPlan, inspectMarker } from "./cutValidation.ts";
 
 const SIZE_SEQUENCE = ["XS", "S", "M", "L", "XL", "XXL"];
 
@@ -25,6 +22,7 @@ export const DEFAULT_SETTINGS: PlanSettings = {
   maxLayers: null,
   maxSets: null,
   maxLength: null,
+  minGapMm: 0,
   ratio: null,
   timeLimitSec: 60,
   runUntil: null,
@@ -51,14 +49,74 @@ export function normalizeSettings(
     typeof raw?.runUntil === "string" && RUN_UNTIL_PATTERN.test(raw.runUntil)
       ? raw.runUntil
       : null;
+  const gapValue = Number(raw?.minGapMm);
+  const minGapMm =
+    Number.isFinite(gapValue) && gapValue >= 0
+      ? gapValue
+      : DEFAULT_SETTINGS.minGapMm;
   return {
     ...DEFAULT_SETTINGS,
     ...raw,
     rotations: { ...(raw?.rotations ?? {}) },
     setDirections: { ...(raw?.setDirections ?? {}) },
+    minGapMm,
     timeLimitSec,
     runUntil,
   };
+}
+
+export function directionLabelOf(
+  direction?: Direction | null
+): string | null {
+  if (!direction) return null;
+  return (
+    DIRECTION_OPTIONS.find((option) => option.value === direction)?.label ??
+    null
+  );
+}
+
+export function describeRunSettings(
+  settings?: PlanSettings | null
+): string[] {
+  if (!settings) return [];
+  const norm = normalizeSettings(settings);
+  const tags: string[] = [];
+  const dirLabel = directionLabelOf(norm.direction);
+  if (dirLabel) tags.push(dirLabel);
+  if ((norm.minGapMm ?? 0) > 0) {
+    tags.push(
+      `hở ${formatNumber(norm.minGapMm, Number.isInteger(norm.minGapMm) ? 0 : 1)} mm`
+    );
+  }
+  if (norm.maxLength !== null) {
+    tags.push(`bàn ${formatNumber(norm.maxLength)} mm`);
+  }
+  if (norm.maxSets !== null) {
+    tags.push(`≤ ${norm.maxSets} bộ`);
+  }
+  if (norm.maxLayers !== null) {
+    tags.push(`≤ ${norm.maxLayers} lớp`);
+  }
+  return tags;
+}
+
+function sortedEntries(record?: Record<string, number> | null) {
+  return Object.entries(record ?? {}).sort(([a], [b]) => a.localeCompare(b));
+}
+
+export function settingsSignature(settings: PlanSettings): string {
+  const norm = normalizeSettings(settings);
+  return JSON.stringify({
+    mode: norm.mode,
+    direction: norm.direction,
+    rotations: sortedEntries(norm.rotations),
+    setDirections: sortedEntries(norm.setDirections),
+    maxLayers: norm.maxLayers,
+    maxSets: norm.maxSets,
+    maxLength: norm.maxLength,
+    minGapMm: norm.minGapMm,
+    ratio: norm.ratio ? sortedEntries(norm.ratio) : null,
+  });
 }
 
 export function resolveRunUntilMs(
@@ -168,11 +226,6 @@ export interface PlanFigures {
   longestMarkerMm: number;
 }
 
-export interface MarkerIssue {
-  kind: "overlap" | "outside" | "missing" | "too-long";
-  message: string;
-  placementIndexes: number[];
-}
 
 export function sortSizes(sizes: string[]): string[] {
   const rank = (size: string) => {
@@ -218,7 +271,7 @@ export function measureMarker(marker: Marker, width: number): MarkerFigures {
     area,
     efficiency: lengthMm > 0 ? (area / (lengthMm * width)) * 100 : 0,
     layers: sumOf(marker.spreads),
-    setCount: sumOf(Object.values(marker.counts)),
+    setCount: sumOf(Object.values(actualCounts(marker))),
   };
 }
 
@@ -232,12 +285,12 @@ export function measurePlan(plan: CutPlan, width: number): PlanFigures {
     const { layers, lengthMm, area, areaBySize } = markers[index];
     fabricMm += lengthMm * layers;
     usedArea += area * layers;
-    for (const [size, count] of Object.entries(marker.counts)) {
+    for (const [size, count] of Object.entries(actualCounts(marker))) {
       if (count === 0) continue;
       produced[size] = (produced[size] ?? 0) + count * layers;
       fabricBySize[size] =
         (fabricBySize[size] ?? 0) +
-        (lengthMm * layers * (areaBySize[size] ?? 0)) / area;
+        (area > 0 ? (lengthMm * layers * (areaBySize[size] ?? 0)) / area : 0);
     }
   });
   const productCount = sumOf(Object.values(produced));
@@ -275,118 +328,17 @@ export function summarizePlan(figures: PlanFigures): PlanSummary {
   };
 }
 
-function placementsBySet(marker: Marker): Map<number, MarkerPlacement[]> {
-  const sets = new Map<number, MarkerPlacement[]>();
-  for (const placement of marker.placements) {
-    const known = sets.get(placement.set_id);
-    if (known) known.push(placement);
-    else sets.set(placement.set_id, [placement]);
-  }
-  return sets;
-}
-
-export function findMissingPieces(
-  placements: MarkerPlacement[],
-  data: OrderData,
-  size: string
-): string[] {
-  const missing: string[] = [];
-  const wanted = new Map<string, number>();
-  for (const piece of data.pieces) {
-    if (piece.size !== size) continue;
-    wanted.set(piece.id, (wanted.get(piece.id) ?? 0) + piece.quantity);
-  }
-  for (const [pieceId, quantity] of wanted) {
-    const placed = placements.filter((p) => p.piece_id === pieceId).length;
-    for (let count = placed; count < quantity; count++) missing.push(pieceId);
-  }
-  return missing;
-}
-
-export function inspectMarker(
-  marker: Marker,
-  data: OrderData,
-  maxLength: number | null
-): MarkerIssue[] {
-  const issues: MarkerIssue[] = [];
-  const { placements } = marker;
-  const bounds = placements.map((placement) => boundsOf(placement.vertices));
-  for (const [setId, pieces] of placementsBySet(marker)) {
-    const missing = findMissingPieces(pieces, data, pieces[0].size);
-    if (missing.length === 0) continue;
-    issues.push({
-      kind: "missing",
-      message: `Bộ ${setId} cỡ ${pieces[0].size} thiếu ${missing.join(", ")}`,
-      placementIndexes: [],
-    });
-  }
-  placements.forEach((placement, index) => {
-    const { minX, minY, maxY } = bounds[index];
-    const outside =
-      minX < -TOLERANCE_MM ||
-      minY < -TOLERANCE_MM ||
-      maxY > data.W + TOLERANCE_MM;
-    if (outside) {
-      issues.push({
-        kind: "outside",
-        message: `${placement.piece_id} cỡ ${placement.size} nằm ngoài khổ vải`,
-        placementIndexes: [index],
-      });
-    }
-    for (let other = index + 1; other < placements.length; other++) {
-      if (polygonsOverlap(placement.vertices, placements[other].vertices)) {
-        issues.push({
-          kind: "overlap",
-          message: `${placement.piece_id} cỡ ${placement.size} chồng lên ${placements[other].piece_id} cỡ ${placements[other].size}`,
-          placementIndexes: [index, other],
-        });
-      }
+export function evaluatePlans(plans: CutPlan[], data: OrderData, settings: PlanSettings) {
+  const figures = plans.map(plan => measurePlan(plan, data.W));
+  const issues = plans.map(plan => inspectPlan(plan, data, settings));
+  let recommendedIndex = -1;
+  figures.forEach((item, index) => {
+    if (issues[index].length || !Number.isFinite(item.efficiency)) return;
+    if (recommendedIndex < 0 || item.efficiency > figures[recommendedIndex].efficiency) {
+      recommendedIndex = index;
     }
   });
-  const length = Math.max(0, ...bounds.map((bound) => bound.maxX));
-  if (maxLength !== null && length > maxLength + TOLERANCE_MM) {
-    issues.push({
-      kind: "too-long",
-      message: `Sơ đồ dài ${formatNumber(length)} mm, vượt chiều dài bàn cắt ${formatNumber(maxLength)} mm`,
-      placementIndexes: [],
-    });
-  }
-  return issues;
-}
-
-export function inspectPlan(
-  plan: CutPlan,
-  data: OrderData,
-  settings: PlanSettings
-): string[] {
-  const issues = plan.markers.flatMap((marker) => {
-    const setCount = sumOf(Object.values(marker.counts));
-    const messages = inspectMarker(marker, data, settings.maxLength).map(
-      (issue) => issue.message
-    );
-    if (settings.maxSets !== null && setCount > settings.maxSets) {
-      messages.push(`có ${setCount} bộ, vượt giới hạn ${settings.maxSets}`);
-    }
-    const highest = Math.max(...marker.spreads);
-    if (settings.maxLayers !== null && highest > settings.maxLayers) {
-      messages.push(
-        `có bàn ${highest} lớp, vượt giới hạn ${settings.maxLayers}`
-      );
-    }
-    return messages.map((message) => `Sơ đồ ${marker.marker_id}: ${message}`);
-  });
-  if (settings.mode === "marker") return issues;
-  const { produced } = measurePlan(plan, data.W);
-  for (const size of sortSizes([
-    ...new Set([...Object.keys(data.order), ...Object.keys(produced)]),
-  ])) {
-    const made = produced[size] ?? 0;
-    const wanted = data.order[size] ?? 0;
-    if (made !== wanted) {
-      issues.push(`Cỡ ${size} cắt được ${made}, đơn đặt ${wanted}`);
-    }
-  }
-  return issues;
+  return { figures, issues, recommendedIndex };
 }
 
 export function toResultFile(plan: CutPlan) {
@@ -429,7 +381,10 @@ export function parseOrderData(text: string): OrderData {
       !Number.isInteger(piece.quantity) ||
       piece.quantity < 1 ||
       !Array.isArray(piece.vertices) ||
-      piece.vertices.length < 3
+      piece.vertices.length < 3 ||
+      piece.vertices.some(vertex =>
+        !Array.isArray(vertex) || vertex.length !== 2 || !vertex.every(Number.isFinite)
+      ) || areaOf(piece.vertices) <= 0
   );
   if (broken)
     throw new Error(

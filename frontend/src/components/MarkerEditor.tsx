@@ -1,8 +1,8 @@
 import { PointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { CancelledError, startRelayout } from "../data/cutApi";
 import { boundsOf, moveBy, turnAround } from "../data/cutGeometry";
+import { fixedAngle, missingPieces } from "../data/cutValidation";
 import {
-  findMissingPieces,
   formatNumber,
   inspectMarker,
   measureMarker,
@@ -64,22 +64,23 @@ export function MarkerEditor({
   );
   const figures = measureMarker(edited, data.W);
   const issues = useMemo(
-    () => inspectMarker(edited, data, settings.maxLength),
-    [edited, data, settings.maxLength]
+    () => inspectMarker(edited, data, settings),
+    [edited, data, settings]
   );
   const [drawnLength, setDrawnLength] = useState(figures.lengthMm * EXTRA_ROOM);
   const selected = selectedIndex === null ? null : placements[selectedIndex];
+  const angleLimit = selected && fixedAngle(settings, selected.set_id, selected.piece_id);
   const running = cancelRun !== null;
 
   const setSizes = new Map(
     marker.placements.map((placement) => [placement.set_id, placement.size])
   );
   const missing = [...setSizes].flatMap(([setId, size]) =>
-    findMissingPieces(
+    missingPieces(
       placements.filter((placement) => placement.set_id === setId),
       data,
       size
-    ).map((pieceId) => ({ setId, size, pieceId }))
+    ).map((piece) => ({ setId, piece }))
   );
 
   useEffect(() => () => cancelRef.current?.(), []);
@@ -145,7 +146,7 @@ export function MarkerEditor({
   };
 
   const rotateSelected = () => {
-    if (selectedIndex === null || !selected) return;
+    if (selectedIndex === null || !selected || angleLimit != null) return;
     const turnsWithSet = settings.direction === "per-set";
     change(
       placements.map((placement, index) => {
@@ -169,21 +170,19 @@ export function MarkerEditor({
   };
 
   const restorePieces = (): MarkerPlacement[] => {
-    let nextX = figures.lengthMm;
-    return missing.map(({ setId, size, pieceId }) => {
-      const source = data.pieces.find(
-        (piece) => piece.size === size && piece.id === pieceId
-      );
-      const setAngle =
-        settings.direction === "one-way"
-          ? 0
-          : (marker.placements.find((placement) => placement.set_id === setId)
-              ?.angle ?? 0);
-      const shape = source?.vertices ?? [];
+    const gap = settings.minGapMm ?? 0;
+    let nextX = figures.lengthMm + gap;
+    return missing.map(({ setId, piece }) => {
+      const { size, id: pieceId, vertices: shape } = piece;
+      const setAngle = fixedAngle(settings, setId, pieceId) ??
+        (settings.direction === "per-set"
+          ? placements.find(p => p.set_id === setId)?.angle
+          : undefined) ??
+        marker.placements.find(p => p.set_id === setId && p.piece_id === pieceId)?.angle ?? 0;
       const upright = setAngle === 180 ? turnAround(shape) : shape;
       const { minX, minY, maxX } = boundsOf(upright);
       const vertices = moveBy(upright, nextX - minX, -minY);
-      nextX += maxX - minX;
+      nextX += maxX - minX + gap;
       return {
         set_id: setId,
         size,
@@ -287,11 +286,12 @@ export function MarkerEditor({
         </button>
         <button
           type="button"
-          disabled={!selected || running || settings.direction === "one-way"}
+          disabled={!selected || running || angleLimit != null}
           onClick={rotateSelected}
           className="pill pill-soft"
         >
-          {settings.direction === "per-set" ? "Xoay cả bộ 180°" : "Xoay 180°"}
+          {angleLimit != null ? `Cố định ${angleLimit}°` :
+            settings.direction === "per-set" ? "Xoay cả bộ 180°" : "Xoay 180°"}
         </button>
         <button
           type="button"
@@ -367,7 +367,7 @@ export function MarkerEditor({
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          disabled={issues.length > 0 || history.length === 0 || running}
+          disabled={issues.length > 0 || missing.length > 0 || history.length === 0 || running}
           onClick={() => onSave(edited)}
           className="pill pill-primary"
         >

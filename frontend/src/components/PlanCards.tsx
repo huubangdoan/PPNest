@@ -8,6 +8,7 @@ interface PlanCardsProps {
   figures: PlanFigures[];
   selectedIndex: number;
   recommendedIndex: number;
+  invalid: boolean[];
   onSelect: (index: number) => void;
 }
 
@@ -16,11 +17,12 @@ export function PlanCards({
   figures,
   selectedIndex,
   recommendedIndex,
+  invalid,
   onSelect,
 }: PlanCardsProps) {
   const groupRef = useRef<HTMLDivElement>(null);
   const [highlight, setHighlight] = useState<CSSProperties | null>(null);
-  const leastFabric = Math.min(...figures.map((item) => item.fabricMeters));
+  const leastFabric = figures[recommendedIndex]?.fabricMeters ?? Infinity;
 
   useLayoutEffect(() => {
     const group = groupRef.current;
@@ -64,20 +66,21 @@ export function PlanCards({
           >
             <span className="plan-card-top">
               <span>Phương án {index + 1}</span>
+              {invalid[index] && <span className="text-ppj-red">Cần sửa</span>}
               {index === recommendedIndex && (
                 <span className="plan-badge">
                   <Check size={13} /> Đề xuất
                 </span>
               )}
             </span>
-            <strong>{plan.name}</strong>
+            <strong>{plan.name === "Ít vải nhất" && index !== recommendedIndex ? "Phương án gốc" : plan.name}</strong>
             <span className="plan-card-figure">
               {formatNumber(efficiency, 2)}%
             </span>
             <span className="plan-card-facts">
               <span>
                 {formatNumber(fabricMeters, 1)} m vải
-                {extra > 0.05 && ` (thêm ${formatNumber(extra, 1)} m)`}
+                {!invalid[index] && extra > 0.05 && ` (thêm ${formatNumber(extra, 1)} m)`}
               </span>
               <span>
                 {markerCount} sơ đồ, {spreadCount} bàn trải

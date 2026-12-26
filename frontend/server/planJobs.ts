@@ -12,6 +12,7 @@ import {
 } from "./http";
 
 const DEFAULT_PLAN_SECONDS = 60;
+const DEFAULT_SOLVER_THREADS = 16;
 const SOLVER_GRACE_SEC = 30;
 const KEPT_JOB_COUNT = 20;
 const MAX_PLAN_SECONDS = Math.max(600, Number(process.env.MAX_PLAN_SECONDS) || 86400);
@@ -30,11 +31,10 @@ interface PlanJobOptions {
 }
 
 function solverThreads(): number {
-  const maxThreads = Math.max(1, os.availableParallelism());
   const configured = Number(process.env.SOLVER_THREADS);
-  return configured >= 1
-    ? Math.min(Math.floor(configured), maxThreads)
-    : maxThreads;
+  return Number.isFinite(configured) && configured >= 1
+    ? Math.floor(configured)
+    : DEFAULT_SOLVER_THREADS;
 }
 
 function runPlan(

@@ -13,15 +13,36 @@ import {
 const LOOSE_FILES_ORDER_ID = "Tệp lẻ";
 const RESERVED_FOLDERS = ["output", "cutting", "trash"];
 
+interface StoredPlanResult {
+  runId?: string;
+  settings?: unknown;
+  summary?: unknown;
+  completedAtMs?: number;
+  elapsedSec?: number;
+}
+
 interface CutOrderRecord {
   id: string;
   title: string;
   customer: string;
+  folder?: string;
+  sortOrder?: number;
   data: { W: number; order: Record<string, number>; pieces: unknown[] };
   settings?: unknown;
-  result?: { summary?: unknown } | null;
+  result?: StoredPlanResult | null;
+  resultHistory?: StoredPlanResult[];
   markerResult?: unknown;
   updatedAtMs: number;
+}
+
+function normalizeFolder(value: unknown): string {
+  if (typeof value !== "string") return "";
+  return value
+    .replace(/\\/g, "/")
+    .split("/")
+    .map((segment) => segment.trim())
+    .filter((segment) => segment !== "" && segment !== "." && segment !== "..")
+    .join("/");
 }
 
 interface OrderDetails {
@@ -151,16 +172,46 @@ export function createOrderRoutes(dbRoot: string): Record<string, ApiRoute> {
             const {
               data,
               result,
+              resultHistory,
               markerResult: _markerResult,
               ...rest
             } = record;
+            const runs =
+              Array.isArray(resultHistory) && resultHistory.length > 0
+                ? resultHistory
+                    .filter((entry) => entry && entry.summary)
+                    .map((entry, index) => ({
+                      runId: entry.runId ?? String(index),
+                      settings: entry.settings ?? null,
+                      summary: entry.summary,
+                      completedAtMs: entry.completedAtMs ?? record.updatedAtMs,
+                      elapsedSec: entry.elapsedSec ?? 0,
+                    }))
+                : result?.summary
+                  ? [
+                      {
+                        runId: result.runId ?? "latest",
+                        settings: result.settings ?? null,
+                        summary: result.summary,
+                        completedAtMs:
+                          result.completedAtMs ?? record.updatedAtMs,
+                        elapsedSec: result.elapsedSec ?? 0,
+                      },
+                    ]
+                  : [];
             return [
               {
                 ...rest,
+                folder: normalizeFolder(record.folder),
                 width: data.W,
                 order: data.order,
                 pieceCount: data.pieces.length,
+                settings: result?.settings ?? null,
                 summary: result?.summary ?? null,
+                runs,
+                completedAtMs: result?.summary
+                  ? (result.completedAtMs ?? record.updatedAtMs)
+                  : null,
               },
             ];
           });
@@ -187,6 +238,7 @@ export function createOrderRoutes(dbRoot: string): Record<string, ApiRoute> {
         record.id ??= randomUUID();
         record.title = String(record.title ?? "").trim() || "Đơn chưa đặt tên";
         record.customer = String(record.customer ?? "").trim();
+        record.folder = normalizeFolder(record.folder);
         record.updatedAtMs = Date.now();
         writeJsonFile(cutOrderPath(record.id), record);
         sendJson(response, 200, record);
@@ -218,16 +270,56 @@ export function createOrderRoutes(dbRoot: string): Record<string, ApiRoute> {
     "/api/order-delete": {
       method: "POST",
       handle: async (request, response) => {
-        const { id, kind } = await readJsonBody<{
-          id: string;
+        const { id, ids, kind } = await readJsonBody<{
+          id?: string;
+          ids?: string[];
           kind: "cut" | "files";
         }>(request);
-        const paths =
-          kind === "cut" ? [cutOrderPath(id)] : pathsOfFileOrder(id);
+        const targetIds = Array.isArray(ids) ? ids : id ? [id] : [];
+        if (targetIds.length === 0) {
+          throw new RequestError(400, "Thiếu mã đơn cần xóa");
+        }
+        const paths = [
+          ...new Set(
+            targetIds.flatMap((targetId) =>
+              kind === "cut" ? [cutOrderPath(targetId)] : pathsOfFileOrder(targetId)
+            )
+          ),
+        ];
         if (paths.length === 0 || !paths.every((item) => fs.existsSync(item))) {
           throw new RequestError(404, "Không tìm thấy đơn hàng");
         }
         sendJson(response, 200, { restoreToken: moveToTrash(paths) });
+      },
+    },
+    "/api/cut-orders-organize": {
+      method: "POST",
+      handle: async (request, response) => {
+        const { updates } = await readJsonBody<{
+          updates?: { id: string; folder?: string; sortOrder?: number }[];
+        }>(request);
+        if (!Array.isArray(updates)) {
+          throw new RequestError(400, "Danh sách cập nhật không hợp lệ");
+        }
+        let updatedCount = 0;
+        for (const update of updates) {
+          if (!update || typeof update.id !== "string") continue;
+          const filePath = cutOrderPath(update.id);
+          const record = readJsonFile<CutOrderRecord>(filePath);
+          if (!record) continue;
+          if (update.folder !== undefined) {
+            record.folder = normalizeFolder(update.folder);
+          }
+          if (
+            typeof update.sortOrder === "number" &&
+            Number.isFinite(update.sortOrder)
+          ) {
+            record.sortOrder = update.sortOrder;
+          }
+          writeJsonFile(filePath, record);
+          updatedCount += 1;
+        }
+        sendJson(response, 200, { updatedCount });
       },
     },
     "/api/order-restore": {

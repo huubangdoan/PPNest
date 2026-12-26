@@ -10,9 +10,9 @@ use crate::model::{parse_instance, PieceType, ShapeSpec};
 use crate::plan_choice::{
     choose_layers, fabric_length, relax, size_ladder, split_layers, staircase_steps, LayerPlan, MarkerOption,
 };
-use crate::sep::geo::{point_in_poly, seg_intersect, P};
+use crate::sep::geo::{point_in_poly, pt_seg_dist_sq, seg_intersect, P};
 use crate::sep::layout::{Pose, Shape};
-use crate::strip::{build_shape, nest_strip, StripItem, StripLayout, StripTask, TURNED, UPRIGHT};
+use crate::strip::{build_shape, nest_strip, StripItem, StripLayout, StripTask, STRIP_HALF_GAP, TURNED, UPRIGHT};
 
 const SIZE_SEQUENCE: [&str; 6] = ["XS", "S", "M", "L", "XL", "XXL"];
 const DEFAULT_MAX_LAYERS: usize = 100;
@@ -77,6 +77,7 @@ struct Request {
     max_layers: Option<usize>,
     max_sets: Option<usize>,
     max_length: Option<f64>,
+    min_gap: f64,
     ratio: Option<Vec<usize>>,
     existing: Vec<LockedPiece>,
     budget: Duration,
@@ -110,6 +111,16 @@ fn positive_integer(options: &Value, key: &str) -> Result<Option<usize>, String>
             .filter(|&n| n > 0)
             .map(|n| Some(n as usize))
             .ok_or_else(|| format!("{key} phải là số nguyên dương")),
+    }
+}
+
+fn non_negative_number(options: &Value, key: &str) -> Result<f64, String> {
+    match options.get(key) {
+        None | Some(Value::Null) => Ok(0.0),
+        Some(value) => value
+            .as_f64()
+            .filter(|&n| n.is_finite() && n >= 0.0)
+            .ok_or_else(|| format!("{key} phải là số không âm")),
     }
 }
 
@@ -284,6 +295,7 @@ fn read_request(text: &str) -> Result<Request, String> {
         max_layers: positive_integer(options, "maxLayers")?,
         max_sets: positive_integer(options, "maxSets")?,
         max_length: options["maxLength"].as_f64().filter(|l| *l > 0.0),
+        min_gap: non_negative_number(options, "minGapMm")?,
         ratio,
         existing,
         budget: Duration::from_secs_f64(options["timeLimitSec"].as_f64().unwrap_or(60.0).max(1.0)),
@@ -325,12 +337,21 @@ fn compositions(sizes: usize, max_sets: usize) -> Vec<Vec<usize>> {
 }
 
 impl<'a> Workshop<'a> {
+    fn half_gap(request: &Request) -> f64 {
+        if request.min_gap > 0.0 {
+            request.min_gap / 2.0 + STRIP_HALF_GAP
+        } else {
+            STRIP_HALF_GAP
+        }
+    }
+
     fn new(request: &'a Request) -> Self {
+        let half_gap = Self::half_gap(request);
         let mut shapes = Vec::with_capacity(request.pieces.len() * VARIANTS_PER_PIECE);
         let mut areas = Vec::with_capacity(shapes.capacity());
         for piece in &request.pieces {
             for angles in [&[UPRIGHT][..], &[TURNED], &[UPRIGHT, TURNED]] {
-                shapes.push(build_shape(&piece.shape, angles));
+                shapes.push(build_shape(&piece.shape, angles, half_gap));
                 areas.push(piece.shape.area);
             }
         }
@@ -401,6 +422,7 @@ impl<'a> Workshop<'a> {
             items: &candidate.items,
             areas: &self.areas,
             width: self.request.width,
+            half_gap: Self::half_gap(self.request),
             obstacles: Vec::new(),
             warm: candidate.layout.clone(),
         };
@@ -568,7 +590,7 @@ impl<'a> Workshop<'a> {
 
     fn joined(&self, first: &Candidate, second: &Candidate) -> Option<Candidate> {
         let (left, right) = (first.layout.as_ref()?, second.layout.as_ref()?);
-        let shift = left.length + JOIN_GAP;
+        let shift = left.length + self.request.min_gap + JOIN_GAP;
         let first_sets: usize = first.counts.iter().sum();
         let mut items = first.items.clone();
         items.extend(second.items.iter().map(|item| StripItem {
@@ -765,6 +787,22 @@ pub fn polygons_overlap(a: &[Pt], b: &[Pt]) -> bool {
         || point_in_poly(b[0], &a)
 }
 
+pub fn polygons_too_close(a: &[Pt], b: &[Pt], min_gap: f64) -> bool {
+    if polygons_overlap(a, b) {
+        return true;
+    }
+    let gap_sq = min_gap * min_gap;
+    let to_points = |v: &[Pt]| -> Vec<P> { v.iter().map(|p| P::new(p.x, p.y)).collect() };
+    let (a, b) = (to_points(a), to_points(b));
+    let any_close = |pts: &[P], poly: &[P]| {
+        let n = poly.len();
+        pts.iter().any(|&p| {
+            (0..n).any(|i| pt_seg_dist_sq(p, poly[i], poly[(i + 1) % n]) < gap_sq)
+        })
+    };
+    any_close(&a, &b) || any_close(&b, &a)
+}
+
 fn evenly(indices: impl IntoIterator<Item = usize>) -> Vec<(usize, f64)> {
     indices.into_iter().map(|index| (index, 1.0)).collect()
 }
@@ -920,6 +958,17 @@ fn solve_relayout(request: &Request) -> Result<Value, String> {
                 request.pieces[a.piece].id, request.pieces[b.piece].id
             ));
         }
+        if request.min_gap > 0.0 {
+            let too_close = locked[index + 1..].iter().find(|b| {
+                polygons_too_close(&a.vertices, &b.vertices, (request.min_gap - 0.01).max(0.0))
+            });
+            if let Some(b) = too_close {
+                return Err(format!(
+                    "Hai chi tiết đã khóa cách nhau nhỏ hơn {} mm: {} và {}",
+                    request.min_gap, request.pieces[a.piece].id, request.pieces[b.piece].id
+                ));
+            }
+        }
         let inside = a
             .vertices
             .iter()
@@ -961,6 +1010,7 @@ fn solve_relayout(request: &Request) -> Result<Value, String> {
         items: &items,
         areas: &workshop.areas,
         width: request.width,
+        half_gap: Workshop::half_gap(request),
         obstacles: locked.iter().map(|p| p.vertices.clone()).collect(),
         warm: None,
     };

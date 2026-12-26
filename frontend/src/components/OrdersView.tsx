@@ -2,14 +2,17 @@ import { MouseEvent, useState } from "react";
 import { ArrowLeft, LayoutGrid, List, Pencil, Search, Trash2 } from "lucide-react";
 import {
   activitiesOf,
+  averageUtilizationByFile,
   fabricTypeOf,
   formatDateTime,
   formatPercent,
-  newestFirst,
   ORDER_STATUS_LABELS,
   ORDER_STATUSES,
+  OrderSummary,
+  summarizeCutRun,
   summarizeOrder,
 } from "../data/orderInsights";
+import { CutOrderRunSummary } from "../types/cutting";
 import { OrderItem, OrderStatus, PlacedPiece } from "../types/ppnest";
 import { StatusLabel } from "./StatusLabel";
 import { OrderFileList } from "./OrderFileList";
@@ -20,9 +23,19 @@ interface OrdersViewProps {
   selectedOrderId: string | null;
   selectedFileName: string | null;
   onSelectOrder: (orderId: string | null) => void;
+  onOpenRun?: (orderId: string, runId: string) => void;
   onSelectFile: (fileName: string) => void;
   onEditOrder: (order: OrderItem) => void;
   onDeleteOrder: (order: OrderItem) => void;
+  onDeleteRun?: (order: OrderItem, run: CutOrderRunSummary) => void;
+}
+
+interface OrderDisplayRow {
+  key: string;
+  order: OrderItem;
+  run: CutOrderRunSummary | null;
+  summary: OrderSummary;
+  canDeleteRunOnly: boolean;
 }
 
 const ICON_BUTTON_CLASS =
@@ -48,9 +61,11 @@ export function OrdersView({
   selectedOrderId,
   selectedFileName,
   onSelectOrder,
+  onOpenRun,
   onSelectFile,
   onEditOrder,
   onDeleteOrder,
+  onDeleteRun,
 }: OrdersViewProps) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<OrderStatus | "all">("all");
@@ -90,6 +105,12 @@ export function OrdersView({
         value: `${summary.nestedFileCount}/${summary.fileCount} tệp`,
       },
       { label: "Mảnh đã xếp", value: `${summary.placedPieceCount} mảnh` },
+      {
+        label: "Hoàn thành",
+        value: summary.completedAtMs
+          ? formatDateTime(summary.completedAtMs)
+          : "Chưa hoàn thành",
+      },
     ];
 
     return (
@@ -370,46 +391,100 @@ export function OrdersView({
     );
   }
 
-  const filtered = newestFirst(orders).filter((o) => {
+  const displayRows: OrderDisplayRow[] = orders
+    .flatMap((order): OrderDisplayRow[] => {
+      const runs = order.cutting?.runs;
+      if (order.cutting && Array.isArray(runs) && runs.length > 0) {
+        return runs.map((run) => ({
+          key: `${order.id}::${run.runId}`,
+          order,
+          run,
+          summary: summarizeCutRun(order.cutting!, run),
+          canDeleteRunOnly: runs.length > 1,
+        }));
+      }
+      return [
+        {
+          key: order.id,
+          order,
+          run: null,
+          summary: summarizeOrder(order),
+          canDeleteRunOnly: false,
+        },
+      ];
+    })
+    .sort(
+      (a, b) =>
+        (b.summary.completedAtMs ?? b.summary.updatedAtMs) -
+        (a.summary.completedAtMs ?? a.summary.updatedAtMs)
+    );
+
+  const filtered = displayRows.filter(({ order, summary }) => {
     const matchStatus =
-      statusFilter === "all" || summarizeOrder(o).status === statusFilter;
+      statusFilter === "all" || summary.status === statusFilter;
     const q = search.trim().toLowerCase();
     const matchText =
       !q ||
-      o.id.toLowerCase().includes(q) ||
-      o.title.toLowerCase().includes(q) ||
-      o.customer.toLowerCase().includes(q);
+      order.id.toLowerCase().includes(q) ||
+      order.title.toLowerCase().includes(q) ||
+      order.customer.toLowerCase().includes(q) ||
+      summary.settingsTags.join(" ").toLowerCase().includes(q);
     return matchStatus && matchText;
   });
 
-  const renderActions = (order: OrderItem) => (
-    <div className="flex justify-end gap-1">
-      <button
-        type="button"
-        aria-label={`Sửa đơn ${order.title}`}
-        title="Sửa đơn"
-        onClick={(event) => {
-          event.stopPropagation();
-          onEditOrder(order);
-        }}
-        className={ICON_BUTTON_CLASS}
-      >
-        <Pencil className="w-4 h-4" />
-      </button>
-      <button
-        type="button"
-        aria-label={`Xóa đơn ${order.title}`}
-        title="Xóa đơn"
-        onClick={(event) => {
-          event.stopPropagation();
-          onDeleteOrder(order);
-        }}
-        className={ICON_BUTTON_CLASS}
-      >
-        <Trash2 className="w-4 h-4" />
-      </button>
-    </div>
+  const { average: filteredAvgU } = averageUtilizationByFile(
+    filtered
+      .filter((row) => row.summary.averageUtilization !== null)
+      .map((row) => ({
+        fileKey: row.order.title,
+        utilization: row.summary.averageUtilization!,
+      }))
   );
+
+  const openRow = (row: OrderDisplayRow) => {
+    if (row.run && onOpenRun) onOpenRun(row.order.id, row.run.runId);
+    else onSelectOrder(row.order.id);
+  };
+
+  const renderActions = (row: OrderDisplayRow) => {
+    const { order, run, canDeleteRunOnly } = row;
+    return (
+      <div className="flex justify-end gap-1">
+        <button
+          type="button"
+          aria-label={`Sửa đơn ${order.title}`}
+          title="Sửa đơn"
+          onClick={(event) => {
+            event.stopPropagation();
+            onEditOrder(order);
+          }}
+          className={ICON_BUTTON_CLASS}
+        >
+          <Pencil className="w-4 h-4" />
+        </button>
+        <button
+          type="button"
+          aria-label={
+            run && canDeleteRunOnly
+              ? `Xóa kết quả ${order.title}`
+              : `Xóa đơn ${order.title}`
+          }
+          title={run && canDeleteRunOnly ? "Xóa kết quả này" : "Xóa đơn"}
+          onClick={(event) => {
+            event.stopPropagation();
+            if (run && canDeleteRunOnly && onDeleteRun) {
+              onDeleteRun(order, run);
+            } else {
+              onDeleteOrder(order);
+            }
+          }}
+          className={ICON_BUTTON_CLASS}
+        >
+          <Trash2 className="w-4 h-4" />
+        </button>
+      </div>
+    );
+  };
 
   return (
     <div className="notion-container p-4 sm:p-6 space-y-4">
@@ -445,8 +520,13 @@ export function OrdersView({
         />
 
         <span className="tag-pill bg-[var(--bg-elevated)] text-[var(--text-secondary)] tabular-nums shrink-0">
-          {filtered.length}/{orders.length} đơn
+          {filtered.length}/{displayRows.length} kết quả
         </span>
+        {filteredAvgU !== null && (
+          <span className="tag-pill bg-[var(--btn-ghost-bg)] text-[var(--btn-ghost-text)] tabular-nums shrink-0">
+            Avg U {formatPercent(filteredAvgU)}
+          </span>
+        )}
 
         <TabCapsule<"table" | "cards">
           ariaLabel="Chế độ hiển thị"
@@ -484,16 +564,16 @@ export function OrdersView({
 
       {viewMode === "cards" ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map((order) => {
-            const summary = summarizeOrder(order);
+          {filtered.map((row) => {
+            const { order, summary } = row;
             const previewSheet =
               order.files.find((file) => file.output !== null)?.output ?? null;
             const isStriped = fabricTypeOf(order) === "striped";
             const utilization = summary.averageUtilization;
             return (
               <article
-                key={order.id}
-                onClick={() => onSelectOrder(order.id)}
+                key={row.key}
+                onClick={() => openRow(row)}
                 className="panel overflow-hidden cursor-pointer hover:border-[var(--border-strong)] transition-colors flex flex-col"
               >
                 <div className="h-28 bg-cutting-grid border-b border-[var(--border-hairline)] p-2.5 flex items-center justify-center">
@@ -519,12 +599,15 @@ export function OrdersView({
                     </svg>
                   ) : (
                     <div className="flex flex-wrap items-center justify-center gap-1.5 px-2">
-                      {summary.facts.map((fact) => (
+                      {(summary.settingsTags.length > 0
+                        ? summary.settingsTags
+                        : ["Chưa xếp"]
+                      ).map((tag) => (
                         <span
-                          key={fact}
+                          key={tag}
                           className="tag-pill bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-secondary)] !py-0.5 !px-2"
                         >
-                          {fact}
+                          {tag}
                         </span>
                       ))}
                     </div>
@@ -563,8 +646,13 @@ export function OrdersView({
                       />
                     </div>
                   </div>
-                  <div className="pt-1 border-t border-[var(--border-hairline)] -mx-4 px-3 -mb-2 flex justify-end">
-                    {renderActions(order)}
+                  <div className="pt-1 border-t border-[var(--border-hairline)] -mx-4 px-3 -mb-2 flex items-center justify-between gap-2">
+                    <span className="text-xs tabular-nums text-[var(--text-secondary)]">
+                      {summary.completedAtMs
+                        ? formatDateTime(summary.completedAtMs)
+                        : "—"}
+                    </span>
+                    {renderActions(row)}
                   </div>
                 </div>
               </article>
@@ -579,14 +667,14 @@ export function OrdersView({
       ) : (
       <div className="panel overflow-hidden">
         <div className="lg:hidden divide-y divide-[var(--border-hairline)]">
-          {filtered.map((order) => {
-            const summary = summarizeOrder(order);
+          {filtered.map((row) => {
+            const { order, summary } = row;
             const utilization = summary.averageUtilization;
             return (
-              <div key={order.id} className="p-4">
+              <div key={row.key} className="p-4">
                 <button
                   type="button"
-                  onClick={() => onSelectOrder(order.id)}
+                  onClick={() => openRow(row)}
                   className="w-full space-y-2 text-left text-sm cursor-pointer"
                 >
                   <span className="flex items-center justify-between gap-2">
@@ -596,7 +684,10 @@ export function OrdersView({
                     <StatusLabel status={summary.status} />
                   </span>
                   <span className="flex items-center justify-between gap-2 text-[var(--text-body)]">
-                    <span className="min-w-0">{summary.progressLabel}</span>
+                    <span className="min-w-0">
+                      {summary.progressLabel}
+                      {summary.directionLabel ? ` · ${summary.directionLabel}` : ""}
+                    </span>
                     <span className="flex items-center gap-2 shrink-0">
                       <span className="block h-1.5 w-16 rounded-full bg-[var(--track)] overflow-hidden">
                         <span
@@ -613,8 +704,13 @@ export function OrdersView({
                       </strong>
                     </span>
                   </span>
+                  {summary.completedAtMs && (
+                    <span className="block text-xs tabular-nums text-[var(--text-secondary)]">
+                      Hoàn thành: {formatDateTime(summary.completedAtMs)}
+                    </span>
+                  )}
                 </button>
-                <div className="mt-2">{renderActions(order)}</div>
+                <div className="mt-2">{renderActions(row)}</div>
               </div>
             );
           })}
@@ -630,30 +726,31 @@ export function OrdersView({
               <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/60 text-xs uppercase tracking-wider text-[var(--text-secondary)]">
                 <th className="py-3 px-4 font-medium">Tên đơn</th>
                 <th className="py-3 px-4 font-medium">Khách hàng</th>
-                <th className="py-3 px-4 font-medium">Chi tiết</th>
+                <th className="py-3 px-4 font-medium">Chiều đặt</th>
                 <th className="py-3 px-4 font-medium">Tiến độ</th>
                 <th className="py-3 px-4 font-medium">Hiệu suất đơn</th>
                 <th className="py-3 px-4 font-medium">Trạng thái</th>
+                <th className="py-3 px-4 font-medium">Hoàn thành</th>
                 <th className="py-3 px-4 font-medium">
                   <span className="sr-only">Sửa hoặc xóa</span>
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-hairline)]">
-              {filtered.map((order) => {
-                const summary = summarizeOrder(order);
+              {filtered.map((row) => {
+                const { order, summary } = row;
                 const utilization = summary.averageUtilization;
                 const isStriped = fabricTypeOf(order) === "striped";
                 return (
                   <tr
-                    key={order.id}
-                    onClick={() => onSelectOrder(order.id)}
+                    key={row.key}
+                    onClick={() => openRow(row)}
                     className="hover:bg-[var(--bg-canvas)]/70 cursor-pointer transition-colors duration-150"
                   >
                     <td className="py-3.5 px-4 font-semibold text-[var(--text-primary)]">
                       <button type="button" className="text-left hover:text-[var(--brand)]" onClick={event => {
                         event.stopPropagation();
-                        onSelectOrder(order.id);
+                        openRow(row);
                       }}>
                         {order.title}
                       </button>
@@ -664,7 +761,9 @@ export function OrdersView({
                     <td className="py-3.5 px-4 text-[var(--text-body)]">
                       <span className="inline-flex items-center">
                         {isStriped && <StripedSwatch />}
-                        {summary.facts.join(", ")}
+                        {summary.settingsTags.length > 0
+                          ? summary.settingsTags.join(" · ")
+                          : "—"}
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-[var(--text-body)]">
@@ -690,14 +789,19 @@ export function OrdersView({
                     <td className="py-3.5 px-4">
                       <StatusLabel status={summary.status} />
                     </td>
-                    <td className="py-2 px-4">{renderActions(order)}</td>
+                    <td className="py-3.5 px-4 tabular-nums whitespace-nowrap text-[var(--text-secondary)]">
+                      {summary.completedAtMs
+                        ? formatDateTime(summary.completedAtMs)
+                        : "—"}
+                    </td>
+                    <td className="py-2 px-4">{renderActions(row)}</td>
                   </tr>
                 );
               })}
               {filtered.length === 0 && (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={8}
                     className="py-10 text-center text-[var(--text-secondary)] text-sm"
                   >
                     Không có đơn hàng nào khớp bộ lọc.

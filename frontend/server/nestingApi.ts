@@ -15,7 +15,12 @@ const CLI_NAME = process.platform === "win32" ? "nesting-cli.exe" : "nesting-cli
 const INTERNAL_FOLDERS = ["output", "cutting", "trash"];
 const CLI_PATH = process.env.NESTING_CLI_BIN || path.join(RELEASE_DIR, CLI_NAME);
 const DEFAULT_TIME_LIMIT_SEC = 15;
-const DEFAULT_THREADS = Math.max(1, os.availableParallelism());
+const DEFAULT_THREADS = 16;
+const DEFAULT_SOLVER_JOBS = 2;
+const MAX_SOLVER_JOBS = Math.max(
+  1,
+  Math.floor(Number(process.env.SOLVER_JOBS)) || DEFAULT_SOLVER_JOBS
+);
 const SOLVER_GRACE_SEC = 15;
 
 interface DbTreeItem {
@@ -28,7 +33,8 @@ interface DbTreeItem {
 }
 
 const dbItemCache = new Map<string, DbTreeItem>();
-let solverQueue: Promise<unknown> = Promise.resolve();
+let activeSolverJobs = 0;
+const waitingSolvers: (() => void)[] = [];
 
 function countPieces(filePath: string): number {
   try {
@@ -189,9 +195,23 @@ function runSolver(
 }
 
 function enqueueSolver<T>(run: () => Promise<T>): Promise<T> {
-  const result = solverQueue.then(run);
-  solverQueue = result.catch(() => undefined);
-  return result;
+  const execute = (): Promise<T> => {
+    activeSolverJobs += 1;
+    return Promise.resolve()
+      .then(run)
+      .finally(() => {
+        activeSolverJobs -= 1;
+        waitingSolvers.shift()?.();
+      });
+  };
+  if (activeSolverJobs < MAX_SOLVER_JOBS) {
+    return execute();
+  }
+  return new Promise<T>((resolve, reject) => {
+    waitingSolvers.push(() => {
+      execute().then(resolve, reject);
+    });
+  });
 }
 
 function clamp(value: unknown, fallback: number, maximum: number): number {
@@ -215,7 +235,7 @@ function createNestRoute(maxTimeLimitSec: number): ApiRoute {
           CLI_PATH,
           body.inputJson ?? "{}",
           clamp(body.timeLimitSec, DEFAULT_TIME_LIMIT_SEC, maxTimeLimitSec),
-          clamp(body.threads, DEFAULT_THREADS, os.availableParallelism())
+          clamp(body.threads, DEFAULT_THREADS, Math.max(DEFAULT_THREADS, os.availableParallelism()))
         )
       );
       response.writeHead(200, { "Content-Type": "application/json" });

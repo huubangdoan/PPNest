@@ -6,11 +6,13 @@ import { DeskShell } from "./components/DeskShell";
 import { DigitizerView } from "./components/DigitizerView";
 import {
   DeleteOrderDialog,
+  DeleteOrdersDialog,
   EditableOrder,
   EditOrderDialog,
 } from "./components/OrderDialogs";
 import { OrdersView } from "./components/OrdersView";
 import {
+  deleteCutOrders,
   deleteOrder,
   listCutOrders,
   loadCutOrder,
@@ -25,7 +27,8 @@ import {
   DbOutputEntry,
   DbTreeEntry,
 } from "./data/orderRecords";
-import { CutOrderEntry } from "./types/cutting";
+import { describeRunSettings } from "./data/cutPlan";
+import { CutOrderEntry, CutOrderRunSummary } from "./types/cutting";
 import { OrderItem, WorkspaceId } from "./types/ppnest";
 
 interface DeletedOrder {
@@ -85,8 +88,18 @@ export function App() {
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
   const [activeCutOrderId, setActiveCutOrderId] = useState<string | null>(null);
+  const [activeCutRunId, setActiveCutRunId] = useState<string | null>(null);
   const [editing, setEditing] = useState<EditableOrder | null>(null);
   const [deleting, setDeleting] = useState<OrderItem | null>(null);
+  const [deletingBatch, setDeletingBatch] = useState<{
+    ids: string[];
+    label: string;
+  } | null>(null);
+  const [deletingRun, setDeletingRun] = useState<{
+    order: OrderItem;
+    run: CutOrderRunSummary;
+    label: string;
+  } | null>(null);
   const [deletedOrder, setDeletedOrder] = useState<DeletedOrder | null>(null);
   const [restoreError, setRestoreError] = useState<string | null>(null);
 
@@ -136,9 +149,10 @@ export function App() {
     return () => clearTimeout(timer);
   }, [deletedOrder]);
 
-  const handleOpenOrder = (orderId: string) => {
+  const handleOpenOrder = (orderId: string, runId: string | null = null) => {
     if (cutOrders.some((order) => order.id === orderId)) {
       setActiveCutOrderId(orderId);
+      setActiveCutRunId(runId);
       setActiveWorkspace("cutting");
       return;
     }
@@ -161,6 +175,7 @@ export function App() {
         : {
             data: { ...data, order: order ?? data.order },
             result: null,
+            resultHistory: [],
             markerResult: null,
           };
       await saveCutOrder({ id, title, customer, ...changes });
@@ -180,6 +195,44 @@ export function App() {
     setDeletedOrder({ title: order.title, restoreToken });
     await syncOrders();
     setDeleting(null);
+  };
+
+  const confirmDeleteBatch = async (ids: string[], label: string) => {
+    const restoreToken = await deleteCutOrders(ids);
+    setActiveCutOrderId((id) => (id && ids.includes(id) ? null : id));
+    setActiveCutRunId(null);
+    setRestoreError(null);
+    setDeletedOrder({ title: label, restoreToken });
+    await syncOrders();
+    setDeletingBatch(null);
+  };
+
+  const confirmDeleteRun = async (
+    targetOrder: OrderItem,
+    run: CutOrderRunSummary
+  ) => {
+    const loaded = await loadCutOrder(targetOrder.id);
+    const history =
+      Array.isArray(loaded.resultHistory) && loaded.resultHistory.length > 0
+        ? loaded.resultHistory
+        : loaded.result?.summary
+          ? [{ ...loaded.result, runId: loaded.result.runId ?? "latest" }]
+          : [];
+    const remaining = history.filter((item) => item.runId !== run.runId);
+    const newest =
+      remaining.length > 0
+        ? [...remaining].sort(
+            (a, b) => (b.completedAtMs ?? 0) - (a.completedAtMs ?? 0)
+          )[0]
+        : null;
+    await saveCutOrder({
+      id: targetOrder.id,
+      result: newest,
+      resultHistory: remaining,
+    });
+    if (activeCutRunId === run.runId) setActiveCutRunId(null);
+    await syncOrders();
+    setDeletingRun(null);
   };
 
   const undoDelete = async () => {
@@ -223,9 +276,15 @@ export function App() {
             <CutPlanView
               orders={cutOrders}
               activeOrderId={activeCutOrderId}
-              onSelectOrder={setActiveCutOrderId}
+              activeRunId={activeCutRunId}
+              onSelectOrder={(orderId) => {
+                setActiveCutOrderId(orderId);
+                setActiveCutRunId(null);
+              }}
+              onSelectRun={setActiveCutRunId}
               onOrdersChanged={syncCutOrders}
               onDeleteOrder={withOrder(setDeleting)}
+              onDeleteOrders={(ids, label) => setDeletingBatch({ ids, label })}
             />
           ),
           orders: (
@@ -237,9 +296,17 @@ export function App() {
                 if (orderId) handleOpenOrder(orderId);
                 else setSelectedOrderId(null);
               }}
+              onOpenRun={(orderId, runId) => handleOpenOrder(orderId, runId)}
               onSelectFile={setSelectedFileName}
               onEditOrder={(order) => setEditing(toEditable(order))}
               onDeleteOrder={setDeleting}
+              onDeleteRun={(order, run) =>
+                setDeletingRun({
+                  order,
+                  run,
+                  label: `kết quả ${order.title} (${describeRunSettings(run.settings).join(", ")})`,
+                })
+              }
             />
           ),
           digitizer: <DigitizerView />,
@@ -264,6 +331,26 @@ export function App() {
           fileCount={deleting.files.length}
           onConfirm={() => confirmDelete(deleting)}
           onClose={() => setDeleting(null)}
+        />
+      )}
+      {deletingBatch && (
+        <DeleteOrdersDialog
+          label={deletingBatch.label}
+          count={deletingBatch.ids.length}
+          onConfirm={() =>
+            confirmDeleteBatch(deletingBatch.ids, deletingBatch.label)
+          }
+          onClose={() => setDeletingBatch(null)}
+        />
+      )}
+      {deletingRun && (
+        <DeleteOrdersDialog
+          label={deletingRun.label}
+          count={1}
+          onConfirm={() =>
+            confirmDeleteRun(deletingRun.order, deletingRun.run)
+          }
+          onClose={() => setDeletingRun(null)}
         />
       )}
       {deletedOrder && (

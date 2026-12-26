@@ -18,7 +18,17 @@ function WorkshopMetrics({ analytics }: {analytics: DashboardAnalytics}) {
   const { counts, averageUtilization, totalFabricMeters, totalWasteMeters, wasteRatePercent, rankedEfficiency, totalMarkersOrFiles } = analytics;
   const metrics = [
     { kind: "orders", title: "Tổng đơn hàng", value: counts.total, unit: "", detail: `${counts.completed} đơn hoàn thành` },
-    { kind: "efficiency", title: "Hiệu suất trung bình", value: formatPercent(averageUtilization), unit: "", detail: `${rankedEfficiency.length} đơn có kết quả` },
+    {
+      kind: "efficiency",
+      title: "Hiệu suất trung bình",
+      value: formatPercent(averageUtilization),
+      unit: "",
+      detail:
+        analytics.distinctFileCount > 0 &&
+        analytics.distinctFileCount < analytics.totalCompletedRuns
+          ? `${analytics.distinctFileCount} tệp (${analytics.totalCompletedRuns} kết quả)`
+          : `${rankedEfficiency.length} đơn có kết quả`,
+    },
     { kind: "fabric", title: "Vải sử dụng", value: formatNumber(totalFabricMeters, 1), unit: "m", detail: `${formatNumber(totalMarkersOrFiles)} sơ đồ đã xếp` },
     { kind: "waste", title: "Vải thừa", value: formatNumber(totalWasteMeters, 1), unit: "m", detail: wasteRatePercent === null ? "Chưa có kết quả" : `${formatPercent(wasteRatePercent)} tổng lượng vải` },
   ] as const;

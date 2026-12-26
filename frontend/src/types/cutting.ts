@@ -48,6 +48,7 @@ export interface PlanSettings {
   maxLayers: number | null;
   maxSets: number | null;
   maxLength: number | null;
+  minGapMm: number;
   ratio: SizeCounts | null;
   timeLimitSec: number;
   runUntil?: string | null;
@@ -61,20 +62,33 @@ export interface PlanSummary {
 }
 
 export interface PlanResult {
+  runId?: string;
   settings: PlanSettings;
   plans: CutPlan[];
   recommendedIndex: number;
   elapsedSec: number;
   summary: PlanSummary | null;
+  completedAtMs?: number;
+}
+
+export interface CutOrderRunSummary {
+  runId: string;
+  settings: PlanSettings;
+  summary: PlanSummary;
+  completedAtMs: number;
+  elapsedSec: number;
 }
 
 export interface CutOrder {
   id: string;
   title: string;
   customer: string;
+  folder?: string;
+  sortOrder?: number;
   data: OrderData;
   fileOrder?: SizeCounts;
   result?: PlanResult | null;
+  resultHistory?: PlanResult[];
   markerResult?: PlanResult | null;
   updatedAtMs: number;
 }
@@ -83,9 +97,14 @@ export interface CutOrderEntry {
   id: string;
   title: string;
   customer: string;
+  folder?: string;
+  sortOrder?: number;
   width: number;
   order: SizeCounts;
   pieceCount: number;
+  settings?: PlanSettings | null;
   summary: PlanSummary | null;
+  runs?: CutOrderRunSummary[];
+  completedAtMs?: number | null;
   updatedAtMs: number;
 }

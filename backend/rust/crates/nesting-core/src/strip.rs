@@ -40,14 +40,15 @@ pub struct StripTask<'a> {
     pub items: &'a [StripItem],
     pub areas: &'a [f64],
     pub width: f64,
+    pub half_gap: f64,
     pub obstacles: Vec<Vec<Pt>>,
     pub warm: Option<StripLayout>,
 }
 
-pub fn build_shape(piece: &PieceType, angles: &[f64]) -> Shape {
+pub fn build_shape(piece: &PieceType, angles: &[f64], half_gap: f64) -> Shape {
     let mut restricted = piece.clone();
     restricted.angle_policy = AnglePolicy::Discrete(angles.to_vec());
-    Shape::from_piece_type_with_extra_angles(&restricted, STRIP_HALF_GAP, &[], 1)
+    Shape::from_piece_type_with_extra_angles(&restricted, half_gap, &[], 1)
 }
 
 impl StripTask<'_> {
@@ -114,7 +115,7 @@ impl StripTask<'_> {
             .zip(poses)
             .map(|(item, &pose)| (item.shape, item.set_id, pose))
             .collect();
-        Layout::new(self.shapes, &self.sheet(length), items, STRIP_HALF_GAP)
+        Layout::new(self.shapes, &self.sheet(length), items, self.half_gap)
     }
 
     fn stacked_layout(&self) -> StripLayout {
@@ -125,17 +126,18 @@ impl StripTask<'_> {
         let mut column_start = self.measure_obstacles();
         let mut column_end = column_start;
         let mut y = 0.0;
+        let gap = 2.0 * self.half_gap + 2.0 * STRIP_HALF_GAP;
         for index in order {
             let bb = bounds(index);
             if y > 0.0 && y + bb.h() > self.width {
-                column_start = column_end + 4.0 * STRIP_HALF_GAP;
+                column_start = column_end + gap;
                 y = 0.0;
             }
             poses[index] = Pose {
                 ang: self.shapes[self.items[index].shape].allowed_angles[0],
                 c: P::new(column_start - bb.x0, y - bb.y0),
             };
-            y += bb.h() + 4.0 * STRIP_HALF_GAP;
+            y += bb.h() + gap;
             column_end = column_end.max(column_start + bb.w());
         }
         StripLayout {
