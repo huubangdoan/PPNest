@@ -378,7 +378,7 @@ async function fit(){
   $('camera').hidden=$('tools').hidden=false
   $('caption').textContent='Kéo để xoay · Cuộn hoặc chụm để thu phóng · Dáng M dựng từ rập, S, L, XL nhân theo tỉ lệ'
   status('Xem hình dáng')
-  $('fitnote').textContent='Hình dáng ráp từ các mảnh rập, bốn cỡ xem cùng lúc. Cỡ S, L, XL chỉ là ước tính từ cỡ M.'+(data.draft.evidence?' Rập ước lượng từ ảnh, kiểm tra đường may trước khi cắt.':'')
+  $('fitnote').textContent='Hình dáng ráp từ các mảnh rập, bốn cỡ xem cùng lúc. Cỡ S, L, XL chỉ là ước tính từ cỡ M. Chênh lệch giữa các cỡ được vẽ gấp 2 lần để dễ so sánh.'+(data.draft.evidence?' Rập ước lượng từ ảnh, kiểm tra đường may trước khi cắt.':'')
  }catch(e){if(seq===revision){run=null;tileView();status('Cần kiểm tra',true);$('fitnote').textContent='Không thể xem trước. '+e.message}}
  finally{clearTimeout(timer);if(seq===revision){setStep(3);busy('')}}
 }

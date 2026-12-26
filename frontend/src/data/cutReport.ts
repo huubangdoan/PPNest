@@ -1,4 +1,11 @@
-import { CutOrder, CutPlan, Marker, PlanResult } from "../types/cutting";
+import {
+  CutOrder,
+  CutPlan,
+  Marker,
+  MarkerPlacement,
+  PlanResult,
+} from "../types/cutting";
+import { boundsOf } from "./cutGeometry";
 import {
   DIRECTION_OPTIONS,
   formatNumber,
@@ -11,12 +18,14 @@ import {
 } from "./cutPlan";
 
 const SIZE_COLORS: Record<string, string> = {
-  S: "#1d4ed8",
-  M: "#c2410c",
-  L: "#047857",
-  XL: "#6d28d9",
+  S: "#3b82f6",
+  M: "#f59e0b",
+  L: "#10b981",
+  XL: "#8b5cf6",
 };
-const OTHER_SIZE_COLOR = "#374151";
+const OTHER_SIZE_COLOR = "#737373";
+const MAX_LABEL_SIZE = 34;
+const MIN_LABEL_SIZE = 12;
 const REPORT_STYLE = `
 body { font: 14px/1.4 Inter, system-ui, sans-serif; color: #000; margin: 32px; }
 h1 { font-size: 28px; font-weight: 500; margin: 0 0 4px; }
@@ -43,6 +52,21 @@ function escapeHtml(text: string): string {
     .replace(/"/g, "&quot;");
 }
 
+export function pieceLabel(placement: MarkerPlacement) {
+  const { minX, minY, maxX, maxY } = boundsOf(placement.vertices);
+  const arrow = placement.angle === 180 ? "←" : "→";
+  const text = `${placement.locked ? "● " : ""}${placement.piece_id} ${placement.size} ${arrow}`;
+  return {
+    text,
+    x: (minX + maxX) / 2,
+    y: (minY + maxY) / 2,
+    fontSize: Math.min(
+      MAX_LABEL_SIZE,
+      Math.max(MIN_LABEL_SIZE, (maxX - minX) / text.length)
+    ),
+  };
+}
+
 export function markerSvg(
   marker: Marker,
   width: number,
@@ -53,7 +77,8 @@ export function markerSvg(
       .map(([x, y]) => `${x.toFixed(2)},${(width - y).toFixed(2)}`)
       .join(" ");
     const color = colorOfSize(placement.size);
-    return `<polygon points="${points}" fill="${color}" fill-opacity="1" stroke="#ffffff" stroke-width="4"/>`;
+    const { text, x, y, fontSize } = pieceLabel(placement);
+    return `<polygon points="${points}" fill="${color}" fill-opacity="0.3" stroke="${color}" stroke-width="3"/><text x="${x}" y="${width - y}" font-size="${fontSize.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif">${escapeHtml(text)}</text>`;
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${lengthMm.toFixed(2)} ${width}">${shapes.join("")}</svg>`;
 }

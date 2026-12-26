@@ -44,6 +44,7 @@ import {
   inspectPlan,
   measurePlan,
   normalizeSettings,
+  orderedSizes,
   parseOrderData,
   resolveRunUntilMs,
   sortSizes,
@@ -59,8 +60,10 @@ import {
   PlanSettings,
   SizeCounts,
 } from "../types/cutting";
+import { shortestLength } from "../data/setSuggestion";
 import { CutResult } from "./CutResult";
 import { CutSettings } from "./CutSettings";
+import { sameCounts, SizeQuantities } from "./SizeQuantities";
 
 const GarmentSimulation = lazy(async () => {
   const { GarmentSimulation: component } = await import("./GarmentSimulation");
@@ -400,6 +403,7 @@ export function CutPlanView({
           const saved = await saveCutOrder({
             title: file.name.replace(/\.json$/i, ""),
             data,
+            fileOrder: data.order,
             result: null,
           });
           lastId = saved.id;
@@ -442,9 +446,7 @@ export function CutPlanView({
     setSavingOrder(true);
     setError(null);
     try {
-      const sameQuantities = Object.entries(order.data.order).every(
-        ([size, count]) => draftCounts[size] === count
-      );
+      const sameQuantities = sameCounts(order.data.order, draftCounts);
       const changes = sameQuantities
         ? {}
         : {
@@ -679,17 +681,19 @@ export function CutPlanView({
     }
   };
 
-  const allSizes = order ? sortSizes(Object.keys(order.data.order)) : [];
-  const incompleteSizes = order ? findIncompleteSizes(order.data) : [];
+  const allSizes = order
+    ? sortSizes([...new Set(order.data.pieces.map((piece) => piece.size))])
+    : [];
+  const plannedData: OrderData | null = order
+    ? { ...order.data, order: draftCounts }
+    : null;
+  const incompleteSizes = plannedData ? findIncompleteSizes(plannedData) : [];
   const hasNoRatio =
     settings.mode === "marker" &&
     settings.ratio !== null &&
     sumOf(Object.values(settings.ratio)) === 0;
   const quantitiesChanged =
-    order !== null &&
-    Object.entries(order.data.order).some(
-      ([size, count]) => draftCounts[size] !== count
-    );
+    order !== null && !sameCounts(order.data.order, draftCounts);
   const hasDraftChanges =
     order !== null &&
     (draftTitle.trim() !== order.title ||
@@ -722,6 +726,20 @@ export function CutPlanView({
     (entry) => selectedOrderIds[entry.id]
   ).length;
 
+  const includesThisOrder =
+    order !== null &&
+    (totalSelectedCount === 0 || Boolean(selectedOrderIds[order.id]));
+  const neededLength =
+    plannedData && settings.mode === "marker" && settings.ratio !== null
+      ? shortestLength(plannedData, settings.ratio)
+      : 0;
+  const isTableTooShort =
+    includesThisOrder &&
+    settings.maxLength !== null &&
+    neededLength > settings.maxLength;
+  const cannotRun =
+    hasNoRatio || hasNoProducts || isTableTooShort || savingOrder;
+
   const toggleOrderSelection = (id: string) => {
     const willCheck = !selectedOrderIds[id];
     setSelectedOrderIds((prev) => ({ ...prev, [id]: willCheck }));
@@ -742,7 +760,7 @@ export function CutPlanView({
   const runBatchLabel =
     totalSelectedCount > 0 ? ` (${totalSelectedCount} đơn)` : "";
   const totalPiecesCount = order
-    ? sumOf(allSizes.map((size) => order.data.order[size] ?? 0))
+    ? sumOf(Object.values(order.data.order))
     : 0;
 
   const startSplitResize = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -1071,7 +1089,7 @@ export function CutPlanView({
             {order && (
               <form className="panel order-setup p-5 flex flex-col gap-4" onSubmit={event => {
                 event.preventDefault();
-                if (!running && !hasNoRatio && !hasNoProducts && !savingOrder) void calculate();
+                if (!running && !cannotRun) void calculate();
               }}>
                 <div className="cut-heading">
                   <div className="min-w-0">
@@ -1087,7 +1105,7 @@ export function CutPlanView({
                     <p className="cut-meta">
                       {order.customer && <span>{order.customer}</span>}
                       <span>{formatNumber(totalPiecesCount)} sản phẩm</span>
-                      <span>{allSizes.length} cỡ</span>
+                      <span>{orderedSizes(order.data.order).length} cỡ</span>
                       <span>Khổ vải {formatNumber(order.data.W)} mm</span>
                     </p>
                   </div>
@@ -1103,7 +1121,7 @@ export function CutPlanView({
                     </button>
                     <button
                       type={running ? "button" : "submit"}
-                      disabled={!running && (hasNoRatio || hasNoProducts || savingOrder)}
+                      disabled={!running && cannotRun}
                       onClick={running ? () => cancelRef.current?.() : undefined}
                       className="pill pill-primary !min-h-9"
                     >
@@ -1116,7 +1134,7 @@ export function CutPlanView({
                         <>
                           <Play className="w-3.5 h-3.5 fill-current" />
                           {settings.mode === "plan"
-                            ? `${shownResult && !totalSelectedCount ? "Tính lại" : "Lập kế hoạch"}${runBatchLabel}`
+                            ? `${shownResult && !totalSelectedCount ? "Tính lại" : "Tính cách cắt"}${runBatchLabel}`
                             : `Giác sơ đồ${runBatchLabel}`}
                         </>
                       )}
@@ -1156,40 +1174,6 @@ export function CutPlanView({
                       </label>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                      {allSizes.map((size) => (
-                        <label key={size} className="block text-sm min-w-0">
-                          <span className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
-                            Cỡ {size}
-                          </span>
-                          <input
-                            type="number"
-                            min={0}
-                            step={1}
-                            disabled={running || savingOrder}
-                            value={draftCounts[size] ?? 0}
-                            onChange={(event) =>
-                              setDraftCounts((prev) => ({
-                                ...prev,
-                                [size]: Math.max(
-                                  0,
-                                  Math.floor(Number(event.target.value) || 0)
-                                ),
-                              }))
-                            }
-                            className={INLINE_INPUT_CLASS}
-                          />
-                        </label>
-                      ))}
-                    </div>
-
-                    {quantitiesChanged && (
-                      <p className="text-xs text-[var(--text-body)]">
-                        Đổi số lượng sẽ bỏ kế hoạch cắt cũ khi lưu hoặc tính
-                        lại.
-                      </p>
-                    )}
-
                     <div className="flex flex-wrap justify-end gap-2">
                       <button type="button" disabled={running || savingOrder}
                         className="mr-auto inline-flex gap-1.5 items-center text-xs text-ppj-red"
@@ -1226,9 +1210,28 @@ export function CutPlanView({
                   </p>
                 ))}
 
-                <div id="cut-settings" hidden={!settingsOpen}>
+                {hasNoRatio && <p role="alert" className="text-sm text-ppj-red">Nhập số bộ lớn hơn 0 cho ít nhất một cỡ.</p>}
+                {isTableTooShort && (
+                  <p role="alert" className="text-sm text-ppj-red">
+                    Số bộ này cần ít nhất {formatNumber(Math.ceil(neededLength))} mm vải, bàn cắt
+                    chỉ dài {formatNumber(settings.maxLength ?? 0)} mm. Hãy giảm số bộ hoặc tăng
+                    chiều dài bàn cắt.
+                  </p>
+                )}
+
+                <div id="cut-settings" className="fold" data-open={settingsOpen} inert={!settingsOpen}><div className="space-y-5">
+                  <SizeQuantities
+                    sizes={allSizes}
+                    counts={draftCounts}
+                    saved={order.data.order}
+                    fromFile={order.fileOrder ?? null}
+                    hasResult={Boolean(order.result ?? order.markerResult)}
+                    disabled={running || savingOrder}
+                    onChange={setDraftCounts}
+                    onSave={() => void saveInlineOrder()}
+                  />
                   <CutSettings
-                    data={order.data}
+                    data={plannedData ?? order.data}
                     settings={settings}
                     disabled={running}
                     orderCount={totalSelectedCount > 0 ? totalSelectedCount : 1}
@@ -1240,7 +1243,7 @@ export function CutPlanView({
                     onDownloadTemplate={handleDownloadTemplate}
                     onImportExcel={(file) => void handleImportExcel(file)}
                   />
-                </div>
+                </div></div>
                 {importNotice !== null && (
                   <p
                     role="status"
@@ -1249,8 +1252,6 @@ export function CutPlanView({
                     {importNotice}
                   </p>
                 )}
-                {hasNoRatio && <p role="alert" className="text-sm text-ppj-red">Nhập tỉ lệ lớn hơn 0 cho ít nhất một cỡ.</p>}
-
                 {startedAtMs !== null && (
                   <RunningProgress
                     title={calculatingTitle}
@@ -1312,20 +1313,12 @@ export function CutPlanView({
               {order && !shownResult && !running && (
                 <section className="panel p-5">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <h2 className="font-semibold">Số lượng theo cỡ</h2>
+                    <h2 className="font-semibold">Xem dáng sản phẩm</h2>
                     <button type="button" className="pill pill-secondary !min-h-9"
                       aria-expanded={showSimulation} onClick={() => setShowSimulation(!showSimulation)}>
                       <Box size={16} /> {showSimulation ? "Ẩn mô phỏng" : "Mô phỏng 3D"}
                     </button>
                   </div>
-                  <dl className="flex flex-wrap gap-x-10 gap-y-3 pt-4">
-                    {allSizes.map(size => (
-                      <div key={size}>
-                        <dt className="text-sm text-[var(--text-secondary)]">Cỡ {size}</dt>
-                        <dd className="text-lg font-semibold tabular-nums">{formatNumber(order.data.order[size])}</dd>
-                      </div>
-                    ))}
-                  </dl>
                 </section>
               )}
               {simulatedData && !shownResult && !running && showSimulation && (

@@ -1,5 +1,20 @@
 # CHANGELOG.md — PPNest
 
+## 2026-12-26 · Ghép kế hoạch cắt vào giao diện xưởng
+
+- Giữ giao diện của nhánh `workshop-ui-cutplan`, thêm vào `CutSettings.tsx` chế độ **Một sơ đồ: gợi ý số bộ** theo tổng số bộ hoặc chiều dài bàn cắt (`setSuggestion.ts`); **Tự nhập** bắt đầu từ số bộ được gợi ý. Tệp Excel chọn `marker` mà bỏ trống số bộ thì dùng gợi ý.
+- `SizeQuantities.tsx` hiện số lượng từng cỡ lấy từ tệp JSON ngay trong phần Thiết lập, sửa tại chỗ, hoàn tác hoặc lấy lại số từ tệp. Cỡ dạng số xếp tăng dần.
+- Kế hoạch cả đơn có ba phương án **Ít vải nhất**, **Mỗi cỡ một sơ đồ**, **Phối nhiều cỡ** (`cut_request.rs`, `cutplan/src/run.rs`), vẫn giữ chiều từng bộ.
+- Sửa lỗi phương án trùng nhau: bản "Bàn trải thấp hơn" hạ từ số lớp thật của phương án và không lặp lại; đơn không đủ ba cách cắt khác nhau thì báo rõ trong `CutResult.tsx`.
+- Sửa lỗi tự nhập số bộ vượt chiều dài bàn cắt: báo ngay và khóa nút tính khi chắc chắn không vừa; tính xong mà vẫn dài hơn bàn thì bộ giải báo lỗi thay vì trả sơ đồ.
+- Màu theo cỡ của sơ đồ, báo cáo và mô phỏng 3D: S xanh dương, M cam, L xanh lá, XL tím; chi tiết tô nhạt, viền cùng màu, có lại tên và mũi tên chiều (`cutReport.ts`, `MarkerDrawing.tsx`).
+- Tách rập từ ảnh: khi cổng Formcut bị một bản Formcut khác chiếm, web báo rõ cách xử lý thay vì hiện trang vỡ kiểu dáng (`server/formcut.ts`).
+- Các phương án hiện thành thẻ như bản cũ (`PlanCards.tsx`): hiệu suất, mét vải, số sơ đồ, số bàn trải; thẻ đề xuất có nhãn riêng. Ba giới hạn hiện thành ô số ngay dưới phương án đang chọn.
+- Thiết lập xếp lại theo thứ tự thao tác: số lượng, kiểu cắt, giới hạn của xưởng, thời gian (30 giây, 1 phút, 3 phút, tự nhập), chiều đặt; hẹn giờ, chiều từng bộ và Excel nằm trong **Tùy chọn thêm**.
+- Ô **Tìm nhanh** nằm giữa thanh trên. Bỏ hiệu ứng khi chuyển tab.
+- Thêm chuyển động khi đổi phương án, mở thiết lập, mở ô tìm và khi có kết quả (`motion.css`), dùng đường cong từ phần mã nguồn mở của Continuity Craft (MIT). Tự tắt khi máy đặt giảm chuyển động.
+- Mô phỏng 3D giữ chênh lệch cỡ vẽ gấp 2 lần và bản sửa hông quần bị phồng.
+
 ## 2026-12-26 · Sửa hiển thị sơ đồ giác
 
 - Trong `MarkerDrawing.tsx` và `CutResult.tsx`, cố định tỉ lệ hiển thị tối thiểu 4:1 (`scaleLengthMm`, tối thiểu 6000 × 1500 mm) và vẽ đường cắt nét đứt cùng vùng vải chưa dùng để chiều cao khổ vải 1500 mm luôn đồng đều trên các sơ đồ ngắn; cập nhật thước mét và kéo thả 1:1 theo chiều cao thực trong `MarkerEditor.tsx`.

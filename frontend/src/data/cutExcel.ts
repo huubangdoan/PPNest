@@ -576,15 +576,6 @@ export function parseOrderExcelRows(
     settingsPatch.ratio = { ...(currentSettings.ratio ?? {}), ...ratioUpdates };
   } else if (nextMode === "plan") {
     settingsPatch.ratio = null;
-  } else if (
-    nextMode === "marker" &&
-    !settingsPatch.ratio &&
-    !currentSettings.ratio
-  ) {
-    const baseSizes = Object.keys(orderCounts ?? currentData.order).filter(
-      (size) => (orderCounts ?? currentData.order)[size] > 0
-    );
-    settingsPatch.ratio = Object.fromEntries(baseSizes.map((size) => [size, 1]));
   }
 
   if (hasSetDirections) {

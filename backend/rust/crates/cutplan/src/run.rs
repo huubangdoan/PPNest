@@ -30,12 +30,13 @@ pub struct Solved {
     pub markers: Cache,
 }
 
-fn fabric(p: &Plan, c: &Cache) -> f64 {
+pub fn fabric(p: &Plan, c: &Cache) -> f64 {
     p.markers
         .iter()
         .map(|(r, n)| c.get(r).map_or(f64::INFINITY, |l| l.layout.len * *n as f64))
         .sum()
 }
+
 fn pack_all(
     order: &Order,
     o: &Opts,
@@ -241,9 +242,32 @@ pub fn solve(order: &Order, o: &Opts, t0: Instant, progress: Progress) -> Result
     }
     chosen.sort_by(|a, b| fabric(a, &cache).total_cmp(&fabric(b, &cache)));
     chosen.retain(|p| fabric(p, &cache).is_finite());
-    ensure!(!chosen.is_empty(), "Chưa xếp được sơ đồ nào. Hãy tăng thời gian.");
+    ensure!(
+        !chosen.is_empty(),
+        "Chưa xếp được sơ đồ nào. Hãy tăng thời gian."
+    );
     Ok(Solved {
         plans: chosen,
         markers: cache,
     })
+}
+
+pub fn pack_plans(
+    order: &Order,
+    o: &Opts,
+    plans: &[Plan],
+    end: Instant,
+    cache: &mut Cache,
+    progress: Progress,
+) {
+    pack_all(
+        order,
+        o,
+        &jobs(order, plans),
+        end,
+        o.seed + 90,
+        cache,
+        "shortlist",
+        progress,
+    );
 }

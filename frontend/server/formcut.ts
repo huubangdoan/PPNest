@@ -11,6 +11,7 @@ const FORMCUT_ROOT = path.join(PROJECT_ROOT, "backend", "formcut", "tee");
 const FORMCUT_STUDIO = path.join(FORMCUT_ROOT, "studio");
 const FORMCUT_SCRIPT = path.join(FORMCUT_STUDIO, "v11.py");
 const STDERR_LIMIT = 400;
+const PAGE_MARK = "href=work.css";
 
 const EMBEDDED_STYLE = `
 body { --line: transparent; --green: #000; --muted: #5c5c5c; background: #ebebeb; color: #000; font-family: Inter, system-ui, sans-serif; letter-spacing: -0.01em; }
@@ -88,9 +89,16 @@ function sendEmbeddedPage(
   const chunks: Buffer[] = [];
   reply.on("data", (chunk: Buffer) => chunks.push(chunk));
   reply.on("end", () => {
-    const page = Buffer.concat(chunks)
-      .toString("utf8")
-      .replace("<header>", `<style>${style}</style><header>`);
+    const original = Buffer.concat(chunks).toString("utf8");
+    if (!original.includes(PAGE_MARK)) {
+      sendUnavailable(
+        response,
+        "offline",
+        `Cổng ${FORMCUT_PORT} đang do một bản Formcut khác dùng. Hãy tắt bản đó, hoặc đặt FORMCUT_PORT sang cổng khác rồi chạy lại web.`
+      );
+      return;
+    }
+    const page = original.replace("<header>", `<style>${style}</style><header>`);
     response.writeHead(reply.statusCode ?? 502, {
       "Content-Type": "text/html; charset=utf-8",
       "Content-Length": Buffer.byteLength(page),

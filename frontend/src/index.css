@@ -7,6 +7,7 @@
 @import "tailwindcss";
 @import "./workspace.css";
 @import "./dashboard.css";
+@import "./motion.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
@@ -176,21 +177,6 @@
   overflow-y: auto;
 }
 
-@keyframes page-fade {
-  from {
-    opacity: 0.88;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.page-item.page-active {
-  animation: page-fade 200ms ease;
-}
-
 .bg-cutting-grid {
   background-color: var(--bg-canvas);
 }
@@ -241,7 +227,6 @@
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 200ms ease, color 200ms ease, opacity 200ms ease, border-color 200ms ease;
 }
 
 .pill:hover:not(:disabled) {
@@ -327,9 +312,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-item.page-active {
-    animation: none;
-  }
   *,
   *::before,
   *::after {

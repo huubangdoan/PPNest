@@ -29,8 +29,9 @@ body :is(h1,h2,h3,h4,h5,h6), .management-shell .brand {
   .management-shell .workspace-nav button {padding:0 10px 0 25px; height:48px; border-radius:0 26px 26px 0; gap:11px; font-size:14px}
   .management-shell .workspace-nav button:not([aria-current]):hover {background:var(--soft)}
   .nav-pointer {display:block; margin-left:auto; border-radius:50%; padding:7px; width:30px; height:30px; background:var(--bg-surface)}
-  .management-shell .top-tools {width:100%}
-  .management-shell .quick-search {width:54%; max-width:620px; margin-right:auto; height:44px; background:var(--soft); border:none}
+  .management-shell .topbar {position:relative}
+  .management-shell .search-dialog {translate:calc(var(--rail)/2)}
+  .management-shell .quick-search {position:absolute; left:50%; translate:-50%; width:min(54%,560px); margin:0; height:44px; background:var(--soft); border:none}
 }
 .dashboard {
   --space:16px;

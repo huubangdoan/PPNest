@@ -40,9 +40,7 @@ export function TabCapsule<T extends string>({
 }: TabCapsuleProps<T>) {
   const containerRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<Map<T, HTMLButtonElement>>(new Map());
-  const mountedRef = useRef(false);
   const [indicator, setIndicator] = useState<IndicatorRect | null>(null);
-  const [animate, setAnimate] = useState(false);
 
   const measure = useCallback(() => {
     const activeButton = buttonRefs.current.get(value);
@@ -65,10 +63,6 @@ export function TabCapsule<T extends string>({
         ? prev
         : next
     );
-    if (!mountedRef.current) {
-      mountedRef.current = true;
-      requestAnimationFrame(() => setAnimate(true));
-    }
   }, [value]);
 
   useLayoutEffect(() => {
@@ -98,11 +92,7 @@ export function TabCapsule<T extends string>({
             width: `${indicator.width}px`,
             height: `${indicator.height}px`,
           }}
-          className={`pointer-events-none absolute top-0 left-0 z-0 ${pillClassName} ${
-            animate
-              ? "transition-[transform,width,height] duration-300 ease-[cubic-bezier(0.22,1.18,0.36,1)]"
-              : ""
-          }`}
+          className={`pointer-events-none absolute top-0 left-0 z-0 ${pillClassName}`}
         />
       )}
       {options.map((option) => {
@@ -121,7 +111,7 @@ export function TabCapsule<T extends string>({
             type="button"
             title={option.title}
             onClick={() => onChange(option.value)}
-            className={`relative z-10 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-150 ${buttonClassName} ${
+            className={`relative z-10 inline-flex items-center justify-center gap-1.5 cursor-pointer ${buttonClassName} ${
               selected ? activeTextClassName : inactiveTextClassName
             }`}
             {...a11yProps}

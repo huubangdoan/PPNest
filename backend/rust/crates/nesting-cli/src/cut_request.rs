@@ -3,9 +3,9 @@ use std::time::{Duration, Instant};
 use cutplan::model::{Layout, Mode, Order};
 use cutplan::pack::pack_best;
 use cutplan::plan::Plan;
-use cutplan::run::{solve, Cache, Opts};
+use cutplan::run::{fabric, pack_plans, solve, Cache, Opts};
 use nesting_core::plan::solve_request;
-use nesting_core::plan_choice::{size_ladder, split_layers};
+use nesting_core::plan_choice::{size_ladder, split_layers, staircase_steps};
 use serde_json::{json, Map, Value};
 
 const DEFAULT_MAX_LAYERS: usize = 100;
@@ -15,8 +15,14 @@ const MAX_MARKER_SETS: usize = 24;
 const MIN_PLAN_COUNT: usize = 3;
 const PIECES_PER_MARKER: usize = 130;
 const SCREEN_SHARE: f64 = 0.2;
+const BEST_PLAN_SHARE: f64 = 0.8;
+const EXPECTED_DENSITY: f64 = 0.7;
+const MOST_MIXED_SETS: usize = 4;
+const MOST_SINGLE_SIZE_SETS: usize = 6;
+const FEWEST_WHOLE_SETS: usize = 3;
 const SEED: u64 = 1;
 const WORKERS_PER_RUN: usize = 4;
+const LENGTH_TOLERANCE_MM: f64 = 0.01;
 
 struct Limits {
     mode: Mode,
@@ -89,10 +95,77 @@ fn plan_json(order: &Order, plan: &Plan, markers: &Cache, mode: Mode, max_layers
     json!({"name": name, "markers": markers})
 }
 
+fn likely_fits(order: &Order, limits: &Limits, ratio: &[usize]) -> bool {
+    let expected = order.sets_area(ratio) / (order.w * EXPECTED_DENSITY);
+    ratio.iter().sum::<usize>() == 1 || limits.max_length.is_none_or(|length| expected <= length)
+}
+
+fn mixed_sizes_plan(order: &Order, limits: &Limits) -> Option<Plan> {
+    let most_sets = limits.max_sets.unwrap_or(MOST_MIXED_SETS).min(MOST_MIXED_SETS);
+    (1..=most_sets)
+        .rev()
+        .map(|sets| Plan { markers: staircase_steps(&order.want, sets) })
+        .find(|plan| plan.markers.iter().all(|(ratio, _)| likely_fits(order, limits, ratio)))
+}
+
+fn single_size_plan(order: &Order, limits: &Limits) -> Plan {
+    let mut markers = Vec::new();
+    for (size, &wanted) in order.want.iter().enumerate() {
+        let ratio = |sets: usize| -> Vec<usize> {
+            (0..order.want.len()).map(|s| if s == size { sets } else { 0 }).collect()
+        };
+        let most_sets = limits.max_sets.unwrap_or(MOST_SINGLE_SIZE_SETS).min(MOST_SINGLE_SIZE_SETS);
+        let most_sets = (1..=most_sets.min(wanted))
+            .rev()
+            .find(|&sets| likely_fits(order, limits, &ratio(sets)))
+            .unwrap_or(1);
+        let whole = (1..=most_sets).rev().find(|sets| wanted % sets == 0).unwrap_or(1);
+        let sets = if whole < FEWEST_WHOLE_SETS { most_sets } else { whole };
+        markers.push((ratio(sets), wanted / sets));
+        if wanted % sets > 0 {
+            markers.push((ratio(wanted % sets), 1));
+        }
+    }
+    markers.sort_by_key(|(_, layers)| std::cmp::Reverse(*layers));
+    Plan { markers }
+}
+
+fn familiar_plans(order: &Order, limits: &Limits) -> Vec<(&'static str, Plan)> {
+    if order.sizes.len() == 1 {
+        return vec![("Sơ đồ ngắn", single_size_plan(order, limits))];
+    }
+    let mixed = mixed_sizes_plan(order, limits).map(|plan| ("Phối nhiều cỡ", plan));
+    std::iter::once(("Mỗi cỡ một sơ đồ", single_size_plan(order, limits))).chain(mixed).collect()
+}
+
+fn same_plan(first: &Plan, second: &Plan) -> bool {
+    first.markers.len() == second.markers.len()
+        && first.markers.iter().all(|marker| second.markers.contains(marker))
+}
+
+fn tallest_spread(plan: &Plan, max_layers: usize) -> usize {
+    plan.markers
+        .iter()
+        .flat_map(|(_, layers)| split_layers(*layers, max_layers))
+        .max()
+        .unwrap_or(0)
+}
+
+fn lower_spread_limits(plan: &Plan, max_layers: usize) -> Vec<usize> {
+    let mut limits = Vec::new();
+    let mut tallest = tallest_spread(plan, max_layers);
+    while tallest > 1 && limits.len() < MIN_PLAN_COUNT {
+        let lower = tallest * 3 / 4;
+        limits.push(lower);
+        tallest = tallest_spread(plan, lower);
+    }
+    limits
+}
+
 fn solve_order(order: &Order, limits: &Limits, started: Instant) -> Result<Value, String> {
     let options = Opts {
         mode: limits.mode,
-        time: limits.seconds,
+        time: limits.seconds * BEST_PLAN_SHARE,
         threads: limits.threads,
         seed: SEED,
         max_sets: limits.max_sets,
@@ -102,31 +175,42 @@ fn solve_order(order: &Order, limits: &Limits, started: Instant) -> Result<Value
         workers: WORKERS_PER_RUN,
     };
     let solved = solve(order, &options, started, &report_progress).map_err(|e| e.to_string())?;
-    let write = |plan: &Plan, max_layers: usize, name: &str| {
-        plan_json(order, plan, &solved.markers, limits.mode, max_layers, name)
+    let mut markers = solved.markers;
+    let familiar = familiar_plans(order, limits);
+    let wanted: Vec<Plan> = familiar.iter().map(|(_, plan)| plan.clone()).collect();
+    let end = started + Duration::from_secs_f64(limits.seconds);
+    pack_plans(order, &options, &wanted, end, &mut markers, &report_progress);
+
+    let fits = |plan: &Plan| {
+        let limit = limits.max_length.unwrap_or(f64::INFINITY);
+        plan.markers.iter().all(|(ratio, _)| markers.get(ratio).is_some_and(|m| m.layout.len <= limit))
     };
-    let mut plans: Vec<Value> = solved
-        .plans
-        .iter()
-        .enumerate()
-        .map(|(rank, plan)| {
-            let most_sets = plan.markers.iter().map(|(ratio, _)| ratio.iter().sum::<usize>()).max();
-            let name = match rank {
-                0 => "Ít vải nhất".to_string(),
-                _ => format!(
-                    "{} sơ đồ, tối đa {} bộ",
-                    plan.markers.len(),
-                    most_sets.unwrap_or_default()
-                ),
-            };
-            write(plan, limits.max_layers, &name)
-        })
-        .collect();
-    let mut lower = limits.max_layers;
-    while plans.len() < MIN_PLAN_COUNT {
-        lower = (lower * 3 / 4).max(1);
-        plans.push(write(&solved.plans[0], lower, "Bàn trải thấp hơn"));
+    let mut ranked: Vec<(&str, Plan)> = vec![("Nhiều bộ một sơ đồ", solved.plans[0].clone())];
+    for (name, plan) in familiar {
+        if fits(&plan) && ranked.iter().all(|(_, known)| !same_plan(known, &plan)) {
+            ranked.push((name, plan));
+        }
     }
+    for plan in &solved.plans[1..] {
+        if ranked.len() < MIN_PLAN_COUNT && ranked.iter().all(|(_, known)| !same_plan(known, plan)) {
+            ranked.push(("Phối cỡ khác", plan.clone()));
+        }
+    }
+    ranked.sort_by(|a, b| fabric(&a.1, &markers).total_cmp(&fabric(&b.1, &markers)));
+    ranked[0].0 = "Ít vải nhất";
+
+    let write = |plan: &Plan, max_layers: usize, name: &str| {
+        plan_json(order, plan, &markers, limits.mode, max_layers, name)
+    };
+    let mut plans: Vec<Value> =
+        ranked.iter().map(|(name, plan)| write(plan, limits.max_layers, name)).collect();
+    let lower_versions = ranked.iter().flat_map(|(_, plan)| {
+        lower_spread_limits(plan, limits.max_layers)
+            .into_iter()
+            .map(|lower| write(plan, lower, "Bàn trải thấp hơn"))
+            .collect::<Vec<_>>()
+    });
+    plans.extend(lower_versions.take(MIN_PLAN_COUNT.saturating_sub(ranked.len())));
     Ok(json!({"plans": plans}))
 }
 
@@ -146,12 +230,28 @@ fn read_ratio(options: &Value, order: &Order, max_sets: Option<usize>) -> Option
 }
 
 fn solve_ratio(order: &Order, ratio: &[usize], limits: &Limits, started: Instant) -> Result<Value, String> {
+    let set_count: usize = ratio.iter().sum();
+    let advice = "Hãy giảm số bộ hoặc tăng chiều dài bàn cắt.";
+    let table = limits.max_length.unwrap_or(f64::INFINITY);
+    let shortest = order.sets_area(ratio) / order.w;
+    if shortest > table + LENGTH_TOLERANCE_MM {
+        return Err(format!(
+            "{set_count} bộ này cần ít nhất {shortest:.0} mm vải, bàn cắt chỉ dài {table:.0} mm. {advice}"
+        ));
+    }
     report_progress("refine", 0, 1);
     let end = started + Duration::from_secs_f64(limits.seconds);
     let runs = (limits.threads / WORKERS_PER_RUN).max(1);
     let workers = (limits.threads / runs).max(1);
     let packed = pack_best(order, ratio, limits.mode, end, runs, workers, SEED, None)
         .map_err(|e| e.to_string())?;
+    let length = packed.layout.len;
+    if length > table + LENGTH_TOLERANCE_MM {
+        return Err(format!(
+            "Sơ đồ {set_count} bộ ngắn nhất tìm được dài {:.0} mm, vượt bàn cắt {table:.0} mm. {advice} Tính lâu hơn cũng có thể ra sơ đồ ngắn hơn.",
+            length.ceil()
+        ));
+    }
     let marker = marker_json(order, &packed.layout, limits.mode, vec![1], 1);
     Ok(json!({"plans": [{"name": "Một sơ đồ", "markers": [marker]}]}))
 }
@@ -275,5 +375,55 @@ mod tests {
                 }
             }
         }
+    }
+
+    fn shapes_of(plan: &Value) -> Vec<String> {
+        let mut shapes: Vec<String> = plan["markers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|marker| format!("{} {}", marker["counts"], marker["spreads"]))
+            .collect();
+        shapes.sort();
+        shapes
+    }
+
+    fn plans_for(order: Value, options: Value) -> Vec<Value> {
+        let mut root: Value = serde_json::from_str(&request(options)).unwrap();
+        root["data"]["order"] = order;
+        answer(&root.to_string()).unwrap()["plans"].as_array().unwrap().clone()
+    }
+
+    #[test]
+    fn plans_are_never_repeated() {
+        let options = |layers: usize| json!({"mode": "plan", "timeLimitSec": 1, "threads": 2, "maxLayers": layers});
+        let cases = [
+            (json!({"S": 1}), 100, 1),
+            (json!({"S": 2}), 1, 2),
+            (json!({"S": 10}), 100, 3),
+            (json!({"S": 40, "M": 20}), 100, 3),
+        ];
+        for (order, layers, expected) in cases {
+            let plans = plans_for(order.clone(), options(layers));
+            let mut shapes: Vec<_> = plans.iter().map(shapes_of).collect();
+            assert!(plans.len() >= expected, "{order}: {shapes:?}");
+            shapes.sort();
+            shapes.dedup();
+            assert_eq!(shapes.len(), plans.len(), "{order}");
+        }
+        assert_eq!(plans_for(json!({"S": 1}), options(100)).len(), 1);
+    }
+
+    #[test]
+    fn a_marker_longer_than_the_table_is_refused() {
+        let options = |length: f64| {
+            json!({
+                "mode": "marker", "timeLimitSec": 1, "threads": 2,
+                "ratio": {"S": 2, "M": 1}, "maxLength": length,
+            })
+        };
+        assert!(answer(&request(options(200.0))).unwrap_err().contains("cần ít nhất"));
+        assert!(answer(&request(options(300.0))).unwrap_err().contains("vượt bàn cắt"));
+        assert!(answer(&request(options(5000.0))).is_ok());
     }
 }

@@ -1,6 +1,6 @@
 import { memo, PointerEvent, RefObject, useId, useMemo, useState } from "react";
 import { formatNumber } from "../data/cutPlan";
-import { colorOfSize } from "../data/cutReport";
+import { colorOfSize, pieceLabel } from "../data/cutReport";
 import { MarkerPlacement } from "../types/cutting";
 
 interface MarkerDrawingProps {
@@ -21,7 +21,6 @@ interface MarkerDrawingProps {
 
 const MIN_LENGTH_TO_WIDTH_RATIO = 4;
 const PROBLEM_COLOR = "#dc2626";
-const PROBLEM_STROKE_COLOR = "#7f1d1d";
 
 export const MarkerDrawing = memo(function MarkerDrawing({
   placements,
@@ -49,13 +48,11 @@ export const MarkerDrawing = memo(function MarkerDrawing({
   const shapes = useMemo(
     () =>
       placements.map((placement) => {
-        const arrow = placement.angle === 180 ? "←" : "→";
-        const title = `${placement.locked ? "● " : ""}${placement.piece_id} ${placement.size} ${arrow}`;
         return {
           setId: placement.set_id,
           locked: Boolean(placement.locked),
           color: colorOfSize(placement.size),
-          title,
+          label: pieceLabel(placement),
           points: placement.vertices
             .map(([x, y]) => `${x},${width - y}`)
             .join(" "),
@@ -135,18 +132,12 @@ export const MarkerDrawing = memo(function MarkerDrawing({
             }
             className={onPiecePointerDown ? "cursor-move" : undefined}
           >
-            <title>{`${shape.title}, bộ ${shape.setId}`}</title>
+            <title>{`${shape.label.text}, bộ ${shape.setId}`}</title>
             <polygon
               points={shape.points}
               fill={color}
-              fillOpacity={hasProblem ? 0.78 : 1}
-              stroke={
-                isSelected
-                  ? "var(--text-primary)"
-                  : hasProblem
-                    ? PROBLEM_STROKE_COLOR
-                    : "var(--svg-bg)"
-              }
+              fillOpacity={hasProblem || isSelected ? 0.6 : 0.3}
+              stroke={isSelected ? "var(--text-primary)" : color}
               strokeWidth={isSelected ? selectedStrokeWidth : pieceStrokeWidth}
               strokeLinejoin="round"
               strokeDasharray={
@@ -155,6 +146,17 @@ export const MarkerDrawing = memo(function MarkerDrawing({
                   : undefined
               }
             />
+            <text
+              x={shape.label.x}
+              y={width - shape.label.y}
+              fontSize={shape.label.fontSize}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fill="var(--text-primary)"
+              pointerEvents="none"
+            >
+              {shape.label.text}
+            </text>
           </g>
         );
       })}

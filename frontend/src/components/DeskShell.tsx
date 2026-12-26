@@ -245,7 +245,7 @@ export function DeskShell({
         >
           {WORKSPACE_ITEMS.map((item) => (
             <div key={item.id} inert={activeWorkspace !== item.id}
-              className={`page-item ${activeWorkspace === item.id ? "page-active" : ""}`}>
+              className={"page-item"}>
               {visitedWorkspaces[item.id] ? pages[item.id] : null}
             </div>
           ))}

@@ -1,5 +1,5 @@
 import { ReactNode, useMemo, useState } from "react";
-import { Box, Check, ChevronDown, Download, FileText, ListChecks, LayoutGrid, Table2, TriangleAlert } from "lucide-react";
+import { Box, Check, Download, FileText, ListChecks, LayoutGrid, Table2, TriangleAlert } from "lucide-react";
 import {
   formatNumber,
   inspectPlan,
@@ -20,6 +20,7 @@ import { MarkerDrawing } from "./MarkerDrawing";
 import { MarkerEditor } from "./MarkerEditor";
 import { MarkerPreview } from "./MarkerPreview";
 import { OdometerText } from "./OdometerText";
+import { PlanCards } from "./PlanCards";
 
 interface CutResultProps {
   order: CutOrder;
@@ -29,6 +30,7 @@ interface CutResultProps {
 }
 
 const VISIBLE_ISSUE_COUNT = 5;
+const WANTED_PLAN_COUNT = 3;
 
 type ResultTab = "plan" | "markers" | "indicators" | "3d";
 
@@ -50,10 +52,6 @@ export function CutResult({
     () => plans.map((plan) => measurePlan(plan, data.W)),
     [plans, data.W]
   );
-  const minFabricMeters = useMemo(
-    () => Math.min(...allFigures.map((item) => item.fabricMeters)),
-    [allFigures]
-  );
   const plan = plans[planIndex];
   const figures = allFigures[planIndex];
   const issues = useMemo(
@@ -62,52 +60,45 @@ export function CutResult({
   );
 
   const tabs = [
-    { id: "plan", name: isWholeOrder ? "Bảng cắt" : "Số bộ", Icon: Table2 },
+    { id: "plan", name: isWholeOrder ? "Cách cắt" : "Số bộ", Icon: Table2 },
     { id: "markers", name: `Sơ đồ giác (${plan.markers.length})`, compact: `Sơ đồ (${plan.markers.length})`, Icon: LayoutGrid },
     { id: "indicators", name: "8 chỉ tiêu", Icon: ListChecks },
     { id: "3d", name: "Mô phỏng 3D", compact: "3D", Icon: Box },
   ] as const;
   const limits = listLimits(settings, figures);
-  const sameSource = limits.every(limit => limit.source === limits[0].source);
-  const limitsTitle = !sameSource ? "Giới hạn" : settings.maxLayers === null ? "Đề xuất" : "Bạn đã đặt";
-  const limitText = limits.map((limit, index) => {
-    const suffix = ["/bàn", "/sơ đồ", ""][index];
-    const source = sameSource ? "" : ` (${limit.source})`;
-    return `${limit.value}${suffix}${source}`;
-  }).join(" · ");
 
   return (
     <div className="cut-results space-y-4">
+      {isWholeOrder && (
+        <section className="panel p-5 space-y-3">
+          <div>
+            <h2 className="text-lg font-semibold">Chọn phương án cắt</h2>
+            <p className="result-note">
+              Phần trăm càng cao thì càng ít vải thừa.
+              {plans.length < WANTED_PLAN_COUNT &&
+                ` Đơn này chỉ tìm được ${plans.length} cách cắt khác nhau.`}
+            </p>
+          </div>
+          <PlanCards
+            plans={plans}
+            figures={allFigures}
+            selectedIndex={planIndex}
+            recommendedIndex={recommendedIndex}
+            onSelect={(index) => {
+              setPlanIndex(index);
+              setEditingId(null);
+            }}
+          />
+        </section>
+      )}
       <section className="panel cut-summary">
         <div className="result-tools">
           <div className="flex flex-wrap items-center gap-3 min-w-0">
-            {isWholeOrder ? (
-              <label className="plan-picker">
-                <span>{plan.name}</span>
-                <ChevronDown size={16} />
-                <select aria-label="Phương án cắt" value={planIndex}
-                  onChange={event => {
-                    setPlanIndex(Number(event.target.value));
-                    setEditingId(null);
-                  }}>
-                  {plans.map((option, index) => {
-                    const stats = allFigures[index];
-                    const diff = stats.fabricMeters - minFabricMeters;
-                    return (
-                      <option key={index} value={index}>
-                        {option.name}{index === recommendedIndex ? " (đề xuất)" : ""}
-                        {" · "}{formatNumber(stats.efficiency, 2)}%
-                        {" · "}{formatNumber(stats.fabricMeters, 1)} m
-                        {diff > 0.05 ? ` (+${formatNumber(diff, 1)} m)` : ""}
-                        {" · "}{stats.markerCount} sơ đồ
-                      </option>
-                    );
-                  })}
-                </select>
-              </label>
-            ) : (
-              <h2 className="font-semibold">Giác theo tỉ lệ</h2>
-            )}
+            <h2 className="text-lg font-semibold">
+              {isWholeOrder
+                ? `Phương án ${planIndex + 1}: ${plan.name}`
+                : "Sơ đồ đã giác"}
+            </h2>
             <span
               className={`tag-pill ${
                 issues.length === 0
@@ -121,45 +112,55 @@ export function CutResult({
                 <TriangleAlert className="w-3.5 h-3.5 shrink-0" />
               )}
               {issues.length === 0
-                ? "Hợp lệ"
+                ? isWholeOrder
+                  ? "Đủ bộ, đúng số lượng"
+                  : "Đủ bộ, không chồng lấn"
                 : `${issues.length} lỗi cần kiểm tra`}
             </span>
           </div>
           <div className="cut-exports">
-            <button type="button" onClick={() => downloadReport(order, result, plan)}>
+            <button type="button" className="pill pill-secondary"
+              onClick={() => downloadReport(order, result, plan)}>
               <FileText size={16} /> Tải báo cáo
             </button>
-            <button type="button" disabled={issues.length > 0}
+            <button type="button" className="pill pill-primary" disabled={issues.length > 0}
               onClick={() => downloadResult(order, plan)}>
-              <Download size={16} /> Xuất JSON
+              <Download size={16} /> Xuất kết quả
             </button>
           </div>
         </div>
         {issues.slice(0, VISIBLE_ISSUE_COUNT).map(issue => (
           <p key={issue} className="px-5 pt-2 text-sm text-ppj-red">{issue}</p>
         ))}
-        <div className="result-facts">
-          <h2>
-            <OdometerText value={`${formatNumber(figures.efficiency, 2)}%`} />
-            <span>hiệu suất</span>
-          </h2>
-          {isWholeOrder ? (
-            <>
-              <p><strong>{formatNumber(figures.fabricMeters, 2)} m</strong> vải</p>
-              <p><strong>{figures.spreadCount}</strong> bàn trải</p>
-            </>
-          ) : (
-            <>
-              <p><strong>{formatNumber(figures.longestMarkerMm / 1000, 2)} m</strong> chiều dài</p>
-              <p><strong>{figures.largestSetCount}</strong> bộ</p>
-              <p><strong>{formatNumber(elapsedSec / 60, 2)}</strong> phút</p>
-            </>
-          )}
-        </div>
-        {isWholeOrder && (
-          <p className="result-limits">
-            {limitsTitle} · {limitText}
-          </p>
+        {isWholeOrder ? (
+          <dl className="result-tiles">
+            <div>
+              <dt>Số bàn trải</dt>
+              <dd>
+                <OdometerText value={`${figures.spreadCount} bàn`} />
+                <small>{formatNumber(figures.fabricMeters, 2)} m vải</small>
+              </dd>
+            </div>
+            {limits.map((limit) => (
+              <div key={limit.label}>
+                <dt>{limit.label}</dt>
+                <dd>
+                  <OdometerText value={limit.value} />
+                  <small>{limit.source}</small>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <div className="result-facts">
+            <h2>
+              <OdometerText value={`${formatNumber(figures.efficiency, 2)}%`} />
+              <span>hiệu suất</span>
+            </h2>
+            <p><strong>{formatNumber(figures.longestMarkerMm / 1000, 2)} m</strong> chiều dài</p>
+            <p><strong>{figures.largestSetCount}</strong> bộ</p>
+            <p><strong>{formatNumber(elapsedSec / 60, 2)}</strong> phút</p>
+          </div>
         )}
         <div className="cut-tabs" role="group" aria-label="Chế độ xem kết quả">
           {tabs.map(tab => {
@@ -281,7 +282,7 @@ export function CutResult({
       </section>
 
       {activeTab === "indicators" && (
-        <section className="panel p-5">
+        <section className="panel tab-panel p-5">
           <table className="indicator-table w-full text-sm" aria-label="8 chỉ tiêu kỹ thuật">
             <tbody>
               {listIndicators(plan, figures, elapsedSec).map(
@@ -309,7 +310,7 @@ export function CutResult({
       )}
 
       {activeTab === "markers" && (
-        <div className="space-y-4">
+        <div className="tab-panel space-y-4">
           <div className="flex flex-wrap items-center gap-2 px-1 text-xs text-[var(--text-secondary)]">
             <span className="font-medium text-[var(--text-primary)]">
               Chú giải cỡ:
@@ -390,7 +391,7 @@ export function CutResult({
         </div>
       )}
 
-      {activeTab === "3d" && simulationSlot}
+      {activeTab === "3d" && <div className="tab-panel">{simulationSlot}</div>}
     </div>
   );
 }

@@ -12,8 +12,8 @@ for(const [x,y,z,i] of [[-4,6,4,1.65],[3,2,-4,1.9],[4,1,3,.48]]){
  const light=new T.DirectionalLight(0xfff9f3,i);light.position.set(x,y,z);scene.add(light)
 }
 let fabric,thread,high=1000,radius=300,dirty=true
-// Chest and length relative to size M, one regular grade step apart.
-const grades=[[.95,.985],[1,1],[1.06,1.015],[1.12,1.03]]
+const realGrades=[[.95,.985],[1,1],[1.06,1.015],[1.12,1.03]]
+const grades=realGrades.map(grade=>grade.map(share=>1+(share-1)*2))
 function mesh(v,f,mat){
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(v.flat(),3))

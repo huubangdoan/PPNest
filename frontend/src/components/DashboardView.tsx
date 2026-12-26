@@ -133,7 +133,7 @@ export function DashboardView({ orders, onNavigate, onOpenOrder, loading }: Dash
             <section className="workshop-banner">
               <div>
                 <p>PPNest · Xưởng cắt</p>
-                <h2>{counts.pending ? `${counts.pending} đơn đang chờ xếp 1` : "Không có đơn chờ xếp"}</h2>
+                <h2>{counts.pending ? `${counts.pending} đơn đang chờ xếp` : "Không có đơn chờ xếp"}</h2>
                 <button type="button" onClick={() => showOrders(counts.pending ? "pending" : "")}>
                   {counts.pending ? "Xem đơn chờ xếp" : "Xem danh sách đơn"} <ArrowRight size={16} />
                 </button>

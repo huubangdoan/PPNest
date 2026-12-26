@@ -15,6 +15,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { colorOfSize } from "../data/cutReport";
+import { drawnRatio, SizeRatio } from "./compare";
 import { Garment } from "./garment";
 
 const FIELD_OF_VIEW = 24;
@@ -69,6 +70,20 @@ export function createModel({ mesh, size }: Garment): GarmentModel {
       height: max.y - min.y,
       radius: Math.max(-min.x, max.x, -min.z, max.z),
     },
+  };
+}
+
+export function stretchModel(
+  { group, extent }: GarmentModel,
+  real: SizeRatio
+): GarmentModel {
+  const drawn = drawnRatio(real);
+  const wide = drawn.wide / real.wide;
+  const tall = drawn.tall / real.tall;
+  group.scale.set(wide, tall, wide);
+  return {
+    group,
+    extent: { height: extent.height * tall, radius: extent.radius * wide },
   };
 }
 
