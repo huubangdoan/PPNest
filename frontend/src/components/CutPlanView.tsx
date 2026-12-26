@@ -24,6 +24,7 @@ import {
   measurePlan,
   orderedSizes,
   parseOrderData,
+  sortSizes,
   summarizePlan,
   sumOf,
 } from "../data/cutPlan";
@@ -34,9 +35,11 @@ import {
   OrderData,
   PlanResult,
   PlanSettings,
+  SizeCounts,
 } from "../types/cutting";
 import { CutResult } from "./CutResult";
 import { CutSettings } from "./CutSettings";
+import { SizeQuantities } from "./SizeQuantities";
 
 const GarmentSimulation = lazy(async () => {
   const { GarmentSimulation: component } = await import("./GarmentSimulation");
@@ -108,6 +111,7 @@ export function CutPlanView({
   const [startedAtMs, setStartedAtMs] = useState<number | null>(null);
   const [nowMs, setNowMs] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [draftCounts, setDraftCounts] = useState<SizeCounts | null>(null);
   const [calculatingTitle, setCalculatingTitle] = useState("");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const cancelRef = useRef<(() => void) | null>(null);
@@ -135,6 +139,7 @@ export function CutPlanView({
           if (known?.id !== loaded.id) {
             setSettings(loaded.result?.settings ?? DEFAULT_SETTINGS);
             setError(null);
+            setDraftCounts(null);
           }
           return loaded;
         });
@@ -162,6 +167,7 @@ export function CutPlanView({
           const saved = await saveCutOrder({
             title: file.name.replace(/\.json$/i, ""),
             data,
+            fileOrder: data.order,
             result: null,
           });
           lastId = saved.id;
@@ -175,6 +181,20 @@ export function CutPlanView({
     },
     [onOrdersChanged, onSelectOrder]
   );
+
+  const saveCounts = async (target: CutOrder): Promise<CutOrder> => {
+    if (!draftCounts) return target;
+    const saved = await saveCutOrder({
+      id: target.id,
+      data: { ...target.data, order: draftCounts },
+      result: null,
+      markerResult: null,
+    });
+    setOrder((known) => (known?.id === saved.id ? saved : known));
+    setDraftCounts(null);
+    await onOrdersChanged();
+    return saved;
+  };
 
   const storeResult = async (target: CutOrder, result: PlanResult) => {
     const slot = resultSlotOf(result.settings);
@@ -192,16 +212,16 @@ export function CutPlanView({
 
   const calculate = async () => {
     if (!order) return;
-    const target = order;
     const started = Date.now();
     setError(null);
     setStatus(null);
     setNowMs(started);
     setStartedAtMs(started);
-    setCalculatingTitle(target.title);
-    const run = startPlan(target.data, settings, setStatus);
-    cancelRef.current = run.cancel;
+    setCalculatingTitle(order.title);
     try {
+      const target = await saveCounts(order);
+      const run = startPlan(target.data, settings, setStatus);
+      cancelRef.current = run.cancel;
       const { plans } = await run.finished;
       await storeResult(target, {
         settings,
@@ -245,8 +265,15 @@ export function CutPlanView({
 
   const elapsedSec = running ? Math.max(0, (nowMs - startedAtMs) / 1000) : 0;
   const share = Math.min(1, elapsedSec / settings.timeLimitSec);
-  const sizes = order ? orderedSizes(order.data.order) : [];
-  const incompleteSizes = order ? findIncompleteSizes(order.data) : [];
+  const enterableSizes = order
+    ? sortSizes([...new Set(order.data.pieces.map((piece) => piece.size))])
+    : [];
+  const plannedData = order
+    ? { ...order.data, order: draftCounts ?? order.data.order }
+    : null;
+  const hasNoProducts =
+    plannedData !== null && orderedSizes(plannedData.order).length === 0;
+  const incompleteSizes = plannedData ? findIncompleteSizes(plannedData) : [];
   const hasNoRatio =
     settings.mode === "marker" &&
     settings.ratio !== null &&
@@ -305,34 +332,20 @@ export function CutPlanView({
           />
           {order && (
             <>
-              <table className="w-full text-sm tabular-nums">
-                <thead className="text-[var(--text-secondary)]">
-                  <tr>
-                    <th className="py-1 text-left font-medium">Cỡ</th>
-                    {sizes.map((size) => (
-                      <th key={size} className="text-right font-medium">
-                        {size}
-                      </th>
-                    ))}
-                    <th className="text-right font-medium">Tổng</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className="py-1">Đặt</td>
-                    {sizes.map((size) => (
-                      <td key={size} className="text-right">
-                        {formatNumber(order.data.order[size])}
-                      </td>
-                    ))}
-                    <td className="text-right font-medium">
-                      {formatNumber(
-                        sumOf(sizes.map((size) => order.data.order[size]))
-                      )}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <SizeQuantities
+                sizes={enterableSizes}
+                saved={order.data.order}
+                fromFile={order.fileOrder ?? null}
+                draft={draftCounts}
+                hasResult={Boolean(order.result ?? order.markerResult)}
+                disabled={running}
+                onChange={setDraftCounts}
+                onSave={() =>
+                  void saveCounts(order).catch((reason: unknown) =>
+                    setError(messageOf(reason))
+                  )
+                }
+              />
               <p className="text-sm text-[var(--text-secondary)]">
                 Khổ vải {formatNumber(order.data.W)} mm (cố định theo tệp)
               </p>
@@ -363,10 +376,10 @@ export function CutPlanView({
           )}
         </section>
 
-        {order && (
+        {plannedData && (
           <section className="panel p-5 space-y-6">
             <CutSettings
-              data={order.data}
+              data={plannedData}
               settings={settings}
               disabled={running}
               onChange={setSettings}
@@ -391,7 +404,7 @@ export function CutPlanView({
             )}
             <button
               type="button"
-              disabled={hasNoRatio}
+              disabled={!running && (hasNoRatio || hasNoProducts)}
               onClick={() =>
                 running ? cancelRef.current?.() : void calculate()
               }

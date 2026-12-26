@@ -71,6 +71,7 @@ export interface CutOrder {
   title: string;
   customer: string;
   data: OrderData;
+  fileOrder?: SizeCounts;
   result?: PlanResult | null;
   markerResult?: PlanResult | null;
   updatedAtMs: number;

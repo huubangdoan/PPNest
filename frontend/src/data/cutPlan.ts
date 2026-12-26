@@ -64,7 +64,9 @@ export function sortSizes(sizes: string[]): string[] {
     const index = SIZE_SEQUENCE.indexOf(size);
     return index < 0 ? SIZE_SEQUENCE.length : index;
   };
-  return [...sizes].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  return [...sizes].sort(
+    (a, b) => rank(a) - rank(b) || a.localeCompare(b, "en", { numeric: true })
+  );
 }
 
 export function orderedSizes(order: SizeCounts): string[] {

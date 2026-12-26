@@ -1,5 +1,10 @@
-import { ReactNode } from "react";
-import { DIRECTION_OPTIONS, orderedSizes } from "../data/cutPlan";
+import { ReactNode, useState } from "react";
+import { DIRECTION_OPTIONS, formatNumber, orderedSizes } from "../data/cutPlan";
+import {
+  MAX_TABLE_SETS,
+  SetSuggestion,
+  suggestSets,
+} from "../data/setSuggestion";
 import {
   Direction,
   OrderData,
@@ -36,14 +41,35 @@ const TIME_OPTIONS = [
   { value: 30, label: "30 giây" },
   { value: 60, label: "1 phút" },
   { value: 180, label: "3 phút" },
-  { value: 600, label: "10 phút" },
 ];
+
+const MIN_SECONDS = 5;
+const MAX_SECONDS = 600;
 
 const LIMIT_FIELDS = [
   { key: "maxLayers", label: "Số lớp tối đa trên một bàn trải" },
   { key: "maxSets", label: "Số bộ tối đa trên một sơ đồ" },
   { key: "maxLength", label: "Chiều dài bàn cắt (mm)" },
 ] as const;
+
+type LimitKey = (typeof LIMIT_FIELDS)[number]["key"];
+
+function describeSuggestion(
+  suggestion: SetSuggestion | null,
+  { maxSets, maxLength }: PlanSettings
+): string {
+  if (!suggestion)
+    return "Nhập tổng số bộ hoặc chiều dài bàn cắt, phần mềm sẽ chia số bộ cho từng cỡ theo đơn hàng.";
+  const { setCount, lengthMm } = suggestion;
+  if (setCount === 0) return "Bàn cắt có thể quá ngắn cho một bộ.";
+  const facts = `Tổng ${setCount} bộ, ước tính dài ${formatNumber(lengthMm / 1000, 1)} m.`;
+  if (maxLength !== null) {
+    return `${facts} Khi giác, phần mềm tự thêm bớt bộ để vừa bàn${maxSets === null ? "" : `, không quá ${maxSets} bộ`}.`;
+  }
+  if (maxSets !== null && maxSets > MAX_TABLE_SETS)
+    return `${facts} Một sơ đồ nhận tối đa ${MAX_TABLE_SETS} bộ.`;
+  return facts;
+}
 
 function Choice<T extends string | number>({
   label,
@@ -90,6 +116,45 @@ function readPositive(text: string): number | null {
   return Number.isFinite(value) && value > 0 ? value : null;
 }
 
+function SecondsField({
+  seconds,
+  disabled,
+  onChange,
+}: {
+  seconds: number;
+  disabled: boolean;
+  onChange: (seconds: number) => void;
+}) {
+  const [typed, setTyped] = useState<string | null>(null);
+  const finish = () => {
+    const value = typed === null ? null : readPositive(typed);
+    if (value !== null) {
+      onChange(Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, value)));
+    }
+    setTyped(null);
+  };
+  return (
+    <Field label={`Hoặc tự nhập số giây (${MIN_SECONDS}–${MAX_SECONDS})`}>
+      <input
+        type="number"
+        min={MIN_SECONDS}
+        max={MAX_SECONDS}
+        disabled={disabled}
+        value={typed ?? seconds}
+        onChange={(event) => {
+          const value = readPositive(event.target.value);
+          setTyped(event.target.value);
+          if (value !== null && value >= MIN_SECONDS && value <= MAX_SECONDS)
+            onChange(value);
+        }}
+        onBlur={finish}
+        onKeyDown={(event) => event.key === "Enter" && finish()}
+        className="field tabular-nums"
+      />
+    </Field>
+  );
+}
+
 export function CutSettings({
   data,
   settings,
@@ -106,6 +171,27 @@ export function CutSettings({
   ];
   const update = (patch: Partial<PlanSettings>) =>
     onChange({ ...settings, ...patch });
+
+  const suggestion =
+    settings.mode === "marker" &&
+    (settings.maxLength !== null || settings.maxSets !== null)
+      ? suggestSets(data, settings.maxLength, settings.maxSets)
+      : null;
+  const startingRatio = suggestion?.setCount
+    ? suggestion.counts
+    : Object.fromEntries(sizes.map((size) => [size, 1]));
+
+  const limitInput = (key: LimitKey) => (
+    <input
+      type="number"
+      min={1}
+      disabled={disabled}
+      value={settings[key] ?? ""}
+      placeholder="Phần mềm tự đề xuất"
+      onChange={(event) => update({ [key]: readPositive(event.target.value) })}
+      className="field tabular-nums"
+    />
+  );
 
   const setRotation = (pieceId: string, text: string) => {
     const rotations = { ...settings.rotations };
@@ -132,36 +218,60 @@ export function CutSettings({
             options={RATIO_OPTIONS}
             disabled={disabled}
             onSelect={(choice) =>
-              update({
-                ratio:
-                  choice === "manual"
-                    ? Object.fromEntries(sizes.map((size) => [size, 1]))
-                    : null,
-              })
+              update(
+                choice === "manual"
+                  ? { ratio: startingRatio, maxSets: null }
+                  : { ratio: null }
+              )
             }
           />
-          {settings.ratio && (
+          {settings.ratio === null && (
+            <Field label="Tổng số bộ">{limitInput("maxSets")}</Field>
+          )}
+          <Field label="Chiều dài bàn cắt (mm)">
+            {limitInput("maxLength")}
+          </Field>
+          {(settings.ratio !== null || suggestion !== null) && (
             <div className="grid grid-cols-4 gap-1">
-              {sizes.map((size) => (
-                <Field key={size} label={size}>
-                  <input
-                    type="number"
-                    min={0}
-                    disabled={disabled}
-                    value={settings.ratio?.[size] ?? 0}
-                    onChange={(event) =>
-                      update({
-                        ratio: {
-                          ...settings.ratio,
-                          [size]: readPositive(event.target.value) ?? 0,
-                        },
-                      })
-                    }
-                    className="field tabular-nums"
-                  />
-                </Field>
-              ))}
+              {sizes.map((size) =>
+                settings.ratio ? (
+                  <Field key={size} label={size}>
+                    <input
+                      type="number"
+                      min={0}
+                      disabled={disabled}
+                      value={settings.ratio[size] ?? 0}
+                      onChange={(event) =>
+                        update({
+                          ratio: {
+                            ...settings.ratio,
+                            [size]: readPositive(event.target.value) ?? 0,
+                          },
+                        })
+                      }
+                      className="field tabular-nums"
+                    />
+                  </Field>
+                ) : (
+                  <div key={size} className="text-sm">
+                    <span className="block text-[var(--text-secondary)]">
+                      {size}
+                    </span>
+                    <span className="block text-xl font-medium tabular-nums">
+                      {suggestion?.counts[size] ?? 0}
+                    </span>
+                  </div>
+                )
+              )}
             </div>
+          )}
+          {settings.ratio === null && (
+            <p
+              aria-live="polite"
+              className="text-sm text-[var(--text-secondary)]"
+            >
+              {describeSuggestion(suggestion, settings)}
+            </p>
           )}
         </div>
       )}
@@ -203,36 +313,30 @@ export function CutSettings({
         </details>
       )}
 
-      <div className="space-y-3">
-        {LIMIT_FIELDS.filter(
-          ({ key }) =>
-            settings.mode === "plan" ||
-            (key === "maxSets" && settings.ratio === null) ||
-            key === "maxLength"
-        ).map(({ key, label }) => (
-          <Field key={key} label={label}>
-            <input
-              type="number"
-              min={1}
-              disabled={disabled}
-              value={settings[key] ?? ""}
-              placeholder="Phần mềm tự đề xuất"
-              onChange={(event) =>
-                update({ [key]: readPositive(event.target.value) })
-              }
-              className="field tabular-nums"
-            />
-          </Field>
-        ))}
-      </div>
+      {settings.mode === "plan" && (
+        <div className="space-y-3">
+          {LIMIT_FIELDS.map(({ key, label }) => (
+            <Field key={key} label={label}>
+              {limitInput(key)}
+            </Field>
+          ))}
+        </div>
+      )}
 
-      <Choice
-        label="Thời gian tính (lâu hơn thường tốn ít vải hơn)"
-        value={settings.timeLimitSec}
-        options={TIME_OPTIONS}
-        disabled={disabled}
-        onSelect={(timeLimitSec) => update({ timeLimitSec })}
-      />
+      <div className="space-y-3">
+        <Choice
+          label="Thời gian tính (lâu hơn thường tốn ít vải hơn)"
+          value={settings.timeLimitSec}
+          options={TIME_OPTIONS}
+          disabled={disabled}
+          onSelect={(timeLimitSec) => update({ timeLimitSec })}
+        />
+        <SecondsField
+          seconds={settings.timeLimitSec}
+          disabled={disabled}
+          onChange={(timeLimitSec) => update({ timeLimitSec })}
+        />
+      </div>
     </div>
   );
 }

@@ -58,6 +58,7 @@ PPNest/
 │   │   │   └── OrdersView.tsx
 │   │   ├── data/
 │   │   │   ├── cutPlan.ts            # Chỉ tiêu và kiểm tra kế hoạch cắt
+│   │   │   ├── setSuggestion.ts      # Đề xuất số bộ theo chiều dài bàn cắt
 │   │   │   └── fabricNesting.ts
 │   │   ├── simulation/               # Ráp rập và mô phỏng vải trên trình duyệt
 │   │   ├── types/

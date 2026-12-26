@@ -24,8 +24,12 @@
 - Sửa tệp ghi hình dạng bằng `polygon` (cm) gửi sang bộ giải Rust ra 0 mảnh: đổi sang `vertices` (mm) trước khi gửi. Tệp không xếp được mảnh nào nay báo lỗi và không tính vào Avg U.
 
 - Tách rập từ ảnh: bỏ người mẫu và bước chọn số đo cơ thể, còn 3 bước; màn hình 3D hiện bốn cỡ S, M, L, XL cạnh nhau, trong đó S, L, XL ước tính theo tỉ lệ từ cỡ M.
+- Sửa mô phỏng 3D phồng ở hai bên hông: thân trước khoét góc túi sâu từng bị nhận nhầm góc khoét là đũng quần nên ráp ngược chiều.
 
 ### Added
+- Thời gian tính trong Kế hoạch cắt: giữ 30 giây, 1 phút, 3 phút; thay lựa chọn 10 phút bằng ô tự nhập số giây (5–600).
+- Kế hoạch cắt có bảng nhập **Số lượng từng cỡ** (`SizeQuantities.tsx`), điền sẵn từ tệp JSON và sửa được tại chỗ; có thể hoàn tác hoặc lấy lại số trong tệp. Cỡ dạng số (6, 8, 10…) xếp theo thứ tự tăng dần.
+- Chế độ **Một sơ đồ** đề xuất số bộ từng cỡ theo tổng số bộ hoặc chiều dài bàn cắt (`setSuggestion.ts`): nhập một trong hai là thấy ngay số bộ dự kiến theo tỉ lệ đơn hàng; chỉ nhập tổng số bộ thì giác đúng tổng đó, có chiều dài thì bộ giải tìm số bộ nhiều nhất mà sơ đồ vẫn vừa bàn. **Tự nhập** bắt đầu từ số bộ được đề xuất.
 - Thêm **Mô phỏng 3D** trong Kế hoạch cắt (`GarmentSimulation.tsx`, `src/simulation/`): nhận kiểu trang phục (quần, chân váy, áo, túi) từ bộ rập, ráp các mảnh chính rồi mô phỏng vải ngay trên trình duyệt, hiện các cỡ S, M, L, XL cạnh nhau cùng tỉ lệ kèm số đo. Dùng thêm thư viện `three`.
 - Thêm màn hình **Kế hoạch cắt** (`CutPlanView.tsx`, `CutSettings.tsx`, `CutResult.tsx`, `MarkerDrawing.tsx`) theo đề Vòng Chung kết: tải tệp đơn hàng `W`/`order`/`pieces`, tự phối cỡ, chia số lớp và bàn trải, đưa ra các phương án rồi chọn hiệu suất cao nhất, hiện bảng 9 dòng chỉ tiêu, xuất JSON kết quả, hình sơ đồ và báo cáo in được. Chế độ **Một sơ đồ** giác theo số bộ tự nhập hoặc được gợi ý.
 - Thêm chỉnh tay sơ đồ (`MarkerEditor.tsx`): kéo, khóa, xoay, bỏ chi tiết, báo ngay khi thiếu chi tiết hoặc chồng lấn, giác lại phần chưa khóa.

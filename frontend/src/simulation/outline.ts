@@ -10,6 +10,7 @@ const EDGE_SAMPLES = 100;
 const DROP_WINDOW = 0.3;
 const LAST_CROTCH_SHARE = 0.84;
 const MIN_CROTCH_DROP = 0.08;
+const MAX_CROTCH_DROP = 0.5;
 const MIN_SOLIDITY = 0.78;
 
 export function lerp(from: number, to: number, share: number): number {
@@ -114,8 +115,13 @@ export function orientLeg(
     ...crotchDrop(option),
   }));
   candidates.sort((a, b) => b.drop - a.drop);
-  const [best] = candidates;
-  if (best.drop < outline.width * MIN_CROTCH_DROP) return null;
+  const visible = candidates.filter(
+    ({ drop }) => drop >= outline.width * MIN_CROTCH_DROP
+  );
+  if (visible.length === 0) return null;
+  const best =
+    visible.find(({ drop }) => drop <= outline.width * MAX_CROTCH_DROP) ??
+    visible[0];
   return { outline: best.option, crotchShare: best.position };
 }
 
