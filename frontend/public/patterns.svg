@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 150" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <path id="shirt" d="M-22-57Q0-34 22-57L44-46Q32-17 43-6L40 55H-40L-43-6Q-32-17-44-46Z"/>
+    <path id="sleeve" d="M-37-9Q-10-52 14-30L37-9L25 23H-24Z"/>
+  </defs>
+  <g stroke="#111" stroke-width="2.8">
+    <g transform="translate(90 76) rotate(-9)">
+      <use href="#shirt" fill="#ffb110"/>
+      <use href="#shirt" transform="scale(.85 .89)" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <path d="M0-24V27m-5-45 5-7 5 7M-5 23l5 7 5-7" stroke-width="2"/>
+    </g>
+    <g transform="translate(185 52) rotate(12)">
+      <use href="#sleeve" fill="#62aef0"/>
+      <use href="#sleeve" transform="scale(.8 .77)" stroke-width="1.5" stroke-dasharray="4 4"/>
+    </g>
+    <g transform="translate(188 106) rotate(-8)">
+      <path d="M-37-17H37V17H-37Z" fill="white"/>
+      <path d="M-31-11H31V11H-31Z" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <circle r="5" fill="#f64932" stroke-width="2"/>
+    </g>
+    <path d="M44 20 39 8M32 27 22 21M27 38H14m211 41 10-10m-4 18 12-4" stroke="#f64932" stroke-width="3.5"/>
+  </g>
+</svg>

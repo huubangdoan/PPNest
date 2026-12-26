@@ -1,0 +1,9 @@
+target/
+venv/
+__pycache__/
+bin1
+bin6
+nfp/
+out/
+race/raw/
+race/log.csv

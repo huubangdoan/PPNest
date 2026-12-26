@@ -2,7 +2,7 @@
 
 Bản Docker gộp giao diện PPNest, bộ xếp vải và Formcut vào một địa chỉ, có mật khẩu.
 
-Formcut trên bản host chỉ gồm luồng demo: tải ảnh, ra rập, so sánh với bộ dữ liệu, chỉnh số đo và mặc thử 3D. Các trang báo cáo cũ trong **Nâng cao** đã được tắt.
+Formcut trên bản host chỉ gồm luồng demo: tải ảnh, ra rập, so sánh với bộ dữ liệu, xem trang phục 3D bốn cỡ. Các trang báo cáo cũ trong **Nâng cao** đã được tắt.
 
 ## 1. Chạy bằng Docker
 
@@ -39,6 +39,7 @@ Dùng dịch vụ chạy được Docker, có từ 2 GB RAM và 2 CPU trở lên
 | `APP_USERNAME` | `ppnest` | Tên đăng nhập |
 | `PORT` | `8080` | Cổng của trang |
 | `MAX_NESTING_SECONDS` | `120` | Thời gian xếp vải tối đa cho mỗi tệp (giây) |
+| `SOLVER_THREADS` | toàn bộ số luồng CPU | Số luồng tính kế hoạch cắt |
 
 ## 4. Cần biết
 

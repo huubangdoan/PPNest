@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
-members = ["crates/nesting-core", "crates/nesting-cli"]
+members = ["crates/nesting-core", "crates/nesting-cli", "crates/cutplan"]
+exclude = ["vendor"]
 
 [profile.release]
 lto = "thin"

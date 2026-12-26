@@ -1,254 +1,382 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { CutPlanView } from "./components/CutPlanView";
 import { DashboardView } from "./components/DashboardView";
 import { DeskShell } from "./components/DeskShell";
 import { DigitizerView } from "./components/DigitizerView";
-import { NestingView } from "./components/NestingView";
-import { OrdersView } from "./components/OrdersView";
-import { FABRIC_TYPE_OPTIONS, MOCK_ORDERS } from "./data/mockData";
 import {
-  FabricType,
-  NestingInputJson,
-  NestingOutputJson,
-  OrderItem,
-  WorkspaceId,
-} from "./types/ppnest";
+  DeleteOrderDialog,
+  DeleteOrdersDialog,
+  EditableOrder,
+  EditOrderDialog,
+} from "./components/OrderDialogs";
+import { OrdersView } from "./components/OrdersView";
+import {
+  deleteCutOrders,
+  deleteOrder,
+  listCutOrders,
+  loadCutOrder,
+  loadOrderDetails,
+  OrderDetails,
+  restoreOrder,
+  saveCutOrder,
+  saveOrderDetails,
+} from "./data/cutApi";
+import {
+  buildOrders,
+  DbOutputEntry,
+  DbTreeEntry,
+} from "./data/orderRecords";
+import { describeRunSettings } from "./data/cutPlan";
+import { CutOrderEntry, CutOrderRunSummary } from "./types/cutting";
+import { OrderItem, WorkspaceId } from "./types/ppnest";
 
-export interface CompletedNestingRun {
-  fileName: string;
-  input: NestingInputJson;
-  output: NestingOutputJson;
-  fabricType: FabricType;
+interface DeletedOrder {
+  title: string;
+  restoreToken: string;
 }
 
-interface DbOutputApiItem {
-  fileName: string;
-  mtimeMs: number;
-  data: NestingOutputJson & { fileName?: string };
+const UNDO_VISIBLE_MS = 10000;
+
+async function loadDbItems<T>(command: string, url: string): Promise<T[]> {
+  if ("__TAURI_INTERNALS__" in window) {
+    return invoke<T[]>(command);
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  const payload = (await response.json()) as { items?: T[] };
+  return payload.items ?? [];
 }
 
-function formatTimestamp(ms: number): { timeStr: string; dateTimeStr: string } {
-  const d = new Date(ms);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const timeStr = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  const dateTimeStr = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${timeStr}`;
-  return { timeStr, dateTimeStr };
+let pendingOutputs: Promise<DbOutputEntry[]> | null = null;
+
+function loadOutputs() {
+  pendingOutputs ??= loadDbItems<DbOutputEntry>("list_db_outputs", "/api/db-outputs")
+    .finally(() => { pendingOutputs = null; });
+  return pendingOutputs;
 }
 
-function mapDbOutputToOrder(item: DbOutputApiItem): OrderItem {
-  const out = item.data;
-  const cleanName = item.fileName.replace(/\.json$/i, "");
-  const orderCode =
-    out.orderCode && out.orderCode !== "PPNEST"
-      ? out.orderCode
-      : cleanName.toUpperCase();
-  const fabricType: FabricType = out.fabricType || "one-way";
-  const fabricLabel =
-    FABRIC_TYPE_OPTIONS.find((f) => f.value === fabricType)?.label ?? fabricType;
-  const { timeStr, dateTimeStr } = formatTimestamp(item.mtimeMs || Date.now());
-  const pieceCount =
-    out.totalPiecesPlaced ??
-    (Array.isArray(out.placements) ? out.placements.length : 0);
+async function loadInto<T>(request: Promise<T>, store: (value: T) => void) {
+  try {
+    store(await request);
+  } catch (error) {
+    console.warn("Không đọc được đơn hàng", error);
+  }
+}
 
+function toEditable(order: OrderItem): EditableOrder {
   return {
-    id: orderCode,
-    title: item.fileName,
-    customer: "PPJ GROUP",
-    fabricType,
-    fabricWidthCm: out.fabricWidthCm || 150,
-    pieceCount,
-    utilizationPercent:
-      typeof out.utilizationPercent === "number" ? out.utilizationPercent : 0,
-    status: "completed",
-    updatedAt: dateTimeStr,
-    inputJson: {
-      orderCode,
-      L: 6000,
-      W: 1500,
-      pieces: [],
-    },
-    cachedOutput: out,
-    timeline: [
-      {
-        time: timeStr,
-        actor: "PPNest Solver",
-        action: `Đã lưu tại db/output/${item.fileName} (${out.utilizationPercent ?? 0}%) • ${fabricLabel}`,
-      },
-    ],
+    id: order.id,
+    kind: order.cutting ? "cut" : "files",
+    title: order.title,
+    customer: order.customer,
+    order: order.cutting?.order ?? null,
   };
 }
 
 export function App() {
   const [activeWorkspace, setActiveWorkspace] =
     useState<WorkspaceId>("dashboard");
-  const [orders, setOrders] = useState<OrderItem[]>(MOCK_ORDERS);
+  const [loading, setLoading] = useState(true);
+  const [syncFailed, setSyncFailed] = useState(false);
+  const [treeEntries, setTreeEntries] = useState<DbTreeEntry[]>([]);
+  const [outputEntries, setOutputEntries] = useState<DbOutputEntry[]>([]);
+  const [cutOrders, setCutOrders] = useState<CutOrderEntry[]>([]);
+  const [orderDetails, setOrderDetails] = useState<
+    Record<string, OrderDetails>
+  >({});
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-  const [nestingSeedInput, setNestingSeedInput] =
-    useState<NestingInputJson | null>(null);
-  const [nestingSeedFabric, setNestingSeedFabric] =
-    useState<FabricType | null>(null);
+  const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
+  const [activeCutOrderId, setActiveCutOrderId] = useState<string | null>(null);
+  const [activeCutRunId, setActiveCutRunId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<EditableOrder | null>(null);
+  const [deleting, setDeleting] = useState<OrderItem | null>(null);
+  const [deletingBatch, setDeletingBatch] = useState<{
+    ids: string[];
+    label: string;
+  } | null>(null);
+  const [deletingRun, setDeletingRun] = useState<{
+    order: OrderItem;
+    run: CutOrderRunSummary;
+    label: string;
+  } | null>(null);
+  const [deletedOrder, setDeletedOrder] = useState<DeletedOrder | null>(null);
+  const [restoreError, setRestoreError] = useState<string | null>(null);
 
-  const syncOrdersFromDbOutput = useCallback(async () => {
-    try {
-      let dbItems: DbOutputApiItem[] = [];
-      if ("__TAURI_INTERNALS__" in window) {
-        dbItems = await invoke<DbOutputApiItem[]>("list_db_outputs");
-      } else {
-        const resp = await fetch("/api/db-outputs");
-        if (!resp.ok) return;
-        const payload = (await resp.json()) as { items?: DbOutputApiItem[] };
-        dbItems = payload.items ?? [];
-      }
+  const orders = useMemo(
+    () =>
+      buildOrders(
+        treeEntries,
+        outputEntries,
+        [],
+        cutOrders,
+        orderDetails
+      ),
+    [treeEntries, outputEntries, cutOrders, orderDetails]
+  );
 
-      if (dbItems.length === 0) return;
+  const syncCutOrders = useCallback(
+    () => loadInto(listCutOrders(), setCutOrders),
+    []
+  );
 
-      const dbOrders = dbItems.map(mapDbOutputToOrder);
-      setOrders((prev) => {
-        const merged = dbOrders.map((dbOrder) => {
-          const known = prev.find((order) => order.id === dbOrder.id);
-          return known
-            ? {
-                ...dbOrder,
-                title: known.title,
-                customer: known.customer,
-                inputJson: known.inputJson,
-              }
-            : dbOrder;
-        });
-        for (const existing of prev) {
-          const dup = merged.some(
-            (m) => m.id === existing.id || m.title === existing.title
-          );
-          if (!dup) {
-            merged.push(existing);
-          }
-        }
-        return merged;
-      });
-    } catch {
-    }
+  const syncOrders = useCallback(async () => {
+    const [tree, outputs, details, cutting] = await Promise.allSettled([
+      loadDbItems<DbTreeEntry>("list_db_tree", "/api/db-tree"),
+      loadOutputs(),
+      loadOrderDetails(),
+      listCutOrders(),
+    ]);
+    setLoading(false);
+    setSyncFailed([tree, outputs, details, cutting].some(item => item.status === "rejected"));
+    if (tree.status === "fulfilled") setTreeEntries(tree.value);
+    if (outputs.status === "fulfilled") setOutputEntries(outputs.value);
+    if (details.status === "fulfilled") setOrderDetails(details.value);
+    if (cutting.status === "fulfilled") setCutOrders(cutting.value);
   }, []);
 
   useEffect(() => {
-    void syncOrdersFromDbOutput();
-  }, [syncOrdersFromDbOutput]);
+    if (activeWorkspace === "orders" || activeWorkspace === "dashboard") {
+      void syncOrders();
+    } else if (activeWorkspace === "cutting") {
+      void syncCutOrders();
+    }
+  }, [activeWorkspace, syncCutOrders, syncOrders]);
 
   useEffect(() => {
-    if (activeWorkspace === "orders" || activeWorkspace === "dashboard") {
-      void syncOrdersFromDbOutput();
-    }
-  }, [activeWorkspace, syncOrdersFromDbOutput]);
+    if (!deletedOrder) return;
+    const timer = setTimeout(() => setDeletedOrder(null), UNDO_VISIBLE_MS);
+    return () => clearTimeout(timer);
+  }, [deletedOrder]);
 
-  const handleOpenOrder = (orderId: string) => {
+  const handleOpenOrder = (orderId: string, runId: string | null = null) => {
+    if (cutOrders.some((order) => order.id === orderId)) {
+      setActiveCutOrderId(orderId);
+      setActiveCutRunId(runId);
+      setActiveWorkspace("cutting");
+      return;
+    }
     setSelectedOrderId(orderId);
+    setSelectedFileName(null);
     setActiveWorkspace("orders");
   };
 
-  const handleOpenInNesting = (
-    input: NestingInputJson,
-    fabricType: FabricType
-  ) => {
-    setNestingSeedInput({ ...input });
-    setNestingSeedFabric(fabricType);
-    setActiveWorkspace("nesting");
+  const saveEditedOrder = async (edited: EditableOrder) => {
+    const { id, kind, title, customer, order } = edited;
+    if (kind === "files") {
+      await saveOrderDetails(id, { title, customer });
+    } else {
+      const { data } = await loadCutOrder(id);
+      const sameQuantities = Object.entries(data.order).every(
+        ([size, count]) => order?.[size] === count
+      );
+      const changes = sameQuantities
+        ? {}
+        : {
+            data: { ...data, order: order ?? data.order },
+            result: null,
+            resultHistory: [],
+            markerResult: null,
+          };
+      await saveCutOrder({ id, title, customer, ...changes });
+    }
+    await syncOrders();
+    setEditing(null);
   };
 
-  const handleNestingCompleted = (runs: CompletedNestingRun[]) => {
-    if (runs.length === 0) return;
-    const { timeStr, dateTimeStr } = formatTimestamp(Date.now());
+  const confirmDelete = async (order: OrderItem) => {
+    const restoreToken = await deleteOrder(
+      order.id,
+      order.cutting ? "cut" : "files"
+    );
+    setSelectedOrderId((id) => (id === order.id ? null : id));
+    setActiveCutOrderId((id) => (id === order.id ? null : id));
+    setRestoreError(null);
+    setDeletedOrder({ title: order.title, restoreToken });
+    await syncOrders();
+    setDeleting(null);
+  };
 
-    setOrders((prev) => {
-      const next = [...prev];
-      for (const run of runs) {
-        const cleanName = run.fileName.replace(/\.json$/i, "");
-        const orderCode =
-          run.input.orderCode && run.input.orderCode !== "PPNEST"
-            ? run.input.orderCode
-            : cleanName.toUpperCase();
-        const fabricLabel =
-          FABRIC_TYPE_OPTIONS.find((f) => f.value === run.fabricType)?.label ??
-          run.fabricType;
-        const idx = next.findIndex(
-          (o) => o.id === orderCode || o.title === run.fileName
-        );
-        const timelineEntry = {
-          time: timeStr,
-          actor: "PPNest Solver",
-          action: `Hoàn tất xếp ${run.output.totalPiecesPlaced} mảnh (${run.output.utilizationPercent}%) • ${fabricLabel} • ${(run.output.executionTimeMs / 1000).toFixed(2)}s`,
-        };
+  const confirmDeleteBatch = async (ids: string[], label: string) => {
+    const restoreToken = await deleteCutOrders(ids);
+    setActiveCutOrderId((id) => (id && ids.includes(id) ? null : id));
+    setActiveCutRunId(null);
+    setRestoreError(null);
+    setDeletedOrder({ title: label, restoreToken });
+    await syncOrders();
+    setDeletingBatch(null);
+  };
 
-        if (idx >= 0) {
-          next[idx] = {
-            ...next[idx],
-            fabricType: run.fabricType,
-            fabricWidthCm: 150,
-            pieceCount: run.output.totalPiecesPlaced,
-            utilizationPercent: run.output.utilizationPercent,
-            status: "completed",
-            updatedAt: dateTimeStr,
-            inputJson: run.input,
-            cachedOutput: run.output,
-            timeline: [timelineEntry, ...next[idx].timeline],
-          };
-        } else {
-          next.unshift({
-            id: orderCode,
-            title: run.fileName,
-            customer: "PPJ GROUP",
-            fabricType: run.fabricType,
-            fabricWidthCm: 150,
-            pieceCount: run.output.totalPiecesPlaced,
-            utilizationPercent: run.output.utilizationPercent,
-            status: "completed",
-            updatedAt: dateTimeStr,
-            inputJson: run.input,
-            cachedOutput: run.output,
-            timeline: [timelineEntry],
-          });
-        }
-      }
-      return next;
+  const confirmDeleteRun = async (
+    targetOrder: OrderItem,
+    run: CutOrderRunSummary
+  ) => {
+    const loaded = await loadCutOrder(targetOrder.id);
+    const history =
+      Array.isArray(loaded.resultHistory) && loaded.resultHistory.length > 0
+        ? loaded.resultHistory
+        : loaded.result?.summary
+          ? [{ ...loaded.result, runId: loaded.result.runId ?? "latest" }]
+          : [];
+    const remaining = history.filter((item) => item.runId !== run.runId);
+    const newest =
+      remaining.length > 0
+        ? [...remaining].sort(
+            (a, b) => (b.completedAtMs ?? 0) - (a.completedAtMs ?? 0)
+          )[0]
+        : null;
+    await saveCutOrder({
+      id: targetOrder.id,
+      result: newest,
+      resultHistory: remaining,
     });
+    if (activeCutRunId === run.runId) setActiveCutRunId(null);
+    await syncOrders();
+    setDeletingRun(null);
+  };
+
+  const undoDelete = async () => {
+    if (!deletedOrder) return;
+    try {
+      await restoreOrder(deletedOrder.restoreToken);
+      setDeletedOrder(null);
+      await syncOrders();
+    } catch (error) {
+      setRestoreError(error instanceof Error ? error.message : String(error));
+    }
+  };
+
+  const withOrder = (action: (order: OrderItem) => void) => (id: string) => {
+    const order = orders.find((known) => known.id === id);
+    if (order) action(order);
   };
 
   return (
-    <DeskShell
-      activeWorkspace={activeWorkspace}
-      onSelectWorkspace={(ws) => {
-        if (ws !== "orders") {
-          setSelectedOrderId(null);
-        }
-        setActiveWorkspace(ws);
-      }}
-      orders={orders}
-      onOpenOrder={handleOpenOrder}
-      pages={{
-        dashboard: (
-          <DashboardView
-            orders={orders}
-            onNavigate={setActiveWorkspace}
-            onOpenOrder={handleOpenOrder}
-            onOpenInNesting={handleOpenInNesting}
+    <>
+      <DeskShell
+        activeWorkspace={activeWorkspace}
+        onSelectWorkspace={(workspace) => {
+          if (workspace !== "orders") {
+            setSelectedOrderId(null);
+          }
+          setActiveWorkspace(workspace);
+        }}
+        orders={orders}
+        onOpenOrder={handleOpenOrder}
+        pages={{
+          dashboard: (
+            <DashboardView
+              orders={orders}
+              loading={loading}
+              onNavigate={setActiveWorkspace}
+              onOpenOrder={handleOpenOrder}
+            />
+          ),
+          cutting: (
+            <CutPlanView
+              orders={cutOrders}
+              activeOrderId={activeCutOrderId}
+              activeRunId={activeCutRunId}
+              onSelectOrder={(orderId) => {
+                setActiveCutOrderId(orderId);
+                setActiveCutRunId(null);
+              }}
+              onSelectRun={setActiveCutRunId}
+              onOrdersChanged={syncCutOrders}
+              onDeleteOrder={withOrder(setDeleting)}
+              onDeleteOrders={(ids, label) => setDeletingBatch({ ids, label })}
+            />
+          ),
+          orders: (
+            <OrdersView
+              orders={orders}
+              selectedOrderId={selectedOrderId}
+              selectedFileName={selectedFileName}
+              onSelectOrder={(orderId) => {
+                if (orderId) handleOpenOrder(orderId);
+                else setSelectedOrderId(null);
+              }}
+              onOpenRun={(orderId, runId) => handleOpenOrder(orderId, runId)}
+              onSelectFile={setSelectedFileName}
+              onEditOrder={(order) => setEditing(toEditable(order))}
+              onDeleteOrder={setDeleting}
+              onDeleteRun={(order, run) =>
+                setDeletingRun({
+                  order,
+                  run,
+                  label: `kết quả ${order.title} (${describeRunSettings(run.settings).join(", ")})`,
+                })
+              }
+            />
+          ),
+          digitizer: <DigitizerView />,
+        }}
+      />
+      {syncFailed && activeWorkspace === "dashboard" && (
+        <div role="alert" className="fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-3 panel p-3">
+          Một phần dữ liệu chưa tải được.
+          <button type="button" className="pill pill-ghost" onClick={() => void syncOrders()}>Thử lại</button>
+        </div>
+      )}
+      {editing && (
+        <EditOrderDialog
+          target={editing}
+          onSave={saveEditedOrder}
+          onClose={() => setEditing(null)}
+        />
+      )}
+      {deleting && (
+        <DeleteOrderDialog
+          target={toEditable(deleting)}
+          fileCount={deleting.files.length}
+          onConfirm={() => confirmDelete(deleting)}
+          onClose={() => setDeleting(null)}
+        />
+      )}
+      {deletingBatch && (
+        <DeleteOrdersDialog
+          label={deletingBatch.label}
+          count={deletingBatch.ids.length}
+          onConfirm={() =>
+            confirmDeleteBatch(deletingBatch.ids, deletingBatch.label)
+          }
+          onClose={() => setDeletingBatch(null)}
+        />
+      )}
+      {deletingRun && (
+        <DeleteOrdersDialog
+          label={deletingRun.label}
+          count={1}
+          onConfirm={() =>
+            confirmDeleteRun(deletingRun.order, deletingRun.run)
+          }
+          onClose={() => setDeletingRun(null)}
+        />
+      )}
+      {deletedOrder && (
+        <div
+          role="status"
+          className="relative overflow-hidden fixed inset-x-4 bottom-20 z-40 mx-auto flex w-fit max-w-full items-center gap-4 rounded-full bg-[var(--bg-dark-card)] py-1.5 pl-5 pr-2 text-white md:bottom-6"
+        >
+          <span className="min-w-0 break-words">
+            {restoreError ?? `Đã xóa đơn ${deletedOrder.title}`}
+          </span>
+          <button
+            type="button"
+            onClick={() => void undoDelete()}
+            className="pill shrink-0 underline"
+          >
+            Hoàn tác
+          </button>
+          <span
+            key={deletedOrder.restoreToken}
+            aria-hidden="true"
+            style={{ animation: `toast-drain ${UNDO_VISIBLE_MS}ms linear forwards` }}
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-white/75"
           />
-        ),
-        nesting: (
-          <NestingView
-            initialInput={nestingSeedInput}
-            initialFabricType={nestingSeedFabric}
-            onNestingCompleted={handleNestingCompleted}
-          />
-        ),
-        orders: (
-          <OrdersView
-            orders={orders}
-            selectedOrderId={selectedOrderId}
-            onSelectOrder={setSelectedOrderId}
-            onOpenInNesting={handleOpenInNesting}
-          />
-        ),
-        digitizer: <DigitizerView />,
-      }}
-    />
+        </div>
+      )}
+    </>
   );
 }
 

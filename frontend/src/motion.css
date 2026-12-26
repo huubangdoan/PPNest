@@ -1,0 +1,80 @@
+:root {
+  --ease-drawer: cubic-bezier(.32, .72, 0, 1);
+  --ease-out-strong: cubic-bezier(.23, 1, .32, 1);
+  --ease-spring: cubic-bezier(.2, 1.16, .34, 1);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px) }
+}
+
+@keyframes unfold {
+  from { opacity: 0; transform: translateY(-14vh) scale(.92, .6) }
+}
+
+@keyframes fade {
+  from { opacity: 0 }
+}
+
+.pill, .plan-card {
+  transition: transform .28s var(--ease-spring), background-color .2s, color .2s, border-color .2s, opacity .2s
+}
+
+:is(.pill, .plan-card):active:not(:disabled) {
+  transform: scale(.97);
+  transition-duration: .08s
+}
+
+.search-dialog[open] {
+  transform-origin: top;
+  animation: unfold .38s var(--ease-drawer)
+}
+
+.search-dialog[open]::backdrop, .marker-preview[open]::backdrop {
+  animation: fade .25s ease-out
+}
+
+.marker-preview[open] {
+  animation: rise .36s var(--ease-drawer)
+}
+
+.cut-results > * {
+  animation: rise .45s var(--ease-out-strong) backwards
+}
+
+.cut-results > :nth-child(2) {
+  animation-delay: .07s
+}
+
+.cut-results > .tab-panel {
+  animation: none
+}
+
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows .4s var(--ease-drawer), opacity .25s, visibility .4s, margin-top .4s var(--ease-drawer)
+}
+
+.fold > div {
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 4px;
+  margin: 0 -4px
+}
+
+.fold[data-open=false] {
+  margin-top: -16px
+}
+
+.fold[data-open=true] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible
+}
+
+.plan-highlight {
+  transition: transform .42s var(--ease-spring), width .42s var(--ease-drawer), height .42s var(--ease-drawer)
+}

@@ -8,7 +8,9 @@
 
 - **Frontend**: React 19, TypeScript, Vite 6, Tailwind CSS v4, Lucide React
 - **Desktop Wrapper**: Tauri v2 (Rust)
-- **Backend Nesting Solver**: Rust (`nesting-core`, `nesting-cli`)
+- **Backend Nesting Solver**: Rust (`nesting-core`, `cutplan`, `nesting-cli`)
+- **Mã nguồn mở trong bộ giải**: [Sparrow](https://github.com/JeroenGar/sparrow) (MIT, bản có chỉnh nhỏ ở `backend/rust/vendor/sparrow`) và `jagua-rs`
+- **Chuyển động giao diện**: đường cong từ [Continuity Craft](https://github.com/WoYun520/continuity-craft) (phần `open-source/`, MIT)
 - **Validator & Kiểm thử**: Python 3 (`nesting/validator.py`, `numpy`, `pytest`)
 - **CI/CD**: GitHub Actions (tự động cập nhật danh sách thành viên đóng góp vào `README.md` khi commit)
 
@@ -35,10 +37,11 @@ PPNest/
 │   │   ├── __init__.py
 │   │   ├── instance.py
 │   │   └── validator.py
-│   ├── rust/                         # Rust workspace (nesting-core, nesting-cli)
+│   ├── rust/                         # Rust workspace (nesting-core, cutplan, nesting-cli)
 │   │   ├── Cargo.toml
 │   │   ├── Cargo.lock
 │   │   ├── crates/
+│   │   ├── vendor/sparrow/           # Thư viện mã nguồn mở Sparrow, kèm giấy phép
 │   │   └── target/release/           # Chứa binary nesting-cli.exe
 │   └── requirements.txt
 ├── db/                               # Thư mục dữ liệu mẫu mặc định cho Cây thư mục
@@ -49,13 +52,18 @@ PPNest/
 │   │   └── ppj-logo.png              # Logo thương hiệu PPJ GROUP
 │   ├── src/
 │   │   ├── components/
+│   │   │   ├── CutPlanView.tsx       # Kế hoạch cắt theo đơn hàng
 │   │   │   ├── DashboardView.tsx
 │   │   │   ├── DeskShell.tsx         # Khung ERPNext Desk, Awesomebar, Sidebar, Sáng/Tối
 │   │   │   ├── DigitizerView.tsx
+│   │   │   ├── GarmentSimulation.tsx # Mô phỏng 3D các cỡ từ bộ rập
 │   │   │   ├── NestingView.tsx       # Cây thư mục BOM, cấu hình & xem khổ vải 6000x1500
 │   │   │   └── OrdersView.tsx
 │   │   ├── data/
-│   │   │   └── mockData.ts
+│   │   │   ├── cutPlan.ts            # Chỉ tiêu và kiểm tra kế hoạch cắt
+│   │   │   ├── setSuggestion.ts      # Đề xuất số bộ theo chiều dài bàn cắt
+│   │   │   └── fabricNesting.ts
+│   │   ├── simulation/               # Ráp rập và mô phỏng vải trên trình duyệt
 │   │   ├── types/
 │   │   │   └── ppnest.ts
 │   │   ├── App.tsx
@@ -104,6 +112,11 @@ npm run tauri dev
   ```powershell
   cd backend/rust
   cargo build --release -p nesting-cli
+  ```
+  Kế hoạch cắt cần bản mới biên dịch từ mã nguồn này; tệp `nesting-cli.exe` có sẵn trong repo là bản cũ. Cần Rust bản ổn định mới nhất và CPU có AVX2.
+- Biên dịch bộ giải giac90 cho kế hoạch cả đơn (Linux, cần Python có `numpy`, `scipy`, `shapely` trong `backend/requirements.txt`; web dùng `backend/.venv`, biến `SOLVER_PYTHON`, rồi mới tới Python của Formcut). Thiếu `shapely` thì đơn có khoảng hở dùng bộ giải cũ:
+  ```sh
+  sh backend/rust/vendor/giac90/cc90/build.sh
   ```
 - Kiểm tra tính hợp lệ kết quả bằng Python validator:
   ```powershell

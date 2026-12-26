@@ -1,0 +1,12 @@
+[package]
+name = "travel"
+edition = "2024"
+version = "0.1.0"
+
+[dependencies]
+i_overlay = {version="4.5.2",default-features=false}
+i_float = "1.16.0"
+serde_json = "1"
+rand = "0.8"
+[profile.release]
+codegen-units = 1

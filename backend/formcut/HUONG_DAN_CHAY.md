@@ -60,7 +60,7 @@ Trên Windows, làm theo [HUONG_DAN_WINDOWS.md](HUONG_DAN_WINDOWS.md). Các lệ
 1. Tải ảnh mặt trước, một trang phục trên nền trơn.
 2. Bấm **Dự đoán các mảnh rập**. Nếu nhận sai loại, chọn lại ở **Loại trang phục** rồi bấm **Dựng lại rập**.
 3. Xem các mảnh rập và mục **Rập tương tự trong bộ dữ liệu**.
-4. Chọn số đo, rồi mở **Thử đồ 3D**.
+4. Bấm **Tạo mô phỏng 3D** để xem bốn cỡ S, M, L, XL.
 
 ## 4. So sánh với bộ dữ liệu
 
@@ -71,9 +71,9 @@ Trên Windows, làm theo [HUONG_DAN_WINDOWS.md](HUONG_DAN_WINDOWS.md). Các lệ
 - Rập tìm được chỉ để tham khảo, không thay rập của bạn.
 - Dữ liệu xếp vải AABMT không dùng ở đây. Các mảnh không ghi tên bộ phận, và khi thử với một áo không tay, mảnh gần nhất lại là nửa tay áo.
 
-## 5. Giới hạn của phần thử đồ
+## 5. Giới hạn của phần 3D
 
-- Người mẫu luôn có cánh tay. Áo có tay hay không phụ thuộc vào rập.
+- Màn hình chỉ hiện trang phục, không hiện người mẫu. Cỡ S, L, XL ước tính theo tỉ lệ từ cỡ M.
 - Ảnh không cho biết kích thước thật. Với áo không tay, vai rập được giới hạn ở 18 cm mỗi bên tính từ giữa cổ, vì vai rộng hơn sẽ rủ xuống bắp tay. Giá trị nằm ở `SLEEVELESS_SHOULDER_CM` trong `backend/formcut/tee/studio/outline11.py`.
 - Rập từ ảnh chỉ có thân và tay. Nơ, nút và cổ áo không được dựng.
 - Kết quả là mô phỏng. Hãy đo và may thử trước khi cắt.

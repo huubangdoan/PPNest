@@ -1,176 +1,210 @@
-import { useState } from "react";
-import {
-  averageUtilization,
-  fabricLabelOf,
-  newestFirst,
-  ORDER_STATUS_LABELS,
-} from "../data/orderInsights";
-import {
-  FabricType,
-  NestingInputJson,
-  OrderItem,
-  OrderStatus,
-  WorkspaceId,
-} from "../types/ppnest";
+import { useMemo, useRef, useState } from "react";
+import { ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
+import { formatNumber } from "../data/cutPlan";
+import { buildDashboardAnalytics, DashboardAnalytics, formatDateTime, formatPercent, ORDER_STATUSES, ORDER_STATUS_LABELS } from "../data/orderInsights";
+import { OrderItem, OrderStatus, WorkspaceId } from "../types/ppnest";
+import { EfficiencyDotPlot } from "./EfficiencyDotPlot";
+import { OrderRow } from "./OrderRow";
+import { EfficiencyChart, ProgressChart } from "./WorkshopCharts";
 
 interface DashboardViewProps {
   orders: OrderItem[];
   onNavigate: (workspace: WorkspaceId) => void;
   onOpenOrder: (orderId: string) => void;
-  onOpenInNesting: (input: NestingInputJson, fabricType: FabricType) => void;
+  loading: boolean;
 }
 
-const WORK_SEQUENCE: OrderStatus[] = ["pending", "processing", "completed"];
-const VISIBLE_ORDER_LIMIT = 6;
-
-const STATUS_CARD_CLASSES: Record<OrderStatus, string> = {
-  pending: "bg-[var(--status-pending-bg)]",
-  processing: "bg-[var(--stat-sky)]",
-  completed: "bg-[var(--status-completed-bg)]",
-};
-
-export function DashboardView({
-  orders,
-  onNavigate,
-  onOpenOrder,
-  onOpenInNesting,
-}: DashboardViewProps) {
-  const [statusFilter, setStatusFilter] = useState<OrderStatus | null>(null);
-
-  const ordersInWorkSequence = WORK_SEQUENCE.flatMap((status) =>
-    newestFirst(orders.filter((order) => order.status === status))
-  );
-  const matchingOrders = ordersInWorkSequence.filter(
-    (order) => statusFilter === null || order.status === statusFilter
-  );
-  const unfinishedCount = orders.filter(
-    (order) => order.status !== "completed"
-  ).length;
-  const averagePercent = averageUtilization(orders);
+function WorkshopMetrics({ analytics }: {analytics: DashboardAnalytics}) {
+  const { counts, averageUtilization, totalFabricMeters, totalWasteMeters, wasteRatePercent, rankedEfficiency, totalMarkersOrFiles } = analytics;
+  const metrics = [
+    { kind: "orders", title: "Tổng đơn hàng", value: counts.total, unit: "", detail: `${counts.completed} đơn hoàn thành` },
+    {
+      kind: "efficiency",
+      title: "Hiệu suất trung bình",
+      value: formatPercent(averageUtilization),
+      unit: "",
+      detail:
+        analytics.distinctFileCount > 0 &&
+        analytics.distinctFileCount < analytics.totalCompletedRuns
+          ? `${analytics.distinctFileCount} tệp (${analytics.totalCompletedRuns} kết quả)`
+          : `${rankedEfficiency.length} đơn có kết quả`,
+    },
+    { kind: "fabric", title: "Vải sử dụng", value: formatNumber(totalFabricMeters, 1), unit: "m", detail: `${formatNumber(totalMarkersOrFiles)} sơ đồ đã xếp` },
+    { kind: "waste", title: "Vải thừa", value: formatNumber(totalWasteMeters, 1), unit: "m", detail: wasteRatePercent === null ? "Chưa có kết quả" : `${formatPercent(wasteRatePercent)} tổng lượng vải` },
+  ] as const;
 
   return (
-    <div className="p-4 sm:p-8 max-w-4xl mx-auto space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl sm:text-2xl font-semibold">
-          {unfinishedCount > 0
-            ? `Có ${unfinishedCount} đơn cần xếp vải`
-            : "Đã xếp vải xong tất cả đơn"}
-        </h1>
-        <button
-          type="button"
-          onClick={() => onNavigate("nesting")}
-          className="min-h-11 px-4 rounded-xl bg-[var(--bg-elevated)] text-sm font-medium hover:opacity-80 cursor-pointer"
-        >
-          Xếp vải từ tệp có sẵn
-        </button>
+    <section aria-label="Chỉ số tổng quan" className="workshop-metrics">
+      {metrics.map(({kind,title,value,unit,detail}) => (
+        <article className="panel metric" key={kind}>
+          <h2>{title}</h2>
+          <div><strong>{value}</strong>{unit && <span> {unit}</span>}</div>
+          <p>{detail}</p>
+        </article>
+      ))}
+    </section>
+  );
+}
+
+function ActivityCalendar({ orders, analytics, onOpenOrder, onNavigate }: Omit<DashboardViewProps, "loading"> & { analytics: DashboardAnalytics }) {
+  const today = new Date();
+  const [month, setMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
+  const [selected, setSelected] = useState<number | null>(null);
+  const year = month.getFullYear();
+  const index = month.getMonth();
+  const days = new Date(year, index + 1, 0).getDate();
+  const entries = orders.map(order => ({
+    order,
+    time: analytics.summaries.get(order.id)?.updatedAtMs ?? 0,
+  })).filter(entry => entry.time).sort((a,b) => b.time - a.time);
+  const daily = entries.filter(({time}) => {
+    const date = new Date(time);
+    return date.getFullYear() === year && date.getMonth() === index;
+  });
+  const activeDays = new Set(daily.map(({time}) => new Date(time).getDate()));
+  const activity = selected ? daily.filter(({time}) => new Date(time).getDate() === selected) : entries.slice(0,5);
+  function move(offset: number) {
+    setMonth(new Date(year, index + offset, 1));
+    setSelected(null);
+  }
+  return (
+    <aside className="activity-side">
+      <h2>Lịch cập nhật</h2>
+      <div className="month-bar">
+        <strong aria-live="polite">Tháng {index + 1}, {year}</strong>
+        <button type="button" aria-label="Tháng trước" onClick={() => move(-1)}><ChevronLeft size={16}/></button>
+        <button type="button" aria-label="Tháng sau" onClick={() => move(1)}><ChevronRight size={16}/></button>
       </div>
-
-      <section aria-label="Lọc đơn theo trạng thái" className="grid grid-cols-3 gap-3 sm:gap-4">
-        {WORK_SEQUENCE.map((status) => {
-          const active = statusFilter === status;
-          return (
-            <button
-              key={status}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setStatusFilter(active ? null : status)}
-              className={`rounded-2xl p-4 sm:p-5 text-left cursor-pointer hover:opacity-85 ${STATUS_CARD_CLASSES[status]} ${
-                active ? "ring-2 ring-[var(--text-primary)]" : ""
-              }`}
-            >
-              <span className="block text-3xl font-semibold tabular-nums">
-                {orders.filter((order) => order.status === status).length}
-              </span>
-              <span className="mt-1 block text-sm">
-                {ORDER_STATUS_LABELS[status]}
-              </span>
-            </button>
-          );
+      <div className="day-grid">
+        {["T2","T3","T4","T5","T6","T7","CN"].map(day => <span key={day}>{day}</span>)}
+        {Array.from({length:days}, (_,i) => {
+          const day = i + 1;
+          const current = today.toDateString() === new Date(year,index,day).toDateString();
+          return <button key={day} type="button" style={i ? undefined : {gridColumnStart: (month.getDay()+6)%7+1}}
+            aria-pressed={day === selected} aria-current={current ? "date" : undefined}
+            aria-label={`Ngày ${day}/${index+1}/${year}${activeDays.has(day) ? ", có cập nhật" : ""}`}
+            data-activity={activeDays.has(day)} onClick={() => setSelected(day === selected ? null : day)}>{day}</button>;
         })}
-      </section>
+      </div>
+      <header>
+        <h2>{selected ? `Ngày ${selected}/${index+1}` : "Hoạt động"}</h2>
+        <button type="button" onClick={() => selected ? setSelected(null) : onNavigate("orders")}>{selected ? "Bỏ lọc" : "Xem tất cả"}</button>
+      </header>
+      {!activity.length && <p className="text-sm text-[var(--text-secondary)]">Chưa có đơn cập nhật.</p>}
+      {activity.map(({order,time}) => (
+        <button type="button" className="activity-entry" key={order.id} onClick={() => onOpenOrder(order.id)}>
+          <span aria-hidden="true">{order.title.match(/\d{2}$/)?.[0] ?? order.title.slice(0,2).toUpperCase()}</span>
+          <span className="min-w-0"><strong className="block truncate">{order.title}</strong><small>{formatDateTime(time)}</small></span>
+        </button>
+      ))}
+    </aside>
+  );
+}
 
-      <section>
-        <div className="mb-3 flex min-h-11 items-center justify-between gap-3">
-          <h2 className="text-base font-semibold">
-            {statusFilter === null
-              ? "Đơn hàng"
-              : `Đơn ${ORDER_STATUS_LABELS[statusFilter].toLowerCase()}`}
-          </h2>
-          {statusFilter !== null && (
-            <button
-              type="button"
-              onClick={() => setStatusFilter(null)}
-              className="min-h-11 px-2 text-sm text-[var(--accent)] hover:underline cursor-pointer"
-            >
-              Bỏ lọc
-            </button>
-          )}
-        </div>
-        <ul className="panel divide-y divide-[var(--border-subtle)]">
-          {matchingOrders.slice(0, VISIBLE_ORDER_LIMIT).map((order) => {
-            const completed = order.status === "completed";
-            return (
-              <li
-                key={order.id}
-                className="flex items-center justify-between gap-3 p-4 sm:px-5"
-              >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className="min-w-0 break-words text-sm font-medium">
-                      {order.title}
-                    </span>
-                    <span className={`status-badge ${order.status}`}>
-                      {ORDER_STATUS_LABELS[order.status]}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                    {order.customer}, {fabricLabelOf(order.fabricType).toLowerCase()}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    completed
-                      ? onOpenOrder(order.id)
-                      : onOpenInNesting(order.inputJson, order.fabricType)
-                  }
-                  className={`min-h-11 w-28 shrink-0 rounded-xl text-sm font-medium cursor-pointer hover:opacity-85 ${
-                    completed
-                      ? "bg-[var(--bg-elevated)]"
-                      : "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]"
-                  }`}
-                >
-                  {completed ? "Xem sơ đồ" : "Xếp vải"}
+export function DashboardView({ orders, onNavigate, onOpenOrder, loading }: DashboardViewProps) {
+  const [filter, setFilter] = useState<OrderStatus | "">("");
+  const [query, setQuery] = useState("");
+  const orderList = useRef<HTMLElement>(null);
+  const analytics = useMemo(() => buildDashboardAnalytics(orders), [orders]);
+  const {summaries, counts, rankedEfficiency, averageUtilization, insights} = analytics;
+  const matching = useMemo(() => {
+    const keyword = query.trim().toLowerCase();
+    return orders.filter(order =>
+      (!filter || summaries.get(order.id)?.status === filter) &&
+      [order.title, order.customer, order.id].some(value => value.toLowerCase().includes(keyword))
+    ).sort((a,b) => (summaries.get(b.id)?.updatedAtMs ?? 0) - (summaries.get(a.id)?.updatedAtMs ?? 0));
+  }, [orders, summaries, filter, query]);
+
+  function showOrders(status: OrderStatus | "") {
+    setFilter(status);
+    setQuery("");
+    orderList.current?.focus({preventScroll: true});
+    orderList.current?.scrollIntoView({block: "start", inline: "nearest"});
+  }
+
+  return (
+    <div className="notion-container dashboard">
+      <header className="dashboard-heading">
+        <h1 className="workspace-heading">Tổng quan xưởng cắt</h1>
+        <span className="work-date"><CalendarDays size={17} />
+          {new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" })}
+        </span>
+        <button type="button" className="pill pill-primary" onClick={() => onNavigate("cutting")}>
+          <Plus size={19} /> Lập kế hoạch cắt
+        </button>
+      </header>
+
+      {loading ? <div className="dashboard-loading animate-pulse" role="status" aria-label="Đang tải dữ liệu xưởng">
+        <div className="workshop-metrics">{[1,2,3,4].map(i => <div key={i} className="panel h-32"/>)}</div>
+        <div className="panel h-80 mt-5"/>
+      </div> : <>
+        <div className="overview-grid">
+          <div className="overview-main">
+            <section className="workshop-banner">
+              <div>
+                <p>PPNest · Xưởng cắt</p>
+                <h2>{counts.pending ? `${counts.pending} đơn đang chờ xếp` : "Không có đơn chờ xếp"}</h2>
+                <button type="button" onClick={() => showOrders(counts.pending ? "pending" : "")}>
+                  {counts.pending ? "Xem đơn chờ xếp" : "Xem danh sách đơn"} <ArrowRight size={16} />
                 </button>
-              </li>
-            );
-          })}
-          {matchingOrders.length === 0 && (
-            <li className="p-8 text-center text-sm text-[var(--text-secondary)]">
-              Không có đơn nào.
-            </li>
-          )}
-        </ul>
-        {matchingOrders.length > VISIBLE_ORDER_LIMIT && (
-          <button
-            type="button"
-            onClick={() => onNavigate("orders")}
-            className="mt-2 min-h-11 w-full text-sm text-[var(--accent)] hover:underline cursor-pointer"
-          >
-            Xem tất cả {orders.length} đơn
-          </button>
-        )}
-      </section>
-
-      {averagePercent !== null && (
-        <p className="text-sm text-[var(--text-secondary)]">
-          Trung bình các đơn đã xếp dùng được{" "}
-          <strong className="text-[var(--text-primary)]">
-            {averagePercent.toFixed(1)}%
-          </strong>{" "}
-          diện tích vải.
-        </p>
-      )}
+              </div>
+              <div className="completion">
+                <svg viewBox="0 0 100 100" aria-hidden="true" fill="none" strokeWidth="6">
+                  <circle cx="50" cy="50" r="46" stroke="#fff" strokeOpacity="0.24" />
+                  <circle cx="50" cy="50" r="46" stroke="#fff" pathLength="100"
+                    strokeDasharray={`${counts.total ? counts.completed / counts.total * 100 : 0} 100`} />
+                </svg>
+                <strong>{counts.completed}/{counts.total}</strong>hoàn thành
+              </div>
+            </section>
+            <WorkshopMetrics analytics={analytics} />
+            <section className="panel recent-orders" ref={orderList} tabIndex={-1}>
+              <header className="section-title">
+                <h2>{filter || query ? `Đơn hàng (${matching.length})` : "Đơn hàng gần đây"}</h2>
+                <label className="table-search">
+                  <Search size={16} />
+                  <input type="search" aria-label="Tìm đơn hàng" placeholder="Tìm đơn hàng…" value={query} onChange={event => setQuery(event.target.value)} />
+                </label>
+                <label className="compact-select">
+                  <select aria-label="Lọc trạng thái đơn hàng" value={filter} onChange={event => setFilter(event.target.value as OrderStatus | "")}>
+                    <option value="">Tất cả trạng thái</option>
+                    {ORDER_STATUSES.map(status => <option key={status} value={status}>{ORDER_STATUS_LABELS[status]}</option>)}
+                  </select>
+                  <ChevronDown size={15} />
+                </label>
+                <button type="button" className="all-orders" onClick={() => onNavigate("orders")}>Xem tất cả <ArrowRight size={16} /></button>
+              </header>
+              {matching.length ?
+                <ul>
+                  {matching.slice(0, filter || query ? matching.length : 3).map(order =>
+                    <OrderRow key={order.id} order={order} summary={summaries.get(order.id)!} onOpenOrder={onOpenOrder} />
+                  )}
+                </ul>
+              : <p className="p-8 text-center text-[var(--text-secondary)]">
+                {orders.length ? "Không có đơn hàng khớp với bộ lọc." : "Tải tệp JSON trong Kế hoạch cắt để bắt đầu."}
+              </p>}
+            </section>
+            <div className="workshop-charts">
+              <EfficiencyChart entries={rankedEfficiency} onOpenOrder={onOpenOrder} />
+              <ProgressChart counts={counts} filter={filter} onFilter={showOrders} />
+            </div>
+          </div>
+          <ActivityCalendar orders={orders} analytics={analytics} onOpenOrder={onOpenOrder} onNavigate={onNavigate} />
+        </div>
+        {insights.length > 0 && <div className="workshop-detail">
+          <EfficiencyDotPlot entries={rankedEfficiency} averageUtilization={averageUtilization} onOpenOrder={onOpenOrder} />
+          <section className="panel p-5">
+            <h2>Nhận định xưởng cắt</h2>
+            {insights.map(insight => (
+              <button type="button" key={insight.id} className="insight-link"
+                onClick={() => insight.targetOrderId ? onOpenOrder(insight.targetOrderId) : showOrders(insight.filterStatus ?? "")}>
+                <span><strong>{insight.headline}</strong><br/>{insight.detail}</span>
+                <ArrowUpRight size={17} />
+              </button>
+            ))}
+          </section>
+        </div>}
+      </>}
     </div>
   );
 }

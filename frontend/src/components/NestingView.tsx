@@ -11,8 +11,6 @@ import {
 import { invoke } from "@tauri-apps/api/core";
 import {
   AlertCircle,
-  ChevronLeft,
-  ChevronRight,
   Circle,
   Folder,
   FolderUp,
@@ -29,28 +27,30 @@ import {
 import {
   buildOutputFromRustPlacements,
   FABRIC_TYPE_OPTIONS,
-  runMockNesting,
-  SAMPLE_NESTING_INPUTS,
-} from "../data/mockData";
+  toSolverJson,
+} from "../data/fabricNesting";
+import { formatPercent } from "../data/orderInsights";
+import {
+  CompletedNestingRun,
+  DbTreeEntry,
+  locateFile,
+  NestingSeed,
+  orderIdForRun,
+  outputFileNameFor,
+} from "../data/orderRecords";
 import {
   FabricType,
   NestingConfig,
   NestingInputJson,
   NestingOutputJson,
+  OrderFile,
   PlacedPiece,
 } from "../types/ppnest";
 
-interface CompletedRunPayload {
-  fileName: string;
-  input: NestingInputJson;
-  output: NestingOutputJson;
-  fabricType: FabricType;
-}
-
 interface NestingViewProps {
-  initialInput?: NestingInputJson | null;
-  initialFabricType?: FabricType | null;
-  onNestingCompleted?: (runs: CompletedRunPayload[]) => void;
+  active?: boolean;
+  seed: NestingSeed | null;
+  onNestingCompleted: (runs: CompletedNestingRun[]) => void;
 }
 
 interface FolderJsonItem {
@@ -68,7 +68,6 @@ interface FolderJsonItem {
 interface BatchResultItem {
   id: string;
   label: string;
-  engine: "rust" | "mock";
   output: NestingOutputJson;
 }
 
@@ -78,15 +77,6 @@ interface FolderTreeNode {
   isFolder: boolean;
   children: FolderTreeNode[];
   fileItem?: FolderJsonItem;
-}
-
-interface DbTreeApiItem {
-  name: string;
-  relativePath: string;
-  isJson: boolean;
-  valid: boolean;
-  pieceCount: number;
-  mtimeMs: number;
 }
 
 const DEFAULT_TREE_PAGE_SIZE = 100;
@@ -120,7 +110,7 @@ const FabricSheetCanvas = memo(function FabricSheetCanvas({
 
   return (
     <div
-      className="bg-[var(--bg-canvas)] relative overflow-hidden"
+      className="relative overflow-hidden"
       onMouseMove={(e: MouseEvent<HTMLDivElement>) => {
         if (!hoveredPiece) return;
         const rect = e.currentTarget.getBoundingClientRect();
@@ -142,7 +132,7 @@ const FabricSheetCanvas = memo(function FabricSheetCanvas({
             viewBox={`0 0 ${svgWidth} ${svgHeight}`}
             preserveAspectRatio="xMidYMid meet"
             style={{ backgroundColor: "var(--svg-bg)" }}
-            className="w-full h-auto block border border-[var(--border-highlight)] shadow-lg"
+            className="w-full h-auto block rounded-lg border border-[var(--border-hairline)]"
           >
             <defs>
               <pattern
@@ -196,7 +186,9 @@ const FabricSheetCanvas = memo(function FabricSheetCanvas({
                   key={piece.id}
                   onClick={(e) => {
                     setHoveredPiece(piece);
-                    const wrapper = e.currentTarget.closest("div.overflow-hidden");
+                    const wrapper = e.currentTarget.closest(
+                      "div.overflow-hidden"
+                    );
                     if (wrapper) {
                       const rect = wrapper.getBoundingClientRect();
                       setHoverPos({
@@ -208,7 +200,9 @@ const FabricSheetCanvas = memo(function FabricSheetCanvas({
                   }}
                   onMouseEnter={(e) => {
                     setHoveredPiece(piece);
-                    const wrapper = e.currentTarget.closest("div.overflow-hidden");
+                    const wrapper = e.currentTarget.closest(
+                      "div.overflow-hidden"
+                    );
                     if (wrapper) {
                       const rect = wrapper.getBoundingClientRect();
                       setHoverPos({
@@ -227,8 +221,8 @@ const FabricSheetCanvas = memo(function FabricSheetCanvas({
                   <polygon
                     points={pointsAttr}
                     fill={piece.color}
-                    fillOpacity={isHovered ? 0.52 : 0.3}
-                    stroke={isHovered ? "#38bdf8" : piece.color}
+                    fillOpacity={isHovered ? 0.56 : 0.32}
+                    stroke={isHovered ? "#0075de" : piece.color}
                     strokeWidth={isHovered ? 11 : 7}
                   />
                 </g>
@@ -251,18 +245,19 @@ const FabricSheetCanvas = memo(function FabricSheetCanvas({
                   top: `${Math.max(8, hoverPos.y - 44)}px`,
                 }
           }
-          className="pointer-events-none absolute z-20 flex flex-wrap items-center gap-3 px-3 py-1.5 rounded-lg bg-[var(--bg-surface)]/95 backdrop-blur-xs border border-[var(--border-highlight)] text-xs text-[var(--text-primary)] shadow-lg whitespace-nowrap"
+          className="pointer-events-none absolute z-20 flex flex-wrap items-center gap-3 px-3.5 py-1.5 rounded-full bg-[var(--bg-dark-card)] text-xs text-white whitespace-nowrap"
         >
-          <span className="font-semibold text-[var(--accent)]">
+          <span className="font-semibold text-white">
             {hoveredPiece.name}
           </span>
           <span className="text-[var(--text-secondary)]">
-            {(hoveredPiece.width / 10).toFixed(1)} × {(hoveredPiece.height / 10).toFixed(1)} cm
+            {(hoveredPiece.width / 10).toFixed(1)} ×{" "}
+            {(hoveredPiece.height / 10).toFixed(1)} cm
           </span>
           <span className="text-[var(--text-secondary)]">
             {hoveredPiece.areaCm2} cm²
           </span>
-          <span className="font-mono text-xs text-[var(--text-secondary)]">
+          <span className="text-sm text-[var(--text-secondary)]">
             ({hoveredPiece.x}, {hoveredPiece.y})
           </span>
         </div>
@@ -280,17 +275,23 @@ function formatDuration(sec: number, decimals = 0): string {
 
 function buildFolderTree(items: FolderJsonItem[]): FolderTreeNode[] {
   const roots: FolderTreeNode[] = [];
+  const rootMap = new Map<string, FolderTreeNode>();
+  const childrenMaps = new WeakMap<
+    FolderTreeNode,
+    Map<string, FolderTreeNode>
+  >();
 
   for (const item of items) {
     const parts = item.relativePath.split("/").filter(Boolean);
     let currentLevel = roots;
+    let currentMap = rootMap;
     let currentPath = "";
 
     for (let i = 0; i < parts.length; i++) {
       const part = parts[i];
       currentPath = currentPath ? `${currentPath}/${part}` : part;
       const isLast = i === parts.length - 1;
-      let existing = currentLevel.find((node) => node.name === part);
+      let existing = currentMap.get(part);
 
       if (!existing) {
         existing = {
@@ -301,34 +302,53 @@ function buildFolderTree(items: FolderJsonItem[]): FolderTreeNode[] {
           fileItem: isLast ? item : undefined,
         };
         currentLevel.push(existing);
+        currentMap.set(part, existing);
       }
 
+      let nextMap = childrenMaps.get(existing);
+      if (!nextMap) {
+        nextMap = new Map<string, FolderTreeNode>();
+        childrenMaps.set(existing, nextMap);
+      }
       currentLevel = existing.children;
+      currentMap = nextMap;
     }
   }
 
   return roots;
 }
 
+function createUploadFolderName(): string {
+  const now = new Date();
+  const pad = (value: number) => String(value).padStart(2, "0");
+  const date = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+  const time = `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+  return `Don-${date}-${time}`;
+}
+
+function seedItemId(orderId: string, file: OrderFile): string {
+  return file.sourcePath
+    ? `db-${file.sourcePath}`
+    : `order-${orderId}/${file.name}`;
+}
+
 export function NestingView({
-  initialInput,
-  initialFabricType,
+  active = true,
+  seed,
   onNestingCompleted,
 }: NestingViewProps) {
-  const [singleFileName, setSingleFileName] = useState<string | null>(null);
-  const [rawJson, setRawJson] = useState<string>(() =>
-    JSON.stringify(initialInput ?? SAMPLE_NESTING_INPUTS[0].data)
-  );
   const [folderItems, setFolderItems] = useState<FolderJsonItem[]>([]);
-  const [selectedFileIds, setSelectedFileIds] = useState<Record<string, boolean>>({});
+  const [selectedFileIds, setSelectedFileIds] = useState<
+    Record<string, boolean>
+  >({});
   const [activeFolderItemId, setActiveFolderItemId] = useState<string | null>(
     null
   );
   const [config, setConfig] = useState<NestingConfig>({
     timeLimitSec: 15,
     threads: 4,
-    fabricType: initialFabricType ?? "one-way",
-    fabricWidthCm: initialInput?.fabricWidthCm ?? 150,
+    fabricType: "one-way",
+    fabricWidthCm: 150,
     marginCm: 1.5,
   });
   const [results, setResults] = useState<BatchResultItem[]>([]);
@@ -340,20 +360,23 @@ export function NestingView({
   const [isRunning, setIsRunning] = useState<boolean>(false);
   const [estimatedRunSec, setEstimatedRunSec] = useState<number>(0);
   const [elapsedRunSec, setElapsedRunSec] = useState<number>(0);
-  const [runningFileProgress, setRunningFileProgress] = useState<string | null>(null);
-  const [totalActualRunSec, setTotalActualRunSec] = useState<number | null>(null);
-  const [collapsedFolders, setCollapsedFolders] = useState<Record<string, boolean>>({});
+  const [runningFileProgress, setRunningFileProgress] = useState<string | null>(
+    null
+  );
+  const [collapsedFolders, setCollapsedFolders] = useState<
+    Record<string, boolean>
+  >({});
   const lastDbSignatureRef = useRef<string>("");
 
   const fetchDbTree = useCallback(async (force = false) => {
     try {
-      let apiItems: DbTreeApiItem[] = [];
+      let apiItems: DbTreeEntry[] = [];
       if ("__TAURI_INTERNALS__" in window) {
-        apiItems = await invoke<DbTreeApiItem[]>("list_db_tree");
+        apiItems = await invoke<DbTreeEntry[]>("list_db_tree");
       } else {
         const resp = await fetch("/api/db-tree");
         if (!resp.ok) return;
-        const data = (await resp.json()) as { items?: DbTreeApiItem[] };
+        const data = (await resp.json()) as { items?: DbTreeEntry[] };
         apiItems = data.items ?? [];
       }
 
@@ -380,36 +403,65 @@ export function NestingView({
         const uploadedOnly = prev.filter((p) => p.source === "upload");
         return [...dbMapped, ...uploadedOnly];
       });
-    } catch {
-    }
+    } catch {}
   }, []);
 
   useEffect(() => {
-    void fetchDbTree(true);
+    if (!active) return;
+    void fetchDbTree(false);
     const timer = setInterval(() => {
       if (!isRunning && !document.hidden) {
         void fetchDbTree(false);
       }
     }, 10000);
     return () => clearInterval(timer);
-  }, [fetchDbTree, isRunning]);
+  }, [active, fetchDbTree, isRunning]);
 
   useEffect(() => {
-    if (initialInput) {
-      setActiveFolderItemId(null);
-      setSelectedFileIds({});
-      setSingleFileName(initialInput.orderCode || "order");
-      setRawJson(JSON.stringify(initialInput));
-      setConfig((prev) => ({
-        ...prev,
-        fabricWidthCm: initialInput.fabricWidthCm ?? 150,
-        fabricType: initialFabricType ?? prev.fabricType,
-      }));
-      setResults([]);
-      setActiveResultId(null);
-      setParseError(null);
-    }
-  }, [initialInput, initialFabricType]);
+    if (!seed) return;
+    const runnableFiles = seed.files.filter(
+      (file) => file.sourcePath !== null || file.input !== null
+    );
+    const seededItems = runnableFiles.flatMap((file): FolderJsonItem[] =>
+      file.sourcePath === null && file.input !== null
+        ? [
+            {
+              id: seedItemId(seed.orderId, file),
+              name: file.name,
+              relativePath: `${seed.orderId}/${file.name}`,
+              rawJson: JSON.stringify(file.input),
+              isJson: true,
+              valid: true,
+              pieceCount: file.input.pieces.length,
+              source: "upload",
+            },
+          ]
+        : []
+    );
+    const seededIds = runnableFiles.map((file) =>
+      seedItemId(seed.orderId, file)
+    );
+
+    setFolderItems((prev) => [
+      ...prev.filter(
+        (item) => !seededItems.some((seeded) => seeded.id === item.id)
+      ),
+      ...seededItems,
+    ]);
+    setSelectedFileIds(Object.fromEntries(seededIds.map((id) => [id, true])));
+    setActiveFolderItemId(seededIds[0] ?? null);
+    setConfig((prev) => ({
+      ...prev,
+      fabricType: seed.fabricType ?? prev.fabricType,
+    }));
+    setResults([]);
+    setActiveResultId(null);
+    setParseError(
+      seededIds.length > 0
+        ? null
+        : "Đơn này không còn tệp rập gốc. Hãy tải lại tệp để xếp vải."
+    );
+  }, [seed]);
 
   const loadItemRawJson = async (item: FolderJsonItem): Promise<string> => {
     if (typeof item.rawJson === "string" && item.rawJson.length > 0) {
@@ -439,6 +491,8 @@ export function NestingView({
     const fileList = Array.from(e.target.files ?? []);
     if (fileList.length === 0) return;
 
+    const orderFolder =
+      fileList.length > 1 ? `${createUploadFolderName()}/` : "";
     const added: FolderJsonItem[] = await Promise.all(
       fileList.map(async (file, index) => {
         const text = await file.text();
@@ -456,7 +510,7 @@ export function NestingView({
         return {
           id: `file-${Date.now()}-${index}-${file.name}`,
           name: file.name,
-          relativePath: file.name,
+          relativePath: `${orderFolder}${file.name}`,
           rawJson: text,
           isJson: true,
           valid,
@@ -476,7 +530,8 @@ export function NestingView({
       }));
       setFolderItems((prev) => {
         const filtered = prev.filter(
-          (existing) => !dbMapped.some((d) => d.relativePath === existing.relativePath)
+          (existing) =>
+            !dbMapped.some((d) => d.relativePath === existing.relativePath)
         );
         return [...filtered, ...dbMapped];
       });
@@ -490,13 +545,12 @@ export function NestingView({
         return next;
       });
       setActiveFolderItemId(dbMapped[0].id);
-      setSingleFileName(null);
-      setRawJson(dbMapped[0].rawJson ?? "");
       void fetchDbTree(true);
     } else {
       setFolderItems((prev) => {
         const filtered = prev.filter(
-          (existing) => !added.some((a) => a.relativePath === existing.relativePath)
+          (existing) =>
+            !added.some((a) => a.relativePath === existing.relativePath)
         );
         return [...filtered, ...added];
       });
@@ -510,8 +564,6 @@ export function NestingView({
         return next;
       });
       setActiveFolderItemId(added[0].id);
-      setSingleFileName(null);
-      setRawJson(added[0].rawJson ?? "");
     }
     setParseError(
       added.some((a) => a.valid)
@@ -549,13 +601,14 @@ export function NestingView({
     }
   };
 
-  const saveCompletedOrderToDbOutput = async (
-    label: string,
-    outputData: NestingOutputJson
-  ) => {
-    const cleanName = label.replace(/\.json$/i, "");
-    const fileName = `${cleanName}.json`;
-    const content = JSON.stringify({ ...outputData, fileName }, null, 2);
+  const saveRunToDbOutput = async (run: CompletedNestingRun) => {
+    const { orderId, sourcePath } = run;
+    const fileName = outputFileNameFor(orderId, run.fileName);
+    const content = JSON.stringify(
+      { ...run.output, orderId, sourcePath, fileName: run.fileName },
+      null,
+      2
+    );
 
     try {
       if ("__TAURI_INTERNALS__" in window) {
@@ -567,7 +620,8 @@ export function NestingView({
           body: JSON.stringify({ fileName, content }),
         });
       }
-    } catch {
+    } catch (error) {
+      console.warn("Không lưu được kết quả xếp vải", error);
     }
   };
 
@@ -593,7 +647,9 @@ export function NestingView({
             valid = Boolean(
               parsed && Array.isArray(parsed.pieces) && parsed.pieces.length > 0
             );
-            pieceCount = Array.isArray(parsed?.pieces) ? parsed.pieces.length : 0;
+            pieceCount = Array.isArray(parsed?.pieces)
+              ? parsed.pieces.length
+              : 0;
           } catch {
             valid = false;
           }
@@ -626,8 +682,7 @@ export function NestingView({
       const firstDb = dbMapped.find((f) => f.valid) ?? dbMapped[0];
       setFolderItems((prev) => {
         const preserved = prev.filter(
-          (item) =>
-            !dbMapped.some((d) => d.relativePath === item.relativePath)
+          (item) => !dbMapped.some((d) => d.relativePath === item.relativePath)
         );
         return [...preserved, ...dbMapped];
       });
@@ -642,15 +697,12 @@ export function NestingView({
       });
       setCollapsedFolders({});
       setActiveFolderItemId(firstDb.id);
-      setSingleFileName(null);
-      setRawJson(firstDb.rawJson ?? "");
       void fetchDbTree(true);
     } else {
       const firstJson = loaded.find((f) => f.valid) ?? loaded[0];
       setFolderItems((prev) => {
         const preserved = prev.filter(
-          (item) =>
-            item.source === "db" || !item.relativePath.includes("/")
+          (item) => item.source === "db" || !item.relativePath.includes("/")
         );
         return [...preserved, ...loaded];
       });
@@ -665,8 +717,6 @@ export function NestingView({
       });
       setCollapsedFolders({});
       setActiveFolderItemId(firstJson.id);
-      setSingleFileName(null);
-      setRawJson(firstJson.rawJson ?? "");
     }
     setResults([]);
     setActiveResultId(null);
@@ -678,69 +728,45 @@ export function NestingView({
     e.target.value = "";
   };
 
-  const handleSelectFolderItem = async (item: FolderJsonItem) => {
+  const handleSelectFolderItem = (item: FolderJsonItem) => {
     setActiveFolderItemId(item.id);
     setParseError(null);
-    if (item.isJson) {
-      try {
-        const text = await loadItemRawJson(item);
-        setRawJson(text);
-      } catch {
-      }
-    }
-    const matchedResult = results.find((r) => r.id === item.id);
-    if (matchedResult) {
-      setActiveResultId(matchedResult.id);
+    if (results.some((result) => result.id === item.id)) {
+      setActiveResultId(item.id);
     }
   };
 
   const executeNesting = async (
-    parsed: NestingInputJson,
-    rawText: string
-  ): Promise<{ engine: "rust" | "mock"; output: NestingOutputJson }> => {
-    const t0 = performance.now();
-    try {
-      let backendText: string | null = null;
-      if ("__TAURI_INTERNALS__" in window) {
-        backendText = await invoke<string>("run_nesting_backend", {
-          inputJson: rawText,
-          timeLimitSec: config.timeLimitSec,
-          threads: config.threads,
-        });
-      } else {
-        const resp = await fetch("/api/nest", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            inputJson: rawText,
-            timeLimitSec: config.timeLimitSec,
-            threads: config.threads,
-          }),
-        });
-        if (resp.ok) {
-          backendText = await resp.text();
-        }
-      }
-
-      if (backendText) {
-        const backendParsed = JSON.parse(backendText);
-        if (Array.isArray(backendParsed?.placements)) {
-          const elapsedMs = performance.now() - t0;
-          return {
-            engine: "rust",
-            output: buildOutputFromRustPlacements(
-              parsed,
-              config,
-              backendParsed.placements,
-              elapsedMs
-            ),
-          };
-        }
-      }
-      throw new Error("Invalid backend output");
-    } catch {
-      return { engine: "mock", output: runMockNesting(parsed, config) };
+    parsed: NestingInputJson
+  ): Promise<NestingOutputJson> => {
+    const startedAt = performance.now();
+    const request = {
+      inputJson: toSolverJson(parsed),
+      timeLimitSec: config.timeLimitSec,
+      threads: config.threads,
+    };
+    let resultText: string;
+    if ("__TAURI_INTERNALS__" in window) {
+      resultText = await invoke<string>("run_nesting_backend", request);
+    } else {
+      const response = await fetch("/api/nest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      });
+      resultText = await response.text();
+      if (!response.ok) throw new Error(`Bộ giải báo lỗi ${response.status}`);
     }
+    const { placements } = JSON.parse(resultText);
+    if (!Array.isArray(placements)) {
+      throw new Error("Bộ giải không trả về kết quả");
+    }
+    return buildOutputFromRustPlacements(
+      parsed,
+      config,
+      placements,
+      performance.now() - startedAt
+    );
   };
 
   const toggleFileSelection = (itemId: string) => {
@@ -754,11 +780,6 @@ export function NestingView({
   const selectedFolderItems = validFolderItems.filter(
     (f) => selectedFileIds[f.id]
   );
-
-  const runsOpenedOrder =
-    singleFileName !== null &&
-    activeFolderItemId === null &&
-    selectedFolderItems.length === 0;
 
   const toggleSelectAllFiles = () => {
     const allSelected =
@@ -780,109 +801,90 @@ export function NestingView({
   }, [isRunning]);
 
   const handleRunNesting = async () => {
-    const batchStart = performance.now();
-    setTotalActualRunSec(null);
     setElapsedRunSec(0);
     setIsRunning(true);
     try {
-      if (folderItems.length > 0 && !runsOpenedOrder) {
-        const targetItems =
-          selectedFolderItems.length > 0
-            ? selectedFolderItems
-            : folderItems.filter(
-                (f) => f.id === activeFolderItemId && f.valid
-              );
+      const targetItems =
+        selectedFolderItems.length > 0
+          ? selectedFolderItems
+          : folderItems.filter((f) => f.id === activeFolderItemId && f.valid);
 
-        if (targetItems.length === 0) {
-          setParseError("Vui lòng tick chọn hoặc bấm vào ít nhất 1 file .json hợp lệ để chạy xếp vải.");
-          return;
-        }
-
-        setEstimatedRunSec(targetItems.length * config.timeLimitSec);
-
-        const nextResults: BatchResultItem[] = [];
-        const completedRuns: CompletedRunPayload[] = [];
-        for (let idx = 0; idx < targetItems.length; idx++) {
-          const item = targetItems[idx];
-          setRunningFileProgress(`${idx + 1}/${targetItems.length} (${item.name})`);
-          try {
-            const text = await loadItemRawJson(item);
-            const parsed = JSON.parse(text) as NestingInputJson;
-            if (
-              !parsed ||
-              !Array.isArray(parsed.pieces) ||
-              parsed.pieces.length === 0
-            ) {
-              continue;
-            }
-            const res = await executeNesting(parsed, text);
-            nextResults.push({
-              id: item.id,
-              label: item.name,
-              engine: res.engine,
-              output: res.output,
-            });
-            completedRuns.push({
-              fileName: item.name,
-              input: parsed,
-              output: res.output,
-              fabricType: config.fabricType,
-            });
-            void saveCompletedOrderToDbOutput(item.name, res.output);
-          } catch {
-            continue;
-          }
-        }
-
-        if (nextResults.length === 0) {
-          setParseError("Không có file .json hợp lệ nào trong danh sách đã chọn.");
-          return;
-        }
-
-        setParseError(null);
-        setResults(nextResults);
-        setActiveResultId(nextResults[0].id);
-        setActiveFolderItemId(nextResults[0].id);
-        setTotalActualRunSec(Number(((performance.now() - batchStart) / 1000).toFixed(2)));
-        setZoom(1);
-        onNestingCompleted?.(completedRuns);
+      if (targetItems.length === 0) {
+        setParseError(
+          "Vui lòng tick chọn hoặc bấm vào ít nhất 1 file .json hợp lệ để chạy xếp vải."
+        );
         return;
       }
 
-      try {
-        const parsed = JSON.parse(rawJson) as NestingInputJson;
-        if (!parsed || !Array.isArray(parsed.pieces) || parsed.pieces.length === 0) {
-          setParseError("File JSON thiếu mảng pieces hợp lệ.");
-          return;
-        }
-        setEstimatedRunSec(config.timeLimitSec);
-        setRunningFileProgress(singleFileName || parsed.orderCode || "1/1");
-        setParseError(null);
-        const res = await executeNesting(parsed, rawJson);
-        const label = singleFileName || parsed.orderCode || "Sơ đồ";
-        setResults([
-          {
-            id: "single",
-            label,
-            engine: res.engine,
-            output: res.output,
-          },
-        ]);
-        setActiveResultId("single");
-        setTotalActualRunSec(Number(((performance.now() - batchStart) / 1000).toFixed(2)));
-        setZoom(1);
-        onNestingCompleted?.([
-          {
-            fileName: label,
+      setEstimatedRunSec(targetItems.length * config.timeLimitSec);
+
+      const nextResults: BatchResultItem[] = [];
+      const completedRuns: CompletedNestingRun[] = [];
+      const emptyFileNames: string[] = [];
+      const failedFileNames: string[] = [];
+      for (let idx = 0; idx < targetItems.length; idx++) {
+        const item = targetItems[idx];
+        setRunningFileProgress(
+          `${idx + 1}/${targetItems.length} (${item.name})`
+        );
+        try {
+          const text = await loadItemRawJson(item);
+          const parsed = JSON.parse(text) as NestingInputJson;
+          if (
+            !parsed ||
+            !Array.isArray(parsed.pieces) ||
+            parsed.pieces.length === 0
+          ) {
+            continue;
+          }
+          const output = await executeNesting(parsed);
+          if (output.totalPiecesPlaced === 0) {
+            emptyFileNames.push(item.name);
+            continue;
+          }
+          const location = locateFile(item.relativePath);
+          const run: CompletedNestingRun = {
+            orderId: orderIdForRun(location, parsed),
+            fileName: location.fileName,
+            sourcePath: item.source === "db" ? item.relativePath : null,
             input: parsed,
-            output: res.output,
-            fabricType: config.fabricType,
-          },
-        ]);
-        void saveCompletedOrderToDbOutput(label, res.output);
-      } catch {
-        setParseError("File JSON không hợp lệ. Vui lòng kiểm tra lại.");
+            output,
+            completedAtMs: Date.now(),
+          };
+          nextResults.push({
+            id: item.id,
+            label: run.fileName,
+            output,
+          });
+          completedRuns.push(run);
+          void saveRunToDbOutput(run);
+        } catch {
+          failedFileNames.push(item.name);
+        }
       }
+
+      const problems = [
+        emptyFileNames.length > 0 &&
+          `Không xếp được mảnh nào: ${emptyFileNames.join(", ")}.`,
+        failedFileNames.length > 0 &&
+          `Bộ giải gặp lỗi: ${failedFileNames.join(", ")}.`,
+      ].filter(Boolean);
+
+      if (nextResults.length === 0) {
+        setParseError(
+          problems.length > 0
+            ? problems.join(" ")
+            : "Không có file .json hợp lệ nào trong danh sách đã chọn."
+        );
+        return;
+      }
+
+      setParseError(problems.length > 0 ? problems.join(" ") : null);
+      setResults(nextResults);
+      setActiveResultId(nextResults[0].id);
+      setActiveFolderItemId(nextResults[0].id);
+      setZoom(1);
+      onNestingCompleted(completedRuns);
     } finally {
       setIsRunning(false);
       setRunningFileProgress(null);
@@ -922,23 +924,6 @@ export function NestingView({
     if (folderItems.length > 0) {
       return [] as FolderTreeNode[];
     }
-    if (singleFileName) {
-      return [
-        {
-          name: "File đã chọn",
-          path: "single-root",
-          isFolder: true,
-          children: [
-            {
-              name: singleFileName,
-              path: `single-root/${singleFileName}`,
-              isFolder: false,
-              children: [],
-            },
-          ],
-        },
-      ] as FolderTreeNode[];
-    }
     return [
       {
         name: "db (trống)",
@@ -947,7 +932,7 @@ export function NestingView({
         children: [],
       },
     ] as FolderTreeNode[];
-  }, [filteredFolderItems, folderItems.length, singleFileName]);
+  }, [filteredFolderItems, folderItems.length]);
 
   const validIdsByFolder = useMemo(() => {
     const map = new Map<string, string[]>();
@@ -979,9 +964,7 @@ export function NestingView({
   const rootFolderLabel =
     folderItems.length > 0 && folderTree.length === 1 && folderTree[0].isFolder
       ? folderTree[0].name
-      : singleFileName
-        ? singleFileName
-        : "db";
+      : "db";
 
   const toggleFolderNode = (path: string) => {
     setCollapsedFolders((prev) => ({ ...prev, [path]: !prev[path] }));
@@ -1005,9 +988,13 @@ export function NestingView({
       if (node.isFolder) {
         const isCollapsed = Boolean(collapsedFolders[node.path]);
         const validIds = validIdsByFolder.get(node.path) ?? [];
-        const selectedCount = validIds.filter((id) => Boolean(selectedFileIds[id])).length;
-        const allChecked = validIds.length > 0 && selectedCount === validIds.length;
-        const someChecked = selectedCount > 0 && selectedCount < validIds.length;
+        const selectedCount = validIds.filter((id) =>
+          Boolean(selectedFileIds[id])
+        ).length;
+        const allChecked =
+          validIds.length > 0 && selectedCount === validIds.length;
+        const someChecked =
+          selectedCount > 0 && selectedCount < validIds.length;
         const limit = folderLimits[node.path] ?? DEFAULT_TREE_PAGE_SIZE;
         const visibleChildren = node.children.slice(0, limit);
         const remainingCount = node.children.length - visibleChildren.length;
@@ -1015,8 +1002,8 @@ export function NestingView({
         return (
           <div key={node.path}>
             <div
-              style={{ paddingLeft: `${depth * 18}px` }}
-              className="w-full flex items-center justify-between py-1.5 pr-2 rounded hover:bg-[var(--bg-elevated)]"
+              style={{ paddingLeft: `${depth * 16}px` }}
+              className="w-full flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-[var(--bg-canvas)] transition-colors duration-150"
             >
               <div className="flex items-center gap-2 min-w-0 flex-1">
                 {validIds.length > 0 && (
@@ -1030,7 +1017,7 @@ export function NestingView({
                     }}
                     onChange={() => toggleFolderSelection(node)}
                     title={`Chọn tất cả file trong ${node.name}`}
-                    className="w-3.5 h-3.5 rounded accent-[var(--accent)] cursor-pointer shrink-0"
+                    className="w-3.5 h-3.5 rounded accent-[var(--btn-primary-bg)] cursor-pointer shrink-0"
                   />
                 )}
                 <button
@@ -1038,21 +1025,23 @@ export function NestingView({
                   onClick={() => toggleFolderNode(node.path)}
                   className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
                 >
-                  <Folder className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
-                  <span
-                    className={`text-xs truncate ${
-                      depth === 0
-                        ? "font-semibold text-[var(--text-primary)]"
-                        : "font-medium text-[var(--text-primary)]"
-                    }`}
-                  >
+                  <Folder className="w-3.5 h-3.5 text-mocha shrink-0" />
+                  <span className="text-sm font-medium text-[var(--text-primary)] truncate">
                     {node.name}
                   </span>
                 </button>
               </div>
               {validIds.length > 0 && (
-                <span className="text-xs text-[var(--text-secondary)] shrink-0 ml-2">
-                  {selectedCount > 0 ? `${selectedCount}/${validIds.length}` : validIds.length}
+                <span
+                  className={`text-xs shrink-0 ml-2 tabular-nums ${
+                    selectedCount > 0
+                      ? "px-2 py-0.5 rounded-full bg-[var(--btn-ghost-bg)] text-[var(--btn-ghost-text)] font-medium"
+                      : "text-[var(--text-secondary)]"
+                  }`}
+                >
+                  {selectedCount > 0
+                    ? `${selectedCount}/${validIds.length}`
+                    : validIds.length}
                 </span>
               )}
             </div>
@@ -1062,16 +1051,17 @@ export function NestingView({
                 {remainingCount > 0 && (
                   <button
                     type="button"
-                    style={{ paddingLeft: `${(depth + 1) * 18}px` }}
+                    style={{ paddingLeft: `${(depth + 1) * 16 + 8}px` }}
                     onClick={() =>
                       setFolderLimits((prev) => ({
                         ...prev,
                         [node.path]: limit + 100,
                       }))
                     }
-                    className="w-full text-left py-1 text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
+                    className="w-full text-left py-1.5 text-xs font-medium text-[var(--btn-primary-bg)] hover:underline cursor-pointer"
                   >
-                    + Hiện thêm {Math.min(100, remainingCount)} (còn {remainingCount})
+                    + Hiện thêm {Math.min(100, remainingCount)} (còn{" "}
+                    {remainingCount})
                   </button>
                 )}
               </div>
@@ -1085,8 +1075,8 @@ export function NestingView({
         return (
           <div
             key={node.path}
-            style={{ paddingLeft: `${depth * 18}px` }}
-            className="w-full flex items-center gap-2 py-1.5 pr-2 text-xs text-[var(--text-secondary)] opacity-70"
+            style={{ paddingLeft: `${depth * 16 + 8}px` }}
+            className="w-full flex items-center gap-2 py-1.5 pr-2 text-sm text-[var(--text-secondary)] opacity-70"
           >
             <Circle className="w-2.5 h-2.5 shrink-0 text-[var(--text-secondary)]" />
             <span className="truncate">{node.name}</span>
@@ -1100,11 +1090,13 @@ export function NestingView({
       return (
         <div
           key={item.id}
-          style={{ paddingLeft: `${depth * 18}px` }}
-          className={`w-full flex items-center justify-between py-1.5 pr-2 rounded text-xs transition-colors ${
+          style={{ paddingLeft: `${depth * 16 + 8}px` }}
+          className={`w-full flex items-center justify-between py-1.5 pr-2 rounded-lg text-sm transition-colors duration-150 ${
             active
-              ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-medium"
-              : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+              ? "bg-[var(--btn-ghost-bg)] text-[var(--btn-ghost-text)] font-medium"
+              : checked
+                ? "bg-[var(--bg-canvas)] text-[var(--text-primary)]"
+                : "text-[var(--text-body)] hover:bg-[var(--bg-canvas)] hover:text-[var(--text-primary)]"
           }`}
         >
           <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -1113,26 +1105,28 @@ export function NestingView({
                 type="checkbox"
                 checked={checked}
                 onChange={() => toggleFileSelection(item.id)}
-                className="w-3.5 h-3.5 rounded accent-[var(--accent)] cursor-pointer shrink-0"
+                className="w-3.5 h-3.5 rounded accent-[var(--btn-primary-bg)] cursor-pointer shrink-0"
               />
             ) : (
               <Circle
                 className={`w-2.5 h-2.5 shrink-0 ${
-                  active ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"
+                  active
+                    ? "text-[var(--btn-ghost-text)]"
+                    : "text-[var(--text-secondary)]"
                 }`}
               />
             )}
             <button
               type="button"
-              onClick={() => void handleSelectFolderItem(item)}
+              onClick={() => handleSelectFolderItem(item)}
               className="truncate text-left flex-1 cursor-pointer"
             >
               {node.name}
             </button>
           </div>
-          <span className="shrink-0 ml-2 text-xs">
+          <span className="shrink-0 ml-2 text-xs tabular-nums">
             {itemResult ? (
-              <span className="text-[var(--success)] font-medium">
+              <span className="px-2 py-0.5 rounded-full bg-marigold text-ink-black font-semibold">
                 {itemResult.output.utilizationPercent}%
               </span>
             ) : !item.isJson ? (
@@ -1140,9 +1134,11 @@ export function NestingView({
                 {item.name.split(".").pop() || "FILE"}
               </span>
             ) : item.valid ? (
-              <span className="opacity-75">{item.pieceCount} mảnh</span>
+              <span className="text-[var(--text-secondary)]">
+                {item.pieceCount} mảnh
+              </span>
             ) : (
-              <span className="text-[var(--danger)]">Lỗi</span>
+              <span className="text-vermillion font-medium">Lỗi</span>
             )}
           </span>
         </div>
@@ -1150,32 +1146,35 @@ export function NestingView({
     });
 
   const plannedEstimatedSec =
-    folderItems.length > 0
-      ? selectedFolderItems.length > 0
-        ? selectedFolderItems.length * config.timeLimitSec
-        : config.timeLimitSec
-      : config.timeLimitSec;
+    Math.max(1, selectedFolderItems.length) * config.timeLimitSec;
 
   return (
-    <div className="p-3 sm:p-5 max-w-[1440px] mx-auto lg:h-full lg:overflow-hidden">
-      <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-3 sm:gap-4 lg:h-full">
-        <section className="panel overflow-hidden flex flex-col max-h-[300px] lg:max-h-none lg:h-full min-h-[220px]">
-          <div className="px-3 py-2.5 border-b border-[var(--border-subtle)] flex items-center justify-between gap-1 shrink-0">
-            <span className="px-2 py-1 rounded-lg bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-primary)] truncate max-w-[96px]">
-              {rootFolderLabel}
-            </span>
+    <div className="notion-container p-4 sm:p-6 lg:h-full lg:overflow-hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-4 lg:h-full">
+        <section className="panel overflow-hidden flex flex-col max-h-[340px] lg:max-h-none lg:h-full min-h-[240px]">
+          <div className="px-3.5 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="tag-pill bg-[var(--bg-elevated)] text-[var(--text-primary)] truncate max-w-[110px]">
+                {rootFolderLabel}
+              </span>
+              {selectedFolderItems.length > 0 && (
+                <span className="tag-pill bg-[var(--btn-ghost-bg)] text-[var(--btn-ghost-text)] tabular-nums">
+                  Đã chọn {selectedFolderItems.length}
+                </span>
+              )}
+            </div>
             <div className="flex items-center gap-1">
               <button
                 type="button"
-                title="Làm mới từ D:\GitHub\PPNest\db"
+                title="Làm mới danh sách tệp"
                 onClick={() => void fetchDbTree(true)}
-                className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-highlight)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="p-1.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
               </button>
               <label
                 title="Upload file .json"
-                className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-highlight)] text-[var(--text-primary)] cursor-pointer"
+                className="p-1.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--border-strong)] cursor-pointer transition-colors"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <input
@@ -1188,7 +1187,7 @@ export function NestingView({
               </label>
               <label
                 title="Upload folder"
-                className="p-1.5 rounded-lg border border-[var(--border-highlight)] bg-[var(--bg-elevated)] hover:opacity-90 text-[var(--accent)] cursor-pointer"
+                className="p-1.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--border-strong)] cursor-pointer transition-colors"
               >
                 <FolderUp className="w-3.5 h-3.5" />
                 <input
@@ -1199,18 +1198,18 @@ export function NestingView({
                   {...folderInputProps}
                 />
               </label>
-              {(folderItems.length > 0 || singleFileName) && (
+              {folderItems.length > 0 && (
                 <>
                   {validFolderItems.length > 0 && (
                     <button
                       type="button"
                       onClick={toggleSelectAllFiles}
                       title="Chọn tất cả / Bỏ chọn"
-                      className="px-1.5 py-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-highlight)] text-xs text-[var(--text-primary)] cursor-pointer"
+                      className="px-2 py-1 rounded-lg bg-[var(--btn-ghost-bg)] text-xs font-medium text-[var(--btn-ghost-text)] cursor-pointer"
                     >
                       {selectedFolderItems.length === validFolderItems.length
-                        ? "Bỏ"
-                        : "Hết"}
+                        ? "Bỏ chọn"
+                        : "Chọn hết"}
                     </button>
                   )}
                   <button
@@ -1221,14 +1220,13 @@ export function NestingView({
                         prev.filter((item) => item.source === "db")
                       );
                       setSelectedFileIds({});
-                      setSingleFileName(null);
                       setCollapsedFolders({});
                       setActiveFolderItemId(null);
                       setResults([]);
                       setActiveResultId(null);
                       setParseError(null);
                     }}
-                    className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--danger)] text-[var(--text-secondary)] hover:text-[var(--danger)] cursor-pointer"
+                    className="p-1.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-vermillion cursor-pointer transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -1236,26 +1234,26 @@ export function NestingView({
               )}
             </div>
           </div>
-          <div className="px-3 py-2 border-b border-[var(--border-subtle)] shrink-0">
+          <div className="px-3.5 py-2.5 border-b border-[var(--border-hairline)] shrink-0">
             <div className="relative">
-              <Search className="w-3 h-3 text-[var(--text-secondary)] absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-[var(--text-secondary)] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 value={treeSearch}
                 onChange={(e) => setTreeSearch(e.target.value)}
-                placeholder="Lọc nhanh tên file..."
-                className="w-full pl-7 pr-2 py-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--border-highlight)] outline-none"
+                placeholder="Lọc nhanh tên file hoặc thư mục..."
+                className="field !pl-8 !py-1.5 !min-h-8"
               />
             </div>
           </div>
-          <div className="p-3.5 flex-1 min-h-0 overflow-y-auto space-y-1">
+          <div className="p-2.5 flex-1 min-h-0 overflow-y-auto space-y-0.5">
             {renderTreeNodes(folderTree)}
             {folderTree.length === 0 && (
-              <div className="py-6 text-center text-xs text-[var(--text-secondary)]">
+              <div className="py-8 text-center text-sm text-[var(--text-secondary)]">
                 Không có file nào khớp từ khóa.
               </div>
             )}
             {parseError && (
-              <div className="mt-2 flex items-center gap-2 p-2 rounded-lg bg-[var(--danger)]/10 border border-[var(--danger)]/30 text-xs text-[var(--danger)]">
+              <div className="mt-2 flex items-center gap-2 p-3 rounded-lg bg-vermillion/10 border border-vermillion/20 text-sm text-vermillion">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{parseError}</span>
               </div>
@@ -1264,20 +1262,26 @@ export function NestingView({
         </section>
 
         <div className="min-w-0 space-y-4 lg:h-full lg:overflow-y-auto lg:pr-1">
-          <section className="panel p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                Cấu hình & Chạy xếp vải
-              </h2>
-              <span className="text-xs text-[var(--accent)]">
+          <section className="panel p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                  Cấu hình & Chạy xếp rập tự động
+                </h2>
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                  Chọn nhiều tệp hoặc cả thư mục bên trái để xếp hàng loạt lên
+                  khổ vải 6000 × 1500 mm.
+                </p>
+              </div>
+              <span className="tag-pill bg-[var(--btn-ghost-bg)] text-[var(--btn-ghost-text)]">
                 {selectedFabricInfo?.label}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <label className="block text-xs">
-                <span className="text-[var(--text-secondary)] font-medium">
-                  Thời gian chạy / file (giây)
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <label className="block text-sm">
+                <span className="text-xs font-medium text-[var(--text-secondary)]">
+                  Thời gian / file (giây)
                 </span>
                 <input
                   type="number"
@@ -1290,12 +1294,12 @@ export function NestingView({
                       timeLimitSec: Math.max(1, Number(e.target.value) || 1),
                     })
                   }
-                  className="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] focus:border-[var(--border-highlight)] outline-none"
+                  className="field mt-1 !min-h-9 tabular-nums"
                 />
               </label>
 
-              <label className="block text-xs">
-                <span className="text-[var(--text-secondary)] font-medium">
+              <label className="block text-sm">
+                <span className="text-xs font-medium text-[var(--text-secondary)]">
                   Số luồng chạy
                 </span>
                 <select
@@ -1303,7 +1307,7 @@ export function NestingView({
                   onChange={(e) =>
                     setConfig({ ...config, threads: Number(e.target.value) })
                   }
-                  className="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] focus:border-[var(--border-highlight)] outline-none"
+                  className="field mt-1 !min-h-9 cursor-pointer"
                 >
                   <option value={1}>1 luồng</option>
                   <option value={2}>2 luồng</option>
@@ -1313,17 +1317,17 @@ export function NestingView({
                 </select>
               </label>
 
-              <div className="block text-xs">
-                <span className="text-[var(--text-secondary)] font-medium">
-                  Kích thước vải cố định
+              <div className="block text-sm">
+                <span className="text-xs font-medium text-[var(--text-secondary)]">
+                  Khổ vải cố định (mm)
                 </span>
-                <div className="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs font-mono text-[var(--accent)]">
+                <div className="field mt-1 !min-h-9 flex items-center bg-[var(--bg-canvas)] text-[var(--text-body)] tabular-nums">
                   6000 × 1500
                 </div>
               </div>
 
-              <label className="block text-xs">
-                <span className="text-[var(--text-secondary)] font-medium">
+              <label className="block text-sm">
+                <span className="text-xs font-medium text-[var(--text-secondary)]">
                   Khoảng hở (cm)
                 </span>
                 <input
@@ -1338,16 +1342,16 @@ export function NestingView({
                       marginCm: Math.max(0.5, Number(e.target.value) || 1),
                     })
                   }
-                  className="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] focus:border-[var(--border-highlight)] outline-none"
+                  className="field mt-1 !min-h-9 tabular-nums"
                 />
               </label>
             </div>
 
-            <div className="space-y-1.5">
-              <span className="text-xs text-[var(--text-secondary)] font-medium block">
-                Loại vải
+            <div className="space-y-2">
+              <span className="text-xs font-medium text-[var(--text-secondary)] block">
+                Loại vải & quy tắc xoay
               </span>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {FABRIC_TYPE_OPTIONS.map((opt) => {
                   const selected = config.fabricType === opt.value;
                   return (
@@ -1357,13 +1361,13 @@ export function NestingView({
                       onClick={() =>
                         setConfig({ ...config, fabricType: opt.value })
                       }
-                      className={`text-left px-2.5 py-2 rounded-lg border text-xs transition-colors cursor-pointer ${
+                      className={`text-left px-3 py-2 rounded-lg text-sm border transition-colors duration-200 cursor-pointer ${
                         selected
-                          ? "bg-[var(--bg-elevated)] text-[var(--accent)] border-[var(--border-highlight)] font-semibold"
-                          : "bg-[var(--bg-canvas)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                          ? "bg-[var(--btn-ghost-bg)] border-[var(--btn-primary-bg)] text-[var(--btn-ghost-text)] font-medium"
+                          : "bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-body)] hover:border-[var(--border-strong)]"
                       }`}
                     >
-                      <div>{opt.label}</div>
+                      <div className="truncate">{opt.label}</div>
                     </button>
                   );
                 })}
@@ -1379,157 +1383,115 @@ export function NestingView({
               type="button"
               disabled={isRunning}
               onClick={() => void handleRunNesting()}
-              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[var(--btn-primary-bg)] hover:opacity-90 disabled:opacity-60 text-[var(--btn-primary-text)] text-xs font-semibold cursor-pointer mt-1"
+              className="pill pill-primary w-full !min-h-11"
             >
-              <Play className="w-3.5 h-3.5" />
+              <Play className="w-4 h-4" />
               {isRunning
                 ? `Đang chạy ${formatDuration(elapsedRunSec)} / Dự kiến ~${formatDuration(estimatedRunSec)}`
-                : folderItems.length > 0 && !runsOpenedOrder
-                  ? selectedFolderItems.length > 0
-                    ? `Chạy xếp vải (${selectedFolderItems.length} file • dự kiến ~${formatDuration(plannedEstimatedSec)})`
-                    : `Chạy xếp vải (file đang chọn • dự kiến ~${formatDuration(plannedEstimatedSec)})`
-                  : `Chạy xếp vải (${singleFileName ? `đơn ${singleFileName} • ` : ""}dự kiến ~${formatDuration(plannedEstimatedSec)})`}
+                : `Chạy xếp vải (${
+                    selectedFolderItems.length > 0
+                      ? `${selectedFolderItems.length} tệp`
+                      : "tệp đang chọn"
+                  }, dự kiến ~${formatDuration(plannedEstimatedSec)})`}
             </button>
           </section>
 
           <div className="space-y-4">
             {isRunning && (
-              <div className="panel px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-medium text-[var(--accent)]">
-                  Đang xếp vải {runningFileProgress ? `file ${runningFileProgress}` : ""}...
+              <div className="panel-accent px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-sm">
+                <span className="font-semibold">
+                  Đang xếp vải{" "}
+                  {runningFileProgress ? `file ${runningFileProgress}` : ""}...
                 </span>
-                <span className="font-mono text-[var(--text-primary)]">
-                  Đã chạy: {formatDuration(elapsedRunSec)} / Dự kiến tối đa: ~{formatDuration(estimatedRunSec)}
+                <span className="tabular-nums font-medium">
+                  Đã chạy: {formatDuration(elapsedRunSec)} / Dự kiến tối đa: ~
+                  {formatDuration(estimatedRunSec)}
                 </span>
               </div>
             )}
 
-            {results.length > 1 && (
-              <div className="panel px-3 py-2 flex flex-wrap sm:flex-nowrap items-center gap-2">
-                <span className="text-xs font-medium text-[var(--text-secondary)] shrink-0">
-                  Kết quả ({results.length} file{totalActualRunSec !== null ? ` • ${formatDuration(totalActualRunSec, 2)}` : ""}):
-                </span>
-                <div className="flex items-center gap-1 shrink-0 max-w-full">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const curIdx = results.findIndex((r) => r.id === activeResult?.id);
-                      const prevIdx = curIdx > 0 ? curIdx - 1 : results.length - 1;
-                      const prevRes = results[prevIdx];
-                      if (prevRes) {
-                        setActiveResultId(prevRes.id);
-                        setActiveFolderItemId(prevRes.id);
-                      }
-                    }}
-                    className="p-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
-                    title="File trước"
-                  >
-                    <ChevronLeft className="w-3.5 h-3.5" />
-                  </button>
-                  <select
-                    value={activeResult?.id ?? ""}
-                    onChange={(e) => {
-                      const nextId = e.target.value;
-                      setActiveResultId(nextId);
-                      setActiveFolderItemId(nextId);
-                    }}
-                    className="px-2 py-1 rounded border border-[var(--border-highlight)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--accent)] outline-none max-w-[170px] sm:max-w-[220px]"
-                  >
-                    {results.map((res, idx) => (
-                      <option key={res.id} value={res.id}>
-                        {idx + 1}. {res.label} ({res.output.utilizationPercent}%)
-                      </option>
-                    ))}
-                  </select>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const curIdx = results.findIndex((r) => r.id === activeResult?.id);
-                      const nextIdx = curIdx < results.length - 1 ? curIdx + 1 : 0;
-                      const nextRes = results[nextIdx];
-                      if (nextRes) {
-                        setActiveResultId(nextRes.id);
-                        setActiveFolderItemId(nextRes.id);
-                      }
-                    }}
-                    className="p-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
-                    title="File tiếp theo"
-                  >
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
+            {output && (
+              <section
+                aria-label="Kết quả xếp vải"
+                className="panel-dark p-5 flex flex-wrap items-center gap-x-8 gap-y-4"
+              >
+                <div className="w-40 shrink-0">
+                  <span className="block text-xs text-white/70">
+                    Hiệu suất (U của tệp)
+                  </span>
+                  <strong className="mt-1 block text-display font-semibold tabular-nums text-white">
+                    {formatPercent(output.utilizationPercent)}
+                  </strong>
                 </div>
-                <div className="flex-1 min-w-0 overflow-x-auto flex items-center gap-1.5 pb-0.5">
-                  {results.map((res) => {
-                    const active = res.id === activeResult?.id;
+                <div className="flex min-w-0 max-h-32 flex-1 basis-64 flex-wrap gap-2 overflow-y-auto">
+                  {results.map((result) => {
+                    const active = result.id === activeResult?.id;
                     return (
                       <button
-                        key={res.id}
+                        key={result.id}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => {
-                          setActiveResultId(res.id);
-                          setActiveFolderItemId(res.id);
+                          setActiveResultId(result.id);
+                          setActiveFolderItemId(result.id);
                         }}
-                        className={`px-2.5 py-1 rounded-lg text-xs border whitespace-nowrap shrink-0 cursor-pointer ${
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-colors duration-150 ${
                           active
-                            ? "bg-[var(--bg-elevated)] border-[var(--border-highlight)] text-[var(--accent)] font-semibold"
-                            : "bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                            ? "bg-marigold text-ink-black"
+                            : "bg-white/10 text-white/85 hover:bg-white/20"
                         }`}
                       >
-                        {res.label} ({res.output.utilizationPercent}%)
+                        {result.label} ·{" "}
+                        {formatPercent(result.output.utilizationPercent)}
                       </button>
                     );
                   })}
                 </div>
-              </div>
+              </section>
             )}
 
             {!output ? (
-              <section className="panel p-10 flex flex-col items-center justify-center text-center space-y-2.5">
-                <div className="w-11 h-11 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-highlight)] flex items-center justify-center text-[var(--accent)]">
+              <section className="panel p-12 flex flex-col items-center justify-center text-center space-y-3">
+                <div className="w-12 h-12 rounded-full bg-[var(--btn-ghost-bg)] text-[var(--btn-ghost-text)] flex items-center justify-center">
                   <Layers className="w-5 h-5" />
                 </div>
-                <div className="text-sm font-semibold text-[var(--text-primary)]">
+                <div className="text-base font-semibold text-[var(--text-primary)]">
                   Chưa có kết quả xếp vải
                 </div>
-                <p className="text-xs text-[var(--text-secondary)] max-w-md">
-                  Hãy chọn file từ thư mục <strong>db</strong> hoặc upload thêm file/folder, sau đó bấm{" "}
-                  <strong className="text-[var(--accent)]">Chạy xếp vải</strong> để xem hình ảnh khổ vải 6000 × 1500.
+                <p className="text-sm text-[var(--text-body)] max-w-md">
+                  Chọn một hoặc nhiều tệp từ cây thư mục <strong>db</strong> bên
+                  trái, hoặc tải lên thư mục rập mới, rồi bấm{" "}
+                  <strong className="text-[var(--text-primary)]">
+                    Chạy xếp vải
+                  </strong>
+                  .
                 </p>
               </section>
             ) : (
-              <section className="panel overflow-hidden">
-                <div className="px-3 sm:px-4 py-2.5 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+              <section className="panel-mockup overflow-hidden">
+                <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                     <span className="font-semibold text-[var(--text-primary)]">
-                      Hình ảnh khổ vải ({activeResult?.label})
+                      Sơ đồ khổ vải ({activeResult?.label})
                     </span>
-                    <span className="px-2 py-0.5 rounded text-xs font-medium bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--accent)]">
-                      {activeResult?.engine === "rust" ? "Rust Backend" : "Mock Fallback"}
-                    </span>
-                    <span className="text-[var(--text-secondary)]">
-                      Khổ cố định:{" "}
-                      <strong className="font-mono text-[var(--accent)]">
+                    <span className="text-xs text-[var(--text-secondary)]">
+                      Khổ:{" "}
+                      <strong className="text-[var(--text-primary)]">
                         6000 × 1500
                       </strong>
                     </span>
-                    <span className="text-[var(--text-secondary)]">
-                      Hiệu suất:{" "}
-                      <strong className="text-[var(--success)]">
-                        {output.utilizationPercent}%
-                      </strong>
-                    </span>
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-xs text-[var(--text-secondary)]">
                       Số mảnh:{" "}
                       <strong className="text-[var(--text-primary)]">
                         {output.totalPiecesPlaced}
                       </strong>
                     </span>
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-xs text-[var(--text-secondary)]">
                       Thực tế:{" "}
-                      <strong className="font-mono text-[var(--text-primary)]">
+                      <strong className="text-[var(--text-primary)]">
                         {formatDuration(output.executionTimeMs / 1000, 2)}
                       </strong>{" "}
-                      • {output.threadsUsed} luồng
+                      · {output.threadsUsed} luồng
                     </span>
                   </div>
 
@@ -1537,22 +1499,26 @@ export function NestingView({
                     <button
                       type="button"
                       onClick={() =>
-                        setZoom((z) => Math.max(0.5, Number((z - 0.2).toFixed(1))))
+                        setZoom((z) =>
+                          Math.max(0.5, Number((z - 0.2).toFixed(1)))
+                        )
                       }
-                      className="p-1.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
+                      className="p-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
                       title="Thu nhỏ"
                     >
                       <ZoomOut className="w-3.5 h-3.5" />
                     </button>
-                    <span className="text-xs font-mono px-1.5 text-[var(--text-secondary)]">
+                    <span className="text-xs font-medium px-2 text-[var(--text-secondary)] tabular-nums">
                       {Math.round(zoom * 100)}%
                     </span>
                     <button
                       type="button"
                       onClick={() =>
-                        setZoom((z) => Math.min(2.5, Number((z + 0.2).toFixed(1))))
+                        setZoom((z) =>
+                          Math.min(2.5, Number((z + 0.2).toFixed(1)))
+                        )
                       }
-                      className="p-1.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
+                      className="p-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
                       title="Phóng to"
                     >
                       <ZoomIn className="w-3.5 h-3.5" />
@@ -1560,7 +1526,7 @@ export function NestingView({
                     <button
                       type="button"
                       onClick={() => setZoom(1)}
-                      className="p-1.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
+                      className="p-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
                       title="Đặt lại"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
