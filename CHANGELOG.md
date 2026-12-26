@@ -3,6 +3,7 @@
 ## [0.1.0] - 2026-12-24
 
 ### Changed
+- Bỏ đơn hàng mẫu và hàm xếp vải giả lập; `mockData.ts` đổi thành `fabricNesting.ts`. Khi bộ giải lỗi, màn hình báo lỗi thay vì hiện kết quả giả lập.
 - Đổi giao diện `frontend/` sang phong cách bảng điều khiển sáng, phẳng: khung bo tròn, sidebar chỉ còn 4 màn hình, thanh trên dạng đường dẫn, font Inter đóng gói sẵn (`@fontsource-variable/inter`) và bộ màu Sáng/Tối mới trong `index.css`; chế độ Sáng là mặc định.
 - Rút gọn `DashboardView.tsx` theo việc người dùng cần làm: số đơn cần xếp, 3 ô trạng thái bấm để lọc và danh sách đơn với một nút hành động (`Xếp vải` hoặc `Xem sơ đồ`); bỏ các thẻ chỉ số cũ.
 - Thêm `InsightsPanel.tsx` (thông báo, hoạt động, khách hàng), mở bằng nút chuông.
@@ -16,8 +17,20 @@
 - Sửa bài test chập chờn trong `backend/rust/crates/nesting-core/src/solver.rs`: bộ giải dừng theo thời gian nên hai lần chạy có thể lệch khoảng 0,1 mm; test nay kiểm số bộ xếp được và tính hợp lệ của từng lần chạy thay vì đòi tọa độ giống hệt.
 - Tách các API trong `frontend/vite.config.ts` sang `frontend/server/nestingApi.ts` để bản chạy trên máy và bản host dùng chung; bộ xếp vải chạy được trên Linux khi đã biên dịch `nesting-cli`.
 - Trang Formcut (`frontend/formcut/`) dùng đường dẫn tương đối để chạy chung địa chỉ với PPNest.
+- Gom tệp JSON theo đơn hàng (`frontend/src/data/orderRecords.ts`): mỗi thư mục trong `db/` là một đơn, tệp ngoài thư mục theo `orderCode` hoặc nằm trong **Tệp lẻ**; tải nhiều tệp cùng lúc tạo thành một đơn mới. Kết quả lưu kèm tên đơn nên hai đơn có tệp trùng tên không ghi đè nhau.
+- Dashboard và Đơn hàng tính trạng thái và **Avg U** (trung bình hiệu suất các tệp đã xếp) theo đơn; Xếp vải hiện U của tệp đang xem.
+- Bỏ viền, đường kẻ và khung ngoài ở mọi màn hình, kể cả trang Formcut khi nhúng trong PPNest; ô đang chọn bằng bàn phím có viền focus.
+- Đổi giao diện sang phong cách phòng trưng bày: nền xám nhạt, khung trắng góc 2px, nút dạng viên thuốc, chỉ dùng đen trắng xám; dải xanh trên cùng báo đơn cần làm tiếp và mở được đơn đó. Thanh bên được thay bằng menu ngang.
+- Sửa tệp ghi hình dạng bằng `polygon` (cm) gửi sang bộ giải Rust ra 0 mảnh: đổi sang `vertices` (mm) trước khi gửi. Tệp không xếp được mảnh nào nay báo lỗi và không tính vào Avg U.
+
+- Tách rập từ ảnh: bỏ người mẫu và bước chọn số đo cơ thể, còn 3 bước; màn hình 3D hiện bốn cỡ S, M, L, XL cạnh nhau, trong đó S, L, XL ước tính theo tỉ lệ từ cỡ M.
 
 ### Added
+- Thêm **Mô phỏng 3D** trong Kế hoạch cắt (`GarmentSimulation.tsx`, `src/simulation/`): nhận kiểu trang phục (quần, chân váy, áo, túi) từ bộ rập, ráp các mảnh chính rồi mô phỏng vải ngay trên trình duyệt, hiện các cỡ S, M, L, XL cạnh nhau cùng tỉ lệ kèm số đo. Dùng thêm thư viện `three`.
+- Thêm màn hình **Kế hoạch cắt** (`CutPlanView.tsx`, `CutSettings.tsx`, `CutResult.tsx`, `MarkerDrawing.tsx`) theo đề Vòng Chung kết: tải tệp đơn hàng `W`/`order`/`pieces`, tự phối cỡ, chia số lớp và bàn trải, đưa ra các phương án rồi chọn hiệu suất cao nhất, hiện bảng 9 dòng chỉ tiêu, xuất JSON kết quả, hình sơ đồ và báo cáo in được. Chế độ **Một sơ đồ** giác theo số bộ tự nhập hoặc được gợi ý.
+- Thêm chỉnh tay sơ đồ (`MarkerEditor.tsx`): kéo, khóa, xoay, bỏ chi tiết, báo ngay khi thiếu chi tiết hoặc chồng lấn, giác lại phần chưa khóa.
+- Thêm lệnh `nesting-cli plan` (`strip.rs`, `plan_choice.rs`, `plan.rs`) và bộ kiểm tra độc lập `backend/nesting/cutting_plan.py`.
+- Thêm sửa và xóa đơn hàng (`OrderDialogs.tsx`, `server/orderStore.ts`): hỏi lại trước khi xóa, đơn đã xóa nằm trong `db/trash` và hoàn tác được.
 - Thêm bản Docker để host (`backend/Dockerfile`, `backend/docker-entrypoint.sh`, `frontend/server/production.ts`): một địa chỉ, có mật khẩu, Formcut ở mức demo; hướng dẫn ở `backend/HUONG_DAN_HOST.md`; workflow `.github/workflows/docker.yml` dựng và chạy thử bản này.
 - Thêm mục **Rập tương tự trong bộ dữ liệu** (`similar11.py`, `frontend/formcut/work.js`): so hình thân trước và thân sau với 752 bộ rập GarmentCodeData, kèm `test_similar11.py`.
 - Đưa mã Formcut vào `backend/formcut/` và giao diện vào `frontend/formcut/`, chọn cổng bằng `FORMCUT_PORT`.

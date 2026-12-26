@@ -3,13 +3,17 @@ import fs from "node:fs";
 import type http from "node:http";
 import os from "node:os";
 import path from "node:path";
+import { ApiRoute, readJsonBody, readQuery, RequestError, resolveInside, sendJson } from "./http";
+import { createOrderRoutes } from "./orderStore";
+import { createPlanRoutes } from "./planJobs";
 
 const PROJECT_ROOT = path.resolve(process.cwd(), "..");
 const DB_ROOT = path.join(PROJECT_ROOT, "db");
 const DB_OUTPUT = path.join(DB_ROOT, "output");
 const RELEASE_DIR = path.join(PROJECT_ROOT, "backend/rust/target/release");
 const CLI_NAME = process.platform === "win32" ? "nesting-cli.exe" : "nesting-cli";
-const MAX_BODY_BYTES = 50 * 1024 * 1024;
+const INTERNAL_FOLDERS = ["output", "cutting", "trash"];
+const CLI_PATH = process.env.NESTING_CLI_BIN || path.join(RELEASE_DIR, CLI_NAME);
 const DEFAULT_TIME_LIMIT_SEC = 15;
 const DEFAULT_THREADS = 4;
 const SOLVER_GRACE_SEC = 15;
@@ -23,53 +27,8 @@ interface DbTreeItem {
   mtimeMs: number;
 }
 
-interface ApiRoute {
-  method: "GET" | "POST";
-  handle: (
-    request: http.IncomingMessage,
-    response: http.ServerResponse
-  ) => Promise<void> | void;
-}
-
-class RequestError extends Error {
-  constructor(
-    readonly status: number,
-    message: string
-  ) {
-    super(message);
-  }
-}
-
 const dbItemCache = new Map<string, DbTreeItem>();
 let solverQueue: Promise<unknown> = Promise.resolve();
-
-function sendJson(response: http.ServerResponse, status: number, body: unknown) {
-  response.writeHead(status, { "Content-Type": "application/json" });
-  response.end(JSON.stringify(body));
-}
-
-async function readJsonBody<T>(request: http.IncomingMessage): Promise<T> {
-  const chunks: Buffer[] = [];
-  let size = 0;
-  for await (const chunk of request as AsyncIterable<Buffer>) {
-    size += chunk.length;
-    if (size > MAX_BODY_BYTES) throw new RequestError(413, "Request is too large");
-    chunks.push(chunk);
-  }
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8")) as T;
-  } catch {
-    throw new RequestError(400, "Invalid request JSON");
-  }
-}
-
-function resolveInside(root: string, relativePath: string): string | null {
-  const target = path.resolve(root, relativePath);
-  const relative = path.relative(root, target);
-  const isInside =
-    relative !== "" && !relative.startsWith("..") && !path.isAbsolute(relative);
-  return isInside ? target : null;
-}
 
 function countPieces(filePath: string): number {
   try {
@@ -111,17 +70,17 @@ function listDbFiles(directory: string): DbTreeItem[] {
     .flatMap((entry) => {
       const fullPath = path.join(directory, entry.name);
       if (entry.isDirectory()) {
-        const isOutput =
-          directory === DB_ROOT && entry.name.toLowerCase() === "output";
-        return isOutput ? [] : listDbFiles(fullPath);
+        const isInternal =
+          directory === DB_ROOT &&
+          INTERNAL_FOLDERS.includes(entry.name.toLowerCase());
+        return isInternal ? [] : listDbFiles(fullPath);
       }
       return entry.isFile() ? [describeDbFile(fullPath)] : [];
     });
 }
 
 function sendDbFile(request: http.IncomingMessage, response: http.ServerResponse) {
-  const { searchParams } = new URL(request.url ?? "/", "http://localhost");
-  const relativePath = (searchParams.get("path") ?? "").replace(/^db[\\/]/, "");
+  const relativePath = readQuery(request, "path").replace(/^db[\\/]/, "");
   const filePath = resolveInside(DB_ROOT, relativePath);
   if (!filePath || !fs.existsSync(filePath)) {
     throw new RequestError(404, "File not found");
@@ -240,8 +199,6 @@ function clamp(value: unknown, fallback: number, maximum: number): number {
 }
 
 function createNestRoute(maxTimeLimitSec: number): ApiRoute {
-  const cliPath =
-    process.env.NESTING_CLI_BIN || path.join(RELEASE_DIR, CLI_NAME);
   return {
     method: "POST",
     handle: async (request, response) => {
@@ -250,12 +207,12 @@ function createNestRoute(maxTimeLimitSec: number): ApiRoute {
         timeLimitSec?: number;
         threads?: number;
       }>(request);
-      if (!fs.existsSync(cliPath)) {
+      if (!fs.existsSync(CLI_PATH)) {
         throw new RequestError(500, "nesting-cli binary not found");
       }
       const result = await enqueueSolver(() =>
         runSolver(
-          cliPath,
+          CLI_PATH,
           body.inputJson ?? "{}",
           clamp(body.timeLimitSec, DEFAULT_TIME_LIMIT_SEC, maxTimeLimitSec),
           clamp(body.threads, DEFAULT_THREADS, os.availableParallelism())
@@ -279,6 +236,11 @@ export function createNestingApi({ maxTimeLimitSec }: { maxTimeLimitSec: number 
     "/api/db-outputs": { method: "GET", handle: listOutputs },
     "/api/db-save-output": { method: "POST", handle: saveOutput },
     "/api/nest": createNestRoute(maxTimeLimitSec),
+    ...createOrderRoutes(DB_ROOT),
+    ...createPlanRoutes({
+      cliPath: CLI_PATH,
+      enqueue: enqueueSolver,
+    }),
   };
 
   return (request: http.IncomingMessage, response: http.ServerResponse) => {

@@ -4,6 +4,7 @@ use std::process;
 use std::time::Instant;
 
 use nesting_core::collision::G_SAFE;
+use nesting_core::plan::solve_request;
 use nesting_core::ml_solver::MlModelWeights;
 use nesting_core::model::{load_instance_with_default_sheet, to_json_text};
 use nesting_core::solver::{solve_with_options_from, SolveConfig};
@@ -185,6 +186,28 @@ fn run_verify(args: &[String], default_sheet: (f64, f64)) -> i32 {
     }
 }
 
+fn run_plan(args: &[String]) -> i32 {
+    let [input, output] = args else {
+        eprintln!("Usage: nesting-cli plan <request.json> <result.json>");
+        return 2;
+    };
+    let solved = fs::read_to_string(input)
+        .map_err(|e| format!("{input}: {e}"))
+        .and_then(|text| solve_request(&text));
+    let result = match solved {
+        Ok(result) => result,
+        Err(message) => {
+            eprintln!("{message}");
+            return 1;
+        }
+    };
+    if let Err(e) = fs::write(output, result.to_string()) {
+        eprintln!("{output}: {e}");
+        return 1;
+    }
+    0
+}
+
 fn parse_threads(s: &str) -> Result<Option<usize>, String> {
     if s == "auto" {
         Ok(None)
@@ -203,12 +226,15 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() || args.iter().any(|a| a == "-h" || a == "--help") {
         eprintln!(
-            "Usage:\n  nesting-cli <in.json> <out.json> [--time-limit 98] [--stall 25] [--threads 1|auto|N] [--seed 0] [--default-sheet L W] [--sparrow-bin PATH] [--sparrow-mode auto|always|off]\n  nesting-cli --batch <dir_in> <dir_out> [--jobs 4] [--threads 1|auto|N] [--time-limit 98] [--stall 25] [--csv out.csv] [--limit N] [--default-sheet L W] [--sparrow-bin PATH] [--sparrow-mode auto|always|off]\n  nesting-cli verify <in.json> <out.json> [--strict|--strict-105|--min-gap MM]\n\n--stall S stops a file early once nothing improved for S seconds and the best seed for the next set is more than 2.5% longer than the sheet."
+            "Usage:\n  nesting-cli <in.json> <out.json> [--time-limit 98] [--stall 25] [--threads 1|auto|N] [--seed 0] [--default-sheet L W] [--sparrow-bin PATH] [--sparrow-mode auto|always|off]\n  nesting-cli --batch <dir_in> <dir_out> [--jobs 4] [--threads 1|auto|N] [--time-limit 98] [--stall 25] [--csv out.csv] [--limit N] [--default-sheet L W] [--sparrow-bin PATH] [--sparrow-mode auto|always|off]\n  nesting-cli verify <in.json> <out.json> [--strict|--strict-105|--min-gap MM]\n  nesting-cli plan <request.json> <result.json>\n\n--stall S stops a file early once nothing improved for S seconds and the best seed for the next set is more than 2.5% longer than the sheet."
         );
         process::exit(if args.is_empty() { 2 } else { 0 });
     }
 
     let mut default_sheet: (f64, f64) = (6000.0, 1500.0);
+    if args[0] == "plan" {
+        process::exit(run_plan(&args[1..]));
+    }
     if args[0] == "verify" {
         process::exit(run_verify(&args[1..], default_sheet));
     }

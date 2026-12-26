@@ -1,0 +1,88 @@
+export type SizeCounts = Record<string, number>;
+
+export type Vertex = [number, number];
+
+export type Direction = "one-way" | "per-set" | "free";
+
+export type PieceAngle = 0 | 180;
+
+export interface OrderPiece {
+  id: string;
+  size: string;
+  quantity: number;
+  vertices: Vertex[];
+}
+
+export interface OrderData {
+  W: number;
+  order: SizeCounts;
+  pieces: OrderPiece[];
+}
+
+export interface MarkerPlacement {
+  set_id: number;
+  size: string;
+  piece_id: string;
+  angle: PieceAngle;
+  vertices: Vertex[];
+  locked?: boolean;
+}
+
+export interface Marker {
+  marker_id: number;
+  counts: SizeCounts;
+  spreads: number[];
+  placements: MarkerPlacement[];
+}
+
+export interface CutPlan {
+  name: string;
+  markers: Marker[];
+}
+
+export interface PlanSettings {
+  mode: "plan" | "marker";
+  direction: Direction;
+  rotations: Record<string, PieceAngle>;
+  maxLayers: number | null;
+  maxSets: number | null;
+  maxLength: number | null;
+  ratio: SizeCounts | null;
+  timeLimitSec: number;
+}
+
+export interface PlanSummary {
+  efficiency: number;
+  markerCount: number;
+  fabricMeters: number;
+  productCount: number;
+}
+
+export interface PlanResult {
+  settings: PlanSettings;
+  plans: CutPlan[];
+  recommendedIndex: number;
+  elapsedSec: number;
+  summary: PlanSummary | null;
+}
+
+export interface CutOrder {
+  id: string;
+  title: string;
+  customer: string;
+  data: OrderData;
+  result?: PlanResult | null;
+  markerResult?: PlanResult | null;
+  updatedAtMs: number;
+}
+
+export interface CutOrderEntry {
+  id: string;
+  title: string;
+  customer: string;
+  width: number;
+  order: SizeCounts;
+  pieceCount: number;
+  summary: PlanSummary | null;
+  updatedAtMs: number;
+}

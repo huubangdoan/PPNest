@@ -49,13 +49,17 @@ PPNest/
 │   │   └── ppj-logo.png              # Logo thương hiệu PPJ GROUP
 │   ├── src/
 │   │   ├── components/
+│   │   │   ├── CutPlanView.tsx       # Kế hoạch cắt theo đơn hàng
 │   │   │   ├── DashboardView.tsx
 │   │   │   ├── DeskShell.tsx         # Khung ERPNext Desk, Awesomebar, Sidebar, Sáng/Tối
 │   │   │   ├── DigitizerView.tsx
+│   │   │   ├── GarmentSimulation.tsx # Mô phỏng 3D các cỡ từ bộ rập
 │   │   │   ├── NestingView.tsx       # Cây thư mục BOM, cấu hình & xem khổ vải 6000x1500
 │   │   │   └── OrdersView.tsx
 │   │   ├── data/
-│   │   │   └── mockData.ts
+│   │   │   ├── cutPlan.ts            # Chỉ tiêu và kiểm tra kế hoạch cắt
+│   │   │   └── fabricNesting.ts
+│   │   ├── simulation/               # Ráp rập và mô phỏng vải trên trình duyệt
 │   │   ├── types/
 │   │   │   └── ppnest.ts
 │   │   ├── App.tsx

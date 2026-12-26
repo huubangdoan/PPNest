@@ -1,4 +1,7 @@
-export type WorkspaceId = "dashboard" | "nesting" | "orders" | "digitizer";
+import { CutOrderEntry } from "./cutting";
+
+export type WorkspaceId =
+  "dashboard" | "cutting" | "nesting" | "orders" | "digitizer";
 
 export type FabricType = "one-way" | "striped" | "textured" | "wash";
 
@@ -70,23 +73,27 @@ export interface NestingOutputJson {
 
 export type OrderStatus = "pending" | "processing" | "completed";
 
-export interface OrderTimelineEntry {
-  time: string;
+export interface OrderNote {
+  timeMs: number;
   actor: string;
   action: string;
+}
+
+export interface OrderFile {
+  name: string;
+  sourcePath: string | null;
+  patternCount: number | null;
+  updatedAtMs: number;
+  input: NestingInputJson | null;
+  output: NestingOutputJson | null;
 }
 
 export interface OrderItem {
   id: string;
   title: string;
   customer: string;
-  fabricType: FabricType;
-  fabricWidthCm: number;
-  pieceCount: number;
-  utilizationPercent: number | null;
-  status: OrderStatus;
-  updatedAt: string;
-  inputJson: NestingInputJson;
-  cachedOutput?: NestingOutputJson;
-  timeline: OrderTimelineEntry[];
+  fabricType?: FabricType;
+  files: OrderFile[];
+  notes: OrderNote[];
+  cutting?: CutOrderEntry;
 }

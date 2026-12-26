@@ -1,5 +1,4 @@
 const viewNames={front:'Mặt trước',back:'Mặt sau',left:'Bên trái',right:'Bên phải'}
-const profileNames={Regular:'Tiêu chuẩn',Petite:'Nhỏ nhắn',Compact:'Nhỏ gọn',Tall:'Cao',Mismatch:'Thử độ lệch cỡ',Custom:'Tự nhập'}
 const categories={Top:'Áo',Legs:'Quần',Skirt:'Chân váy','Top + skirt':'Đầm hoặc bộ áo và chân váy','Top + legs':'Áo liền quần hoặc bộ áo và quần'}
 const partNames={Bodice:'Thân áo',Sleeves:'Tay áo','Sleeve cuffs':'Măng sét',Collar:'Cổ áo',Hood:'Mũ trùm',Waistband:'Cạp',Skirt:'Phần váy','Trouser legs':'Ống quần'}
 function localMessage(t){
@@ -12,11 +11,11 @@ function localMessage(t){
  [/No reliable extra/,'Chưa tìm được đường ghép bổ sung đáng tin cậy. Thêm góc chụp hoặc nhập rập đã sửa.'],
  [/No reliable|ambiguous/,'Chưa xác định được đường ráp. Kiểm tra các cạnh cần may và các khoảng mở.'],
  [/overlapping joins|surface has disconnected/,'Mặt vải bị rời hoặc chồng cạnh. Kiểm tra các đường may và góc hẹp.'],
- [/large gaps|uncovered/,'Có khoảng hở lớn. Kiểm tra đường ráp, vị trí và số đo.'],
- [/slipped/,'Trang phục bị trượt. Kiểm tra điểm treo, khoảng mở và số đo.'],
- [/intersects the body/,'Vải xuyên vào cơ thể. Kiểm tra số đo và độ dư.'],
+ [/large gaps|uncovered/,'Có khoảng hở lớn. Kiểm tra đường ráp và vị trí các mảnh.'],
+ [/slipped/,'Trang phục bị trượt. Kiểm tra điểm treo và khoảng mở.'],
+ [/intersects the body/,'Có chỗ rập hơi chật. Kiểm tra kích thước các mảnh.'],
  [/crosses itself/,'Vải xuyên qua nhau. Kiểm tra vị trí và đường ráp.'],
- [/Excessive/,'Vải căng quá mức. Kiểm tra chiều dài các cạnh và số đo.'],
+ [/Excessive/,'Vải căng quá mức. Kiểm tra chiều dài các cạnh.'],
  [/outside the body|outside the fitting|orientation|clustered|placement|coordinates/,'Kiểm tra vị trí, hướng xoay và đơn vị của các mảnh.'],
  [/collapsed|invalid mesh|Unstable|usable faces/,'Không tạo được mặt vải ổn định. Kiểm tra đơn vị và hướng may.'],
  [/20 MP|smaller photos/,'Hãy giảm dung lượng ảnh. Mỗi ảnh tối đa 20 triệu điểm ảnh.'],
@@ -24,8 +23,6 @@ function localMessage(t){
  [/garment selection/,'Lựa chọn loại trang phục không hợp lệ.'],
  [/front view/,'Vui lòng thêm ảnh mặt trước.'],
  [/GarmentCode JSON/,'Chọn tệp JSON GarmentCode có các mảnh rập và đường may.'],
- [/Waist height/,'Chiều cao eo cần bằng 56–69% chiều cao cơ thể trong mô hình này.'],
- [/rig range|body measurements/,'Kiểm tra số đo cơ thể và đơn vị cm. Giá trị nằm ngoài phạm vi mô hình.'],
  [/allowances|allowance|stitch-line/,'Dùng tọa độ đường may đã trừ phần chừa đường may.'],
  [/open and sewn/,'Một cạnh vừa được đánh dấu để mở vừa có đường may.'],
  [/boundary|outline|dart|zero length/,'Kiểm tra đường bao kín, điểm trùng và đầu ly.'],
@@ -62,13 +59,12 @@ async function recognizePhotos(){
  }catch(e){if(seq===pending&&step===1){box.textContent=e.message;status('Cần kiểm tra',true)}}
 }
 function diagnostics(r){
- const f=run?.fit,s=run?.stats,c=r.continuity
+ const s=run?.stats,c=r.continuity
  return [r.panels+' mảnh · '+r.seams+' đường ráp · '+r.groups.length+' nhóm',
   'Đơn vị rập · '+r.mm_per_unit+' mm',
   ...r.issues.map(localMessage),
   c&&('Đoạn đã ghép · '+(c.segments-c.unresolved)+' / '+c.segments+'\nKhe lớn nhất · '+c.max_gap_mm+' mm\nCặp tam giác xuyên nhau · '+(c.crossing_pairs??'chưa đo')+'\nNếp gập mạnh · '+c.folded_segments),
-  s&&('Độ biến dạng P95 · '+s.strain+'%\nĐỉnh xuyên cơ thể · '+s.inside),
-  f&&('Điểm tiếp xúc xuyên cơ thể · '+f.sampleHits+'\nSố đo nhập / đo trên mô hình (cm)\n'+f.target.map((v,i)=>labels[i]+' · '+v+' / '+f.measured[i]).join('\n')),
+  s&&('Độ biến dạng P95 · '+s.strain+'%'),
   data.record&&('Độ trùng rập · '+pct(data.record.pattern11)+'\nĐộ trùng ảnh · '+pct(data.record.visual11))
  ].filter(Boolean).join('\n')
 }
@@ -170,7 +166,7 @@ function showTab(b){
 }
 function download(text,type,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-let step=1,title='',profiles={},run=null,source='',running=false
+let step=1,title='',run=null,source='',running=false
 const samples={joined:'Đầm ráp eo',continuous:'Đầm liền',top:'Áo kiểu',skirt:'Chân váy',photo:'Đầm xám'}
 const sampleIds={top:'rand_300PM233IZ',skirt:'rand_2C2MCFXST8'}
 function warn(message){$('msg').textContent=message}
@@ -188,9 +184,9 @@ $('advanced').onclick=()=>advanced()
 $('close').onclick=()=>$('drawer').close()
 function setStep(i){
  step=i;warn('')
- for(let j=1;j<=4;j++)$('s'+j).hidden=j!==i
+ for(let j=1;j<=3;j++)$('s'+j).hidden=j!==i
  Array.from($('steps').children).forEach((b,j)=>b.classList.toggle('on',i===j+1))
- $('primary').textContent=i===1?(images.front?'Dự đoán các mảnh rập':'Chọn ảnh mặt trước'):i===2?(data.blocked?'Thêm hoặc thay ảnh':'Chọn số đo cơ thể'):i===3?'Tạo mô phỏng 3D':(run?.vertices?'Chỉnh số đo':'Kiểm tra lại rập')
+ $('primary').textContent=i===1?(images.front?'Dự đoán các mảnh rập':'Chọn ảnh mặt trước'):i===2?(data.blocked?'Thêm hoặc thay ảnh':'Tạo mô phỏng 3D'):'Kiểm tra lại rập'
 }
 function photoInputs(){
  $('photos').innerHTML=views.map((k,i)=>'<label><input type=file hidden accept="image/jpeg,image/png,image/webp" onchange="changeView(this,\''+k+'\')">'+(images[k]?'<img alt="'+viewNames[k]+'" src="'+images[k]+'">':'<b>+</b>')+viewNames[k]+(i?'':' · bắt buộc')+'</label>').join('')
@@ -252,7 +248,7 @@ async function showSimilar(){
  }
 }
 function updateCheck(){
- run=null;reviewPanel();tileView();setStep(2);status(data.blocked?'Cần kiểm tra':'Có thể thử đồ',data.blocked)
+ run=null;reviewPanel();tileView();setStep(2);status(data.blocked?'Cần kiểm tra':'Sẵn sàng dựng 3D',data.blocked)
 }
 function undoPairs(){data=data.previous;updateCheck()}
 async function extraPairs(){
@@ -271,7 +267,7 @@ function reviewPanel(){
  adjustPanel()
  $('count').textContent=r.panels+' mảnh · '+r.seams+' đường ráp'+(data.draft.evidence&&Object.keys(images).length<4?' · Thiếu góc chụp. Đường may khuất chỉ là ước lượng.':'')
  $('problems').innerHTML=(r.issues.length&&data.recognition?'<div>Đã đọc được ảnh. Chưa thể dựng 3D vì rập còn lỗi.</div>':'')+r.issues.map(t=>'<div>'+esc(localMessage(t))+'</div>').join('')
- $('fixes').innerHTML=(r.issues.length?'<p>Thử thêm ảnh mặt sau hoặc bên hông. Nếu có tệp rập, hãy nhập lại sau khi sửa đường ráp.</p>':'<p>'+(data.draft.evidence?.sewing?'Mọi đường may đã khớp chiều dài, không còn mảnh rời.'+(data.draft.evidence.sewing.gathered?' Có '+data.draft.evidence.sewing.gathered+' đường cần nhún hoặc cầm vải.':''):'Các mảnh đã nối.')+' Hãy thử trên người mẫu để kiểm tra độ vừa.</p>')+'<button onclick="advanced(\'inspect\')">Xem mảnh rập và đường may</button>'
+ $('fixes').innerHTML=(r.issues.length?'<p>Thử thêm ảnh mặt sau hoặc bên hông. Nếu có tệp rập, hãy nhập lại sau khi sửa đường ráp.</p>':'<p>'+(data.draft.evidence?.sewing?'Mọi đường may đã khớp chiều dài, không còn mảnh rời.'+(data.draft.evidence.sewing.gathered?' Có '+data.draft.evidence.sewing.gathered+' đường cần nhún hoặc cầm vải.':''):'Các mảnh đã nối.')+' Có thể dựng 3D.</p>')+'<button onclick="advanced(\'inspect\')">Xem mảnh rập và đường may</button>'
  const number=name=>data.paths.findIndex(v=>v.name===name)+1
  const pairName=pair=>pair.map(([k,i])=>'mảnh '+number(k)+' cạnh '+i).join(' ↔ ')
  if(r.length.length||r.direction.length)$('problems').innerHTML+='<div>Cạnh đánh số từ 0 · '+[...r.length,...r.direction].map(pairName).join(' · ')+'</div>'
@@ -296,7 +292,7 @@ async function loadDraft(get,label,origin,photos={},key=''){
   if(seq!==revision)return
   data={...result,...check,blocked:!!check.review.issues.length}
   reviewPanel();tileView();setStep(2)
-  const uncertain=data.blocked||data.recognition?.review;status(uncertain?'Cần kiểm tra':'Có thể thử đồ',!!uncertain)
+  const uncertain=data.blocked||data.recognition?.review;status(uncertain?'Cần kiểm tra':'Sẵn sàng dựng 3D',!!uncertain)
  }catch(e){
   if(seq===revision){showPhotos();status('Cần kiểm tra',true);warn('Không đọc được dữ liệu. '+(e instanceof SyntaxError?'Hãy chọn tệp rập JSON hợp lệ.':e.message))}
  }finally{if(seq===revision)busy('')}
@@ -354,79 +350,46 @@ function adjustPanel(){
  const measured=k=>{const v=$(k)?.valueAsNumber,o=data.draft.evidence.outline;return v&&v!==(k==='fixWidth'?o.width_cm:o.length_cm)||s.sized&&v?v:null}
  $('fixRun').onclick=()=>predict({width:measured('fixWidth'),length:measured('fixLength'),category:$('fixKind').value,neck:$('neckRow').hidden?null:$('fixNeck').value||null,parts:Object.fromEntries(Array.from($('fixParts').querySelectorAll('input'),x=>[x.value,x.checked]))})
 }
-let form='',forms={},labels=[]
-const savedBodies={}
-function changeForm(next){
- if(form)savedBodies[form]={name:$('profile').value,values:Array.from($('fields').querySelectorAll('input'),el=>el.value)}
- form=next
- labels=['Chiều cao','Vòng ngực','Vòng eo','Vòng hông','Dài tay','Cao eo']
- profiles=forms[form]
- $('profile').innerHTML=[...Object.keys(profiles),'Custom'].map(k=>'<option value="'+k+'">'+profileNames[k]+'</option>').join('')
- $('profile').value=savedBodies[form]?.name||'Regular'
- fields(savedBodies[form]?.values)
-}
-function invalidateFit(){
- if(run){run=null;reviewPanel();$('fitSummary').replaceChildren();$('fitnote').textContent=''}
-}
-function fields(values){
- invalidateFit()
- const a=values||profiles[$('profile').value]
- if(!a)return
- $('fields').innerHTML=labels.map((l,i)=>'<label>'+l+'<input type=number '+(i===5?'placeholder="Tự động"':'required')+' step=.1 value="'+(a[i]??'')+'"></label>').join('')
-}
-$('forms').onchange=e=>changeForm(e.target.value)
-$('profile').onchange=()=>fields()
-$('fields').oninput=()=>{invalidateFit();$('profile').value='Custom'}
 function go(i){
  if(running)return
  if(i===1){showPhotos();return}
- if(!data&&i===3){setStep(3);status('Nhập số đo trước khi tải ảnh');$('primary').textContent='Tiếp tục tải ảnh';return}
  if(!data){warn('Trước tiên hãy chọn ảnh hoặc rập.');return}
  if(i===2||data.blocked){tileView();setStep(2);return}
- if(i===4)return fit()
- tileView();setStep(3);status('Chọn số đo')
+ fit()
 }
 Array.from($('steps').children).forEach((b,i)=>b.onclick=()=>go(i+1))
-$('primary').onclick=()=>step===1?predict():step===2?go(data.blocked?1:3):step===3?(data?fit():showPhotos()):go(run?.vertices?3:2)
+$('primary').onclick=()=>step===1?predict():go(step===2?(data.blocked?1:3):2)
 async function fit(){
  const seq=revision
- const target=Array.from($('fields').querySelectorAll('input')).map(el=>el.valueAsNumber)
- if($('fields').querySelector('label:last-child input').validity.badInput)return warn('Kiểm tra chiều cao eo theo cm.')
- if(Number.isNaN(target[5]))target.pop()
- if(target.length<5||target.some(v=>!isFinite(v)||v<=0)){setStep(3);return warn('Nhập số đo lớn hơn 0 theo cm.')}
- run=null;tileView();setStep(4);$('tools').hidden=true;$('fitSummary').replaceChildren();$('fitnote').textContent='Đang kiểm tra đường may, độ rủ và tiếp xúc với cơ thể.'
+ run=null;tileView();setStep(3);$('tools').hidden=true;$('fitSummary').replaceChildren();$('fitnote').textContent='Đang ráp các mảnh thành trang phục.'
  status('Đang kiểm tra');busy('Đang ráp các mảnh…')
- const timer=setTimeout(()=>{if(seq===revision)busy('Đang kiểm tra độ vừa…')},1200)
+ const timer=setTimeout(()=>{if(seq===revision)busy('Đang dựng 3D…')},1200)
  try{
-  const r=await api('fit11',{...data.draft,mannequin:form,profile:target})
+  const r=await api('fit11',data.draft)
   if(seq!==revision)return
   run=r;reviewPanel()
-  const notes=r.review.warnings||[]
   if(!r.vertices){
    $('fitnote').textContent=r.review.issues.map(localMessage).join(' ')
-   status('Cần kiểm tra',true);$('fitSummary').innerHTML='<button onclick="go(3)">Kiểm tra số đo</button>';return
+   status('Cần kiểm tra',true);$('fitSummary').innerHTML='<button onclick="go(2)">Kiểm tra lại rập</button>';return
   }
   const room=await import('./room.js')
   if(seq!==revision)return
   $('still').hidden=true;$('stage').hidden=false;room.display(r)
   $('camera').hidden=$('tools').hidden=false
-  $('caption').textContent='Kéo để xoay · Cuộn hoặc chụm ngón tay để thu phóng'
-  const ok=r.fit.pass&&!data.draft.evidence,basic=r.review.preview_only
-  status(basic?'Xem cơ bản':ok?'Sẵn sàng':'Rập ước lượng',!ok&&!basic&&!data.draft.evidence)
-  $('fitnote').textContent=basic?'Hình dáng cơ bản, áo được giữ ở vai hoặc eo. Chưa kiểm tra được độ vừa'+(notes.some(t=>/intersects|uncovered|Excessive/.test(t))?', có chỗ có thể chật.':'.'):(r.review.continuity?.crossing_pairs?'Vải xuyên qua nhau. Kiểm tra vị trí và đường may. ':r.review.continuity?.folded_segments?'Kiểm tra nếp gập ở cả hai mặt đường may. ':!r.fit.pass?'Kiểm tra vùng chật và độ căng trước khi dùng. ':data.draft.evidence?'Rập ước lượng từ ảnh. Kiểm tra đường may trước khi cắt. ':'Rập đạt các tiêu chí độ vừa cho số đo này. ')+ 'Đây là mô phỏng.'
-  $('fitSummary').innerHTML='<b>'+(form==='male'?'Nam':'Nữ')+' · '+profileNames[$('profile').value]+' · '+target[0]+' cm</b>'+r.fit.ease.map((v,i)=>v==null?'':'<div><span>'+labels[i+1]+' · độ dư</span><b>'+(v>0?'+':'')+v+' cm</b></div>').join('')
+  $('caption').textContent='Kéo để xoay · Cuộn hoặc chụm để thu phóng · Dáng M dựng từ rập, S, L, XL nhân theo tỉ lệ'
+  status('Xem hình dáng')
+  $('fitnote').textContent='Hình dáng ráp từ các mảnh rập, bốn cỡ xem cùng lúc. Cỡ S, L, XL chỉ là ước tính từ cỡ M.'+(data.draft.evidence?' Rập ước lượng từ ảnh, kiểm tra đường may trước khi cắt.':'')
  }catch(e){if(seq===revision){run=null;tileView();status('Cần kiểm tra',true);$('fitnote').textContent='Không thể xem trước. '+e.message}}
- finally{clearTimeout(timer);if(seq===revision){setStep(4);busy('')}}
+ finally{clearTimeout(timer);if(seq===revision){setStep(3);busy('')}}
 }
 async function init(){
  showPhotos()
- const [a,p]=await Promise.all([api('summary.json'),api('body-profiles')])
- rows=a;forms=p
- changeForm($('forms').querySelector(':checked').value)
+ const a=await api('summary.json')
+ rows=a
  const ok=a.filter(r=>r.visual11!=null),mean=(a,k)=>pct(sum(a,k)/a.length)
  api('check-results').then(d=>{
   const checks=Object.values(d)
-  $('stats').textContent+='\nKiểm tra hiển thị hiện tại · '+checks.filter(r=>r.ready).length+' / '+checks.length+' mẫu có thể hiển thị trên dáng nữ tiêu chuẩn. Chưa tính các đường ráp gợi ý.'
+  $('stats').textContent+='\nKiểm tra hiển thị hiện tại · '+checks.filter(r=>r.ready).length+' / '+checks.length+' mẫu có thể dựng 3D. Chưa tính các đường ráp gợi ý.'
  }).catch(()=>{})
  $('stats').textContent='Kết quả trước khi kiểm tra đường ráp\nĐộ trùng khớp rập · '+mean(a,'pattern10')+' → '+mean(a,'pattern11')+'\nĐộ trùng khớp hình ảnh · '+mean(ok,'visual10')+' → '+mean(ok,'visual11')+' ('+ok.length+' cặp mô phỏng)\n'+(a.length-ok.length)+' mẫu thiếu mô phỏng · '+mean(a,'visual11')+' nếu tính mẫu thiếu là 0\nF1 đường may dự đoán trực tiếp · '+pct(200*sum(a,'correct')/(sum(a,'actual')+sum(a,'proposed')))
  cases()
@@ -434,7 +397,6 @@ async function init(){
   const a=r.reused92
   $('pilot').textContent='Nhận diện chỉ dùng đường bao của trang phục. Hình in, màu, nếp gấp và bóng bên trong ảnh bị bỏ qua. Số mẫu đúng nhóm trên 92 mẫu mô phỏng đã dùng trước đây · ảnh trước 85/92, bốn góc 86/92. Tệp tải bên dưới là báo cáo của mô hình cũ.'
  }).catch(()=>$('pilot').textContent='Chưa tải được báo cáo.')
- if(location.pathname==='/editor')return go(3)
  if(['/pink-blouse.html','/green-tee.html'].includes(location.pathname)){
   images={front:location.pathname==='/pink-blouse.html'?'pink.png':'green.jpg'}
   return showPhotos()

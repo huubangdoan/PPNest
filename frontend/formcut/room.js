@@ -5,13 +5,15 @@ const el=id=>document.getElementById(id),host=el('stage')
 const renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true})
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));host.append(renderer.domElement)
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,2,12000),controls=new OrbitControls(cam,renderer.domElement)
-controls.enableDamping=true;controls.minDistance=400;controls.maxDistance=8500;controls.autoRotateSpeed=1.8
+controls.enableDamping=true;controls.minDistance=400;controls.maxDistance=11000;controls.autoRotateSpeed=1.8
 const model=new T.Group()
 scene.add(model,new T.HemisphereLight(0xfffaff,0xc9bdaf,1.65))
 for(const [x,y,z,i] of [[-4,6,4,1.65],[3,2,-4,1.9],[4,1,3,.48]]){
  const light=new T.DirectionalLight(0xfff9f3,i);light.position.set(x,y,z);scene.add(light)
 }
-let fabric,body,thread,y=850,dist=3400,dirty=true
+let fabric,thread,high=1000,radius=300,dirty=true
+// Chest and length relative to size M, one regular grade step apart.
+const grades=[[.95,.985],[1,1],[1.06,1.015],[1.12,1.03]]
 function mesh(v,f,mat){
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(v.flat(),3))
@@ -20,25 +22,37 @@ function mesh(v,f,mat){
 }
 function spin(on){controls.autoRotate=on;el('spin').textContent=on?'Tạm dừng':'Xoay tự động'}
 function angle(a){
- spin(false);const t=a*Math.PI/180,r=Math.max(dist,2260/cam.aspect)
- controls.target.set(0,y,0);cam.position.set(Math.sin(t)*r,y+6,Math.cos(t)*r);controls.update();dirty=true
+ spin(false);const t=a*Math.PI/180,k=Math.tan(Math.PI/12)
+ const r=Math.max(high/2,radius/cam.aspect)*1.2*grades[3][0]/k+radius*.5
+ controls.target.set(0,0,0);cam.position.set(Math.sin(t)*r,r*.05,Math.cos(t)*r);controls.update();dirty=true
+}
+let cols=4,rows=1
+function draw(){
+ const w=host.clientWidth/cols,h=host.clientHeight/rows
+ renderer.setScissorTest(true)
+ grades.forEach(([wide,tall],i)=>{
+  const box=[i%cols*w,(rows-1-Math.floor(i/cols))*h,w,h]
+  renderer.setViewport(...box);renderer.setScissor(...box)
+  model.scale.set(wide,tall,wide);renderer.render(scene,cam)
+ })
+ model.scale.set(1,1,1)
 }
 function size(){
  const w=host.clientWidth,h=host.clientHeight
  if(!w||!h)return
- renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true
+ cols=w<620?2:4;rows=4/cols
+ renderer.setSize(w,h);cam.aspect=w/cols/(h/rows);cam.updateProjectionMatrix();dirty=true
 }
 new ResizeObserver(size).observe(host)
 controls.addEventListener('change',()=>dirty=true)
-renderer.setAnimationLoop(()=>{if(!host.hidden){controls.update();if(dirty){renderer.render(scene,cam);dirty=false}}})
+renderer.setAnimationLoop(()=>{if(!host.hidden){controls.update();if(dirty){draw();dirty=false}}})
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>angle(+b.dataset.view))
 el('reset').onclick=()=>angle(12)
 el('spin').onclick=()=>spin(!controls.autoRotate)
 el('stitchToggle').onchange=e=>{thread.visible=e.target.checked;dirty=true}
-el('manToggle').onchange=e=>{body.visible=e.target.checked;dirty=true}
 el('dye').oninput=e=>{fabric.material.color.set(e.target.value);dirty=true}
 el('snapshot').onclick=()=>{
- scene.background=new T.Color('#f4f0eb');renderer.render(scene,cam)
+ scene.background=new T.Color('#fff');draw()
  renderer.domElement.toBlob(blob=>window.download(blob,'image/png','fit.png'));scene.background=null;dirty=true
 }
 el('glb').onclick=async()=>{
@@ -57,21 +71,16 @@ class StitchPath extends T.Curve {
 }
 export function display(d){
  model.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});model.clear()
- body=mesh(d.body.points,d.body.faces,new T.MeshStandardMaterial({color:0xc3beb3,roughness:.98,side:T.DoubleSide}))
  fabric=mesh(d.vertices,d.faces,new T.MeshPhysicalMaterial({color:el('dye').value,side:T.DoubleSide,roughness:.5,sheen:.56,sheenColor:0xffded5}))
  thread=new T.Group();model.add(thread)
  for(const s of d.seams){
   const vertices=s.map(i=>new T.Vector3(...d.vertices[i]))
   thread.add(new T.Mesh(new T.TubeGeometry(new StitchPath(vertices),s.length-1,1,6,false),new T.MeshStandardMaterial({color:0x324a44})))
  }
- body.visible=el('manToggle').checked;thread.visible=el('stitchToggle').checked
- const ys=d.vertices.map(v=>v[1]);y=(Math.min(...ys)+Math.max(...ys))/2
- dist=Math.max(1750,(Math.max(...ys)-Math.min(...ys))*2.45)
- const head=Math.max(...d.body.points.map(v=>v[1]))
- if(head>0&&y+dist*.268>head-215){
-  const low=Math.min(...ys)-64
-  y=(head+64+low)/2;dist=Math.max(dist,(head+128-low)*1.94)
- }
+ thread.visible=el('stitchToggle').checked
+ const ys=d.vertices.map(v=>v[1]),low=Math.min(...ys),top=Math.max(...ys)
+ high=top-low;radius=Math.max(...d.vertices.map(v=>Math.hypot(v[0],v[2])))
+ for(const part of model.children)part.position.y=-(low+top)/2
  size();angle(12)
 }
 
@@ -82,5 +91,5 @@ export function fromV9(d){
   const prev=edge.map(j=>v[j])
   for(let j=1;j<edge.length-1;j++)v[edge[j]]=prev[j].map((x,k)=>x*.54+.23*(prev[j-1][k]+prev[j+1][k]))
  }
- return {vertices:v.map(([x,y,z])=>[x,300-y,z]),faces:d.faces.map(([a,b,c])=>[a,c,b]),seams:d.seams,body:{points:[],faces:[]}}
+ return {vertices:v.map(([x,y,z])=>[x,300-y,z]),faces:d.faces.map(([a,b,c])=>[a,c,b]),seams:d.seams}
 }

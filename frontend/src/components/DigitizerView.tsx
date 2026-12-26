@@ -39,17 +39,19 @@ export function DigitizerView() {
       className="h-full flex flex-col items-center justify-center gap-3 p-6 text-center"
     >
       {formcutState === "checking" ? (
-        <p className="text-sm text-[var(--text-secondary)]">Đang mở Formcut...</p>
+        <p className="text-sm text-[var(--text-secondary)]">
+          Đang mở Formcut...
+        </p>
       ) : (
         <>
-          <h1 className="text-lg font-semibold">Formcut chưa chạy</h1>
+          <h1 className="text-xl font-medium">Formcut chưa chạy</h1>
           <p className="max-w-sm text-sm text-[var(--text-secondary)]">
             Formcut chưa mở hoặc đang khởi động. Đợi một lát rồi bấm Thử lại.
           </p>
           <button
             type="button"
             onClick={() => void checkFormcut()}
-            className="min-h-11 px-5 rounded-xl bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] text-sm font-medium cursor-pointer hover:opacity-85"
+            className="pill pill-primary"
           >
             Thử lại
           </button>

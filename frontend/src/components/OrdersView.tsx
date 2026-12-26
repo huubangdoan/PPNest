@@ -1,44 +1,42 @@
-import { MouseEvent, useMemo, useState } from "react";
-import { ArrowLeft, Layers, Search } from "lucide-react";
-import { FABRIC_TYPE_OPTIONS, runMockNesting } from "../data/mockData";
+import { MouseEvent, useState } from "react";
+import { ArrowLeft, Layers, Pencil, Search, Trash2 } from "lucide-react";
 import {
-  FabricType,
-  NestingInputJson,
-  OrderItem,
-  OrderStatus,
-  PlacedPiece,
-} from "../types/ppnest";
+  activitiesOf,
+  fabricTypeOf,
+  formatDateTime,
+  formatPercent,
+  newestFirst,
+  ORDER_STATUS_LABELS,
+  ORDER_STATUSES,
+  summarizeOrder,
+} from "../data/orderInsights";
+import { OrderItem, OrderStatus, PlacedPiece } from "../types/ppnest";
+import { StatusLabel } from "./StatusLabel";
+import { OrderFileList } from "./OrderFileList";
 
 interface OrdersViewProps {
   orders: OrderItem[];
   selectedOrderId: string | null;
+  selectedFileName: string | null;
   onSelectOrder: (orderId: string | null) => void;
-  onOpenInNesting: (input: NestingInputJson, fabricType: FabricType) => void;
+  onSelectFile: (fileName: string) => void;
+  onOpenInNesting: (order: OrderItem) => void;
+  onEditOrder: (order: OrderItem) => void;
+  onDeleteOrder: (order: OrderItem) => void;
 }
 
-const STATUS_META: Record<
-  OrderStatus,
-  { label: string; className: string }
-> = {
-  pending: {
-    label: "Chờ xếp",
-    className: "pending",
-  },
-  processing: {
-    label: "Đang xử lý",
-    className: "processing",
-  },
-  completed: {
-    label: "Đã xếp",
-    className: "completed",
-  },
-};
+const ICON_BUTTON_CLASS =
+  "flex h-11 w-11 items-center justify-center rounded-full hover:bg-[var(--bg-canvas)] cursor-pointer";
 
 export function OrdersView({
   orders,
   selectedOrderId,
+  selectedFileName,
   onSelectOrder,
+  onSelectFile,
   onOpenInNesting,
+  onEditOrder,
+  onDeleteOrder,
 }: OrdersViewProps) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<OrderStatus | "all">("all");
@@ -51,273 +49,287 @@ export function OrdersView({
 
   const activeOrder = orders.find((o) => o.id === selectedOrderId) ?? null;
 
-  const orderNestingPreview = useMemo(() => {
-    if (!activeOrder) return null;
-    if (activeOrder.cachedOutput) {
-      return activeOrder.cachedOutput;
-    }
-    return runMockNesting(activeOrder.inputJson, {
-      timeLimitSec: 15,
-      threads: 4,
-      fabricType: activeOrder.fabricType,
-      fabricWidthCm: 150,
-      marginCm: 1.5,
-    });
-  }, [activeOrder]);
-
   if (activeOrder) {
-    const statusInfo = STATUS_META[activeOrder.status];
-    const fabricLabel =
-      FABRIC_TYPE_OPTIONS.find((f) => f.value === activeOrder.fabricType)
-        ?.label ?? activeOrder.fabricType;
+    const summary = summarizeOrder(activeOrder);
+    const isStriped = fabricTypeOf(activeOrder) === "striped";
+    const activeFile =
+      activeOrder.files.find((file) => file.name === selectedFileName) ??
+      activeOrder.files.find((file) => file.output !== null) ??
+      activeOrder.files[0];
+    const sheet = activeFile?.output ?? null;
+    const details = [
+      { label: "Khách hàng", value: activeOrder.customer },
+      { label: "Loại vải", value: summary.fabricLabel ?? "Chưa chọn" },
+      {
+        label: "Tệp đã xếp",
+        value: `${summary.nestedFileCount}/${summary.fileCount} tệp`,
+      },
+      { label: "Mảnh đã xếp", value: `${summary.placedPieceCount} mảnh` },
+    ];
 
     return (
-      <div className="p-3 sm:p-6 max-w-5xl mx-auto space-y-4 sm:space-y-5">
+      <div className="p-4 sm:p-6 space-y-1">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => onSelectOrder(null)}
-              className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
+              className="p-1.5 rounded-full bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-lg font-semibold text-[var(--text-primary)]">
+                <h1 className="text-base font-medium text-[var(--text-primary)]">
                   {activeOrder.title}
                 </h1>
-                <span
-                  className={`status-badge ${statusInfo.className}`}
-                >
-                  {statusInfo.label}
-                </span>
+                <StatusLabel status={summary.status} />
               </div>
-              <p className="text-xs font-mono text-[var(--accent)] mt-0.5">
-                {activeOrder.id}
-              </p>
+              {activeOrder.id !== activeOrder.title && (
+                <p className="text-sm text-[var(--text-primary)] mt-0.5">
+                  {activeOrder.id}
+                </p>
+              )}
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() =>
-              onOpenInNesting(activeOrder.inputJson, activeOrder.fabricType)
-            }
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[var(--btn-primary-bg)] hover:opacity-90 text-[var(--btn-primary-text)] text-xs font-semibold cursor-pointer"
-          >
-            <Layers className="w-3.5 h-3.5" />
-            Mở vào Xếp vải
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 panel p-5 text-xs">
-          <div>
-            <span className="text-[var(--text-secondary)] block">Khách hàng</span>
-            <span className="text-sm font-medium text-[var(--text-primary)] mt-0.5 block">
-              {activeOrder.customer}
-            </span>
-          </div>
-          <div>
-            <span className="text-[var(--text-secondary)] block">Loại vải</span>
-            <span className="text-sm font-medium text-[var(--text-primary)] mt-0.5 block">
-              {fabricLabel}
-            </span>
-          </div>
-          <div>
-            <span className="text-[var(--text-secondary)] block">Khổ vải & Số mảnh</span>
-            <span className="text-sm font-medium text-[var(--text-primary)] mt-0.5 block">
-              {activeOrder.fabricWidthCm} cm • {activeOrder.pieceCount} mảnh rập
-            </span>
-          </div>
-          <div>
-            <span className="text-[var(--text-secondary)] block">Hiệu suất xếp vải</span>
-            <span className="text-sm font-medium text-[var(--success)] mt-0.5 block">
-              {activeOrder.utilizationPercent !== null
-                ? `${activeOrder.utilizationPercent}%`
-                : "Chưa chạy"}
-            </span>
-          </div>
-        </div>
-
-        <section className="panel overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-              Hình ảnh xếp rập (6000 × 1500)
-            </h2>
-            {orderNestingPreview && (
-              <div className="flex items-center gap-4 text-xs">
-                <span className="text-[var(--text-secondary)]">
-                  Hiệu suất:{" "}
-                  <strong className="text-[var(--success)]">
-                    {orderNestingPreview.utilizationPercent}%
-                  </strong>
-                </span>
-                <span className="text-[var(--text-secondary)]">
-                  Số mảnh:{" "}
-                  <strong className="text-[var(--text-primary)]">
-                    {orderNestingPreview.totalPiecesPlaced}
-                  </strong>
-                </span>
-              </div>
-            )}
-          </div>
-          <div
-            className="p-4 bg-[var(--bg-canvas)] relative overflow-hidden"
-            onMouseMove={(e: MouseEvent<HTMLDivElement>) => {
-              if (!hoveredPiece) return;
-              const rect = e.currentTarget.getBoundingClientRect();
-              setHoverPos({
-                x: e.clientX - rect.left,
-                y: e.clientY - rect.top,
-                containerWidth: rect.width,
-              });
-            }}
-          >
-            <svg
-              viewBox="0 0 6000 1500"
-              preserveAspectRatio="xMidYMid meet"
-              style={{ backgroundColor: "var(--svg-bg)" }}
-              className="w-full h-auto block border border-[var(--border-highlight)] shadow-lg"
+          <div className="flex flex-wrap gap-1">
+            <button
+              type="button"
+              onClick={() => onEditOrder(activeOrder)}
+              className="pill pill-secondary"
             >
-              <defs>
-                <pattern
-                  id="order-grid-cm"
-                  width="100"
-                  height="100"
-                  patternUnits="userSpaceOnUse"
-                >
-                  <path
-                    d="M 100 0 L 0 0 0 100"
-                    fill="none"
-                    stroke="var(--svg-grid)"
-                    strokeWidth="4"
-                  />
-                </pattern>
-                {activeOrder.fabricType === "striped" && (
-                  <pattern
-                    id="order-fabric-stripe"
-                    width="80"
-                    height="40"
-                    patternUnits="userSpaceOnUse"
-                  >
-                    <line
-                      x1="0"
-                      y1="0"
-                      x2="80"
-                      y2="0"
-                      stroke="rgba(56,189,248,0.18)"
-                      strokeWidth="6"
-                    />
-                  </pattern>
-                )}
-              </defs>
+              Sửa đơn
+            </button>
+            <button
+              type="button"
+              onClick={() => onDeleteOrder(activeOrder)}
+              className="pill pill-secondary"
+            >
+              Xóa đơn
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenInNesting(activeOrder)}
+              className="pill pill-primary"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              Mở vào Xếp vải
+            </button>
+          </div>
+        </div>
 
-              <rect width={6000} height={1500} fill="url(#order-grid-cm)" />
-              {activeOrder.fabricType === "striped" && (
-                <rect width={6000} height={1500} fill="url(#order-fabric-stripe)" />
-              )}
-
-              {orderNestingPreview?.visualPlacements.map((piece) => {
-                const pointsAttr = piece.polygon
-                  .map((p) => `${p.x},${p.y}`)
-                  .join(" ");
-                const isHovered = hoveredPiece?.id === piece.id;
-                return (
-                  <g
-                    key={piece.id}
-                    onClick={(e) => {
-                      setHoveredPiece(piece);
-                      const container = e.currentTarget.closest("div.relative");
-                      if (container) {
-                        const rect = container.getBoundingClientRect();
-                        setHoverPos({
-                          x: e.clientX - rect.left,
-                          y: e.clientY - rect.top,
-                          containerWidth: rect.width,
-                        });
-                      }
-                    }}
-                    onMouseEnter={(e) => {
-                      setHoveredPiece(piece);
-                      const container = e.currentTarget.closest("div.relative");
-                      if (container) {
-                        const rect = container.getBoundingClientRect();
-                        setHoverPos({
-                          x: e.clientX - rect.left,
-                          y: e.clientY - rect.top,
-                          containerWidth: rect.width,
-                        });
-                      }
-                    }}
-                    onMouseLeave={() => {
-                      setHoveredPiece(null);
-                      setHoverPos(null);
-                    }}
-                    className="cursor-pointer"
-                  >
-                    <polygon
-                      points={pointsAttr}
-                      fill={piece.color}
-                      fillOpacity={isHovered ? 0.52 : 0.3}
-                      stroke={isHovered ? "#38bdf8" : piece.color}
-                      strokeWidth={isHovered ? 11 : 7}
-                    />
-                  </g>
-                );
-              })}
-            </svg>
-
-            {hoveredPiece && hoverPos && (
-              <div
-                style={
-                  hoverPos.x > hoverPos.containerWidth * 0.65
-                    ? {
-                        right: `${Math.max(8, hoverPos.containerWidth - hoverPos.x + 12)}px`,
-                        top: `${Math.max(8, hoverPos.y - 44)}px`,
-                      }
-                    : {
-                        left: `${hoverPos.x + 12}px`,
-                        top: `${Math.max(8, hoverPos.y - 44)}px`,
-                      }
-                }
-                className="pointer-events-none absolute z-20 flex flex-wrap items-center gap-3 px-3 py-1.5 rounded-lg bg-[var(--bg-surface)]/95 backdrop-blur-xs border border-[var(--border-highlight)] text-xs text-[var(--text-primary)] shadow-lg whitespace-nowrap"
-              >
-                <span className="font-semibold text-[var(--accent)]">
-                  {hoveredPiece.name}
-                </span>
-                <span className="text-[var(--text-secondary)]">
-                  {(hoveredPiece.width / 10).toFixed(1)} × {(hoveredPiece.height / 10).toFixed(1)} cm
-                </span>
-                <span className="text-[var(--text-secondary)]">
-                  {hoveredPiece.areaCm2} cm²
-                </span>
+        <section className="panel p-5 flex flex-wrap items-center gap-x-10 gap-y-5">
+          <div>
+            <span className="block text-sm text-[var(--text-secondary)]">
+              Avg U của đơn
+            </span>
+            <strong className="block text-display font-medium tabular-nums text-[var(--text-primary)]">
+              {formatPercent(summary.averageUtilization)}
+            </strong>
+          </div>
+          <dl className="grid flex-1 basis-72 grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+            {details.map((detail) => (
+              <div key={detail.label}>
+                <dt className="text-sm text-[var(--text-secondary)]">
+                  {detail.label}
+                </dt>
+                <dd className="mt-0.5 break-words font-medium">
+                  {detail.value}
+                </dd>
               </div>
-            )}
+            ))}
+          </dl>
+        </section>
+
+        <section className="panel p-5">
+          <h2 className="mb-2 text-sm font-medium">Các tệp trong đơn</h2>
+          <div className="-mx-3 max-h-80 overflow-y-auto">
+            <OrderFileList
+              files={activeOrder.files}
+              selectedFileName={activeFile?.name}
+              onSelectFile={onSelectFile}
+            />
           </div>
         </section>
 
-        <section className="panel p-5 space-y-3">
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-            Timeline xử lý
-          </h2>
-          <div className="space-y-2.5">
-            {activeOrder.timeline.map((entry, idx) => (
-              <div
-                key={idx}
-                className="flex items-start gap-3 text-xs border-l-2 border-[var(--border-highlight)] pl-3 py-0.5"
+        <section className="panel overflow-hidden">
+          <div className="px-5 pt-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="min-w-0 break-words text-sm font-medium">
+              Sơ đồ {activeFile?.name}
+            </h2>
+            {sheet && (
+              <span className="text-sm text-[var(--text-secondary)]">
+                U của tệp {formatPercent(sheet.utilizationPercent)},{" "}
+                {sheet.totalPiecesPlaced} mảnh
+              </span>
+            )}
+          </div>
+          {!sheet && (
+            <p className="p-8 text-center text-sm text-[var(--text-secondary)]">
+              Tệp này chưa xếp vải.
+            </p>
+          )}
+          {sheet && (
+            <div
+              className="p-4 relative overflow-hidden"
+              onMouseMove={(e: MouseEvent<HTMLDivElement>) => {
+                if (!hoveredPiece) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                setHoverPos({
+                  x: e.clientX - rect.left,
+                  y: e.clientY - rect.top,
+                  containerWidth: rect.width,
+                });
+              }}
+            >
+              <svg
+                viewBox="0 0 6000 1500"
+                preserveAspectRatio="xMidYMid meet"
+                style={{ backgroundColor: "var(--svg-bg)" }}
+                className="w-full h-auto block"
               >
-                <span className="font-mono text-[var(--accent)] shrink-0">
-                  {entry.time}
-                </span>
-                <div>
+                <defs>
+                  <pattern
+                    id="order-grid-cm"
+                    width="100"
+                    height="100"
+                    patternUnits="userSpaceOnUse"
+                  >
+                    <path
+                      d="M 100 0 L 0 0 0 100"
+                      fill="none"
+                      stroke="var(--svg-grid)"
+                      strokeWidth="4"
+                    />
+                  </pattern>
+                  {isStriped && (
+                    <pattern
+                      id="order-fabric-stripe"
+                      width="80"
+                      height="40"
+                      patternUnits="userSpaceOnUse"
+                    >
+                      <line
+                        x1="0"
+                        y1="0"
+                        x2="80"
+                        y2="0"
+                        stroke="rgba(56,189,248,0.18)"
+                        strokeWidth="6"
+                      />
+                    </pattern>
+                  )}
+                </defs>
+
+                <rect width={6000} height={1500} fill="url(#order-grid-cm)" />
+                {isStriped && (
+                  <rect
+                    width={6000}
+                    height={1500}
+                    fill="url(#order-fabric-stripe)"
+                  />
+                )}
+
+                {sheet.visualPlacements.map((piece) => {
+                  const pointsAttr = piece.polygon
+                    .map((p) => `${p.x},${p.y}`)
+                    .join(" ");
+                  const isHovered = hoveredPiece?.id === piece.id;
+                  return (
+                    <g
+                      key={piece.id}
+                      onClick={(e) => {
+                        setHoveredPiece(piece);
+                        const container =
+                          e.currentTarget.closest("div.relative");
+                        if (container) {
+                          const rect = container.getBoundingClientRect();
+                          setHoverPos({
+                            x: e.clientX - rect.left,
+                            y: e.clientY - rect.top,
+                            containerWidth: rect.width,
+                          });
+                        }
+                      }}
+                      onMouseEnter={(e) => {
+                        setHoveredPiece(piece);
+                        const container =
+                          e.currentTarget.closest("div.relative");
+                        if (container) {
+                          const rect = container.getBoundingClientRect();
+                          setHoverPos({
+                            x: e.clientX - rect.left,
+                            y: e.clientY - rect.top,
+                            containerWidth: rect.width,
+                          });
+                        }
+                      }}
+                      onMouseLeave={() => {
+                        setHoveredPiece(null);
+                        setHoverPos(null);
+                      }}
+                      className="cursor-pointer"
+                    >
+                      <polygon
+                        points={pointsAttr}
+                        fill={piece.color}
+                        fillOpacity={isHovered ? 0.52 : 0.3}
+                        stroke={isHovered ? "#38bdf8" : piece.color}
+                        strokeWidth={isHovered ? 11 : 7}
+                      />
+                    </g>
+                  );
+                })}
+              </svg>
+
+              {hoveredPiece && hoverPos && (
+                <div
+                  style={
+                    hoverPos.x > hoverPos.containerWidth * 0.65
+                      ? {
+                          right: `${Math.max(8, hoverPos.containerWidth - hoverPos.x + 12)}px`,
+                          top: `${Math.max(8, hoverPos.y - 44)}px`,
+                        }
+                      : {
+                          left: `${hoverPos.x + 12}px`,
+                          top: `${Math.max(8, hoverPos.y - 44)}px`,
+                        }
+                  }
+                  className="pointer-events-none absolute z-20 flex flex-wrap items-center gap-3 px-3 py-1.5 rounded-full bg-[var(--bg-surface)]/95 backdrop-blur-xs text-sm text-[var(--text-primary)] whitespace-nowrap"
+                >
                   <span className="font-medium text-[var(--text-primary)]">
-                    {entry.actor}
-                  </span>{" "}
+                    {hoveredPiece.name}
+                  </span>
                   <span className="text-[var(--text-secondary)]">
-                    — {entry.action}
+                    {(hoveredPiece.width / 10).toFixed(1)} ×{" "}
+                    {(hoveredPiece.height / 10).toFixed(1)} cm
+                  </span>
+                  <span className="text-[var(--text-secondary)]">
+                    {hoveredPiece.areaCm2} cm²
                   </span>
                 </div>
+              )}
+            </div>
+          )}
+        </section>
+
+        <section className="panel p-5 space-y-3">
+          <h2 className="text-sm font-medium text-[var(--text-primary)]">
+            Hoạt động
+          </h2>
+          <div className="space-y-2.5">
+            {activitiesOf(activeOrder).map((activity) => (
+              <div
+                key={`${activity.timeMs}-${activity.action}`}
+                className="flex flex-wrap items-baseline gap-x-3 text-sm"
+              >
+                <span className="tabular-nums text-[var(--text-secondary)]">
+                  {formatDateTime(activity.timeMs)}
+                </span>
+                <span>
+                  {activity.action} ({activity.actor})
+                </span>
               </div>
             ))}
           </div>
@@ -326,8 +338,9 @@ export function OrdersView({
     );
   }
 
-  const filtered = orders.filter((o) => {
-    const matchStatus = statusFilter === "all" || o.status === statusFilter;
+  const filtered = newestFirst(orders).filter((o) => {
+    const matchStatus =
+      statusFilter === "all" || summarizeOrder(o).status === statusFilter;
     const q = search.trim().toLowerCase();
     const matchText =
       !q ||
@@ -337,16 +350,45 @@ export function OrdersView({
     return matchStatus && matchText;
   });
 
+  const renderActions = (order: OrderItem) => (
+    <div className="flex justify-end">
+      <button
+        type="button"
+        aria-label={`Sửa đơn ${order.title}`}
+        title="Sửa đơn"
+        onClick={(event) => {
+          event.stopPropagation();
+          onEditOrder(order);
+        }}
+        className={ICON_BUTTON_CLASS}
+      >
+        <Pencil className="w-4 h-4" />
+      </button>
+      <button
+        type="button"
+        aria-label={`Xóa đơn ${order.title}`}
+        title="Xóa đơn"
+        onClick={(event) => {
+          event.stopPropagation();
+          onDeleteOrder(order);
+        }}
+        className={ICON_BUTTON_CLASS}
+      >
+        <Trash2 className="w-4 h-4" />
+      </button>
+    </div>
+  );
+
   return (
-    <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-3 sm:space-y-4">
+    <div className="p-4 sm:p-6 space-y-1">
       <div className="panel p-3 flex flex-wrap items-center gap-2.5 sm:gap-3">
         <div className="relative flex-1 min-w-[180px]">
           <Search className="w-3.5 h-3.5 text-[var(--text-secondary)] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Lọc theo mã đơn, tên mẫu, khách hàng..."
-            className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] focus:border-[var(--border-highlight)] outline-none"
+            placeholder="Tìm theo tên đơn hoặc khách hàng"
+            className="w-full pl-8 pr-3 py-1.5 rounded-full bg-[var(--bg-elevated)] text-sm text-[var(--text-primary)]"
           />
         </div>
 
@@ -355,90 +397,75 @@ export function OrdersView({
           onChange={(e) =>
             setStatusFilter(e.target.value as OrderStatus | "all")
           }
-          className="w-full sm:w-auto px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] outline-none"
+          className="w-full sm:w-auto px-3 py-1.5 rounded-full bg-[var(--bg-elevated)] text-sm text-[var(--text-primary)]"
         >
           <option value="all">Tất cả trạng thái</option>
-          <option value="pending">Chờ xếp</option>
-          <option value="processing">Đang xử lý</option>
-          <option value="completed">Đã xếp</option>
+          {ORDER_STATUSES.map((status) => (
+            <option key={status} value={status}>
+              {ORDER_STATUS_LABELS[status]}
+            </option>
+          ))}
         </select>
       </div>
 
       <div className="panel overflow-hidden">
-        <div className="md:hidden divide-y divide-[var(--border-subtle)]">
+        <div className="md:hidden">
           {filtered.map((order) => {
-            const statusInfo = STATUS_META[order.status];
-            const fabricLabel =
-              FABRIC_TYPE_OPTIONS.find((f) => f.value === order.fabricType)
-                ?.label ?? order.fabricType;
+            const summary = summarizeOrder(order);
             return (
-              <button
-                key={order.id}
-                type="button"
-                onClick={() => onSelectOrder(order.id)}
-                className="w-full text-left p-3 hover:bg-[var(--bg-elevated)] space-y-1.5 cursor-pointer"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs text-[var(--accent)] truncate">
-                    {order.id}
+              <div key={order.id} className="p-3">
+                <button
+                  type="button"
+                  onClick={() => onSelectOrder(order.id)}
+                  className="w-full space-y-1.5 text-left text-sm cursor-pointer"
+                >
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 truncate text-base font-medium">
+                      {order.title}
+                    </span>
+                    <StatusLabel status={summary.status} />
                   </span>
-                  <span
-                    className={`status-badge ${statusInfo.className}`}
-                  >
-                    {statusInfo.label}
-                  </span>
-                </div>
-                <div className="text-xs font-medium text-[var(--text-primary)] truncate">
-                  {order.title}
-                </div>
-                <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
-                  <span className="truncate">{order.customer} • {fabricLabel}</span>
-                  <span className="shrink-0 ml-2">
-                    {order.pieceCount} mảnh •{" "}
-                    <strong className="text-[var(--success)]">
-                      {order.utilizationPercent !== null
-                        ? `${order.utilizationPercent}%`
-                        : "—"}
+                  <span className="flex items-center justify-between gap-2 text-[var(--text-secondary)]">
+                    <span className="min-w-0">{summary.progressLabel}</span>
+                    <strong className="text-base font-medium tabular-nums text-[var(--text-primary)]">
+                      {formatPercent(summary.averageUtilization)}
                     </strong>
                   </span>
-                </div>
-              </button>
+                </button>
+                {renderActions(order)}
+              </div>
             );
           })}
           {filtered.length === 0 && (
-            <div className="py-8 text-center text-[var(--text-secondary)] text-xs">
+            <div className="py-8 text-center text-[var(--text-secondary)] text-sm">
               Không có đơn hàng nào khớp bộ lọc.
             </div>
           )}
         </div>
         <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
-                <th className="py-2.5 px-4 font-medium">Mã đơn</th>
-                <th className="py-2.5 px-4 font-medium">Tên mẫu</th>
+              <tr className="text-[var(--text-secondary)]">
+                <th className="py-2.5 px-4 font-medium">Tên đơn</th>
                 <th className="py-2.5 px-4 font-medium">Khách hàng</th>
-                <th className="py-2.5 px-4 font-medium">Loại vải</th>
-                <th className="py-2.5 px-4 font-medium">Số mảnh</th>
-                <th className="py-2.5 px-4 font-medium">Hiệu suất</th>
+                <th className="py-2.5 px-4 font-medium">Chi tiết</th>
+                <th className="py-2.5 px-4 font-medium">Tiến độ</th>
+                <th className="py-2.5 px-4 font-medium">Hiệu suất đơn</th>
                 <th className="py-2.5 px-4 font-medium">Trạng thái</th>
+                <th className="py-2.5 px-4 font-medium">
+                  <span className="sr-only">Sửa hoặc xóa</span>
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)]">
+            <tbody className="">
               {filtered.map((order) => {
-                const statusInfo = STATUS_META[order.status];
-                const fabricLabel =
-                  FABRIC_TYPE_OPTIONS.find((f) => f.value === order.fabricType)
-                    ?.label ?? order.fabricType;
+                const summary = summarizeOrder(order);
                 return (
                   <tr
                     key={order.id}
                     onClick={() => onSelectOrder(order.id)}
                     className="hover:bg-[var(--bg-elevated)] cursor-pointer"
                   >
-                    <td className="py-3 px-4 font-mono whitespace-nowrap text-[var(--accent)]">
-                      {order.id}
-                    </td>
                     <td className="py-3 px-4 font-medium text-[var(--text-primary)]">
                       {order.title}
                     </td>
@@ -446,23 +473,18 @@ export function OrdersView({
                       {order.customer}
                     </td>
                     <td className="py-3 px-4 text-[var(--text-secondary)]">
-                      {fabricLabel}
+                      {summary.facts.join(", ")}
                     </td>
                     <td className="py-3 px-4 text-[var(--text-secondary)]">
-                      {order.pieceCount}
+                      {summary.progressLabel}
                     </td>
-                    <td className="py-3 px-4 text-[var(--success)] font-medium">
-                      {order.utilizationPercent !== null
-                        ? `${order.utilizationPercent}%`
-                        : "—"}
+                    <td className="py-3 px-4 text-xl font-medium tabular-nums text-[var(--text-primary)]">
+                      {formatPercent(summary.averageUtilization)}
                     </td>
                     <td className="py-3 px-4">
-                      <span
-                        className={`status-badge ${statusInfo.className}`}
-                      >
-                        {statusInfo.label}
-                      </span>
+                      <StatusLabel status={summary.status} />
                     </td>
+                    <td className="py-1 px-4">{renderActions(order)}</td>
                   </tr>
                 );
               })}
@@ -470,7 +492,7 @@ export function OrdersView({
                 <tr>
                   <td
                     colSpan={7}
-                    className="py-8 text-center text-[var(--text-secondary)] text-xs"
+                    className="py-8 text-center text-[var(--text-secondary)] text-sm"
                   >
                     Không có đơn hàng nào khớp bộ lọc.
                   </td>

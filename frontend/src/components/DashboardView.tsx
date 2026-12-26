@@ -1,33 +1,24 @@
 import { useState } from "react";
 import {
-  averageUtilization,
-  fabricLabelOf,
+  averageOf,
+  formatPercent,
   newestFirst,
   ORDER_STATUS_LABELS,
+  ORDER_STATUSES,
+  summarizeOrder,
 } from "../data/orderInsights";
-import {
-  FabricType,
-  NestingInputJson,
-  OrderItem,
-  OrderStatus,
-  WorkspaceId,
-} from "../types/ppnest";
+import { OrderItem, OrderStatus, WorkspaceId } from "../types/ppnest";
+import { OrderRow } from "./OrderRow";
 
 interface DashboardViewProps {
   orders: OrderItem[];
   onNavigate: (workspace: WorkspaceId) => void;
   onOpenOrder: (orderId: string) => void;
-  onOpenInNesting: (input: NestingInputJson, fabricType: FabricType) => void;
+  onOpenInNesting: (order: OrderItem) => void;
 }
 
-const WORK_SEQUENCE: OrderStatus[] = ["pending", "processing", "completed"];
+const WORK_SEQUENCE: OrderStatus[] = ["processing", "pending", "completed"];
 const VISIBLE_ORDER_LIMIT = 6;
-
-const STATUS_CARD_CLASSES: Record<OrderStatus, string> = {
-  pending: "bg-[var(--status-pending-bg)]",
-  processing: "bg-[var(--stat-sky)]",
-  completed: "bg-[var(--status-completed-bg)]",
-};
 
 export function DashboardView({
   orders,
@@ -37,139 +28,120 @@ export function DashboardView({
 }: DashboardViewProps) {
   const [statusFilter, setStatusFilter] = useState<OrderStatus | null>(null);
 
-  const ordersInWorkSequence = WORK_SEQUENCE.flatMap((status) =>
-    newestFirst(orders.filter((order) => order.status === status))
+  const summaries = new Map(
+    orders.map((order) => [order.id, summarizeOrder(order)])
   );
-  const matchingOrders = ordersInWorkSequence.filter(
-    (order) => statusFilter === null || order.status === statusFilter
+  const withStatus = (status: OrderStatus) =>
+    orders.filter((order) => summaries.get(order.id)?.status === status);
+  const matchingOrders = WORK_SEQUENCE.filter(
+    (status) => statusFilter === null || statusFilter === status
+  ).flatMap((status) => newestFirst(withStatus(status)));
+  const unfinishedCount = orders.length - withStatus("completed").length;
+  const averagePercent = averageOf(
+    [...summaries.values()].flatMap(
+      (summary) => summary.averageUtilization ?? []
+    )
   );
-  const unfinishedCount = orders.filter(
-    (order) => order.status !== "completed"
-  ).length;
-  const averagePercent = averageUtilization(orders);
 
   return (
-    <div className="p-4 sm:p-8 max-w-4xl mx-auto space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl sm:text-2xl font-semibold">
-          {unfinishedCount > 0
-            ? `Có ${unfinishedCount} đơn cần xếp vải`
-            : "Đã xếp vải xong tất cả đơn"}
-        </h1>
-        <button
-          type="button"
-          onClick={() => onNavigate("nesting")}
-          className="min-h-11 px-4 rounded-xl bg-[var(--bg-elevated)] text-sm font-medium hover:opacity-80 cursor-pointer"
-        >
-          Xếp vải từ tệp có sẵn
-        </button>
-      </div>
-
-      <section aria-label="Lọc đơn theo trạng thái" className="grid grid-cols-3 gap-3 sm:gap-4">
-        {WORK_SEQUENCE.map((status) => {
-          const active = statusFilter === status;
-          return (
-            <button
-              key={status}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setStatusFilter(active ? null : status)}
-              className={`rounded-2xl p-4 sm:p-5 text-left cursor-pointer hover:opacity-85 ${STATUS_CARD_CLASSES[status]} ${
-                active ? "ring-2 ring-[var(--text-primary)]" : ""
-              }`}
-            >
-              <span className="block text-3xl font-semibold tabular-nums">
-                {orders.filter((order) => order.status === status).length}
-              </span>
-              <span className="mt-1 block text-sm">
-                {ORDER_STATUS_LABELS[status]}
-              </span>
-            </button>
-          );
-        })}
-      </section>
-
-      <section>
-        <div className="mb-3 flex min-h-11 items-center justify-between gap-3">
-          <h2 className="text-base font-semibold">
-            {statusFilter === null
-              ? "Đơn hàng"
-              : `Đơn ${ORDER_STATUS_LABELS[statusFilter].toLowerCase()}`}
-          </h2>
-          {statusFilter !== null && (
-            <button
-              type="button"
-              onClick={() => setStatusFilter(null)}
-              className="min-h-11 px-2 text-sm text-[var(--accent)] hover:underline cursor-pointer"
-            >
-              Bỏ lọc
-            </button>
-          )}
+    <div className="py-8 space-y-12">
+      <div className="px-4 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-display font-medium">
+            {unfinishedCount > 0
+              ? `Có ${unfinishedCount} đơn cần làm`
+              : orders.length > 0
+                ? "Đã làm xong tất cả đơn"
+                : "Chưa có đơn hàng nào"}
+          </h1>
+          <button
+            type="button"
+            onClick={() => onNavigate("cutting")}
+            className="pill pill-primary"
+          >
+            Lập kế hoạch cắt
+          </button>
         </div>
-        <ul className="panel divide-y divide-[var(--border-subtle)]">
-          {matchingOrders.slice(0, VISIBLE_ORDER_LIMIT).map((order) => {
-            const completed = order.status === "completed";
+
+        <section
+          aria-label="Tổng quan đơn hàng"
+          className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-1"
+        >
+          {ORDER_STATUSES.map((status) => {
+            const active = statusFilter === status;
             return (
-              <li
-                key={order.id}
-                className="flex items-center justify-between gap-3 p-4 sm:px-5"
+              <button
+                key={status}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setStatusFilter(active ? null : status)}
+                className={`panel p-4 text-left cursor-pointer hover:opacity-80 ${
+                  active
+                    ? "!bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]"
+                    : ""
+                }`}
               >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className="min-w-0 break-words text-sm font-medium">
-                      {order.title}
-                    </span>
-                    <span className={`status-badge ${order.status}`}>
-                      {ORDER_STATUS_LABELS[order.status]}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                    {order.customer}, {fabricLabelOf(order.fabricType).toLowerCase()}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    completed
-                      ? onOpenOrder(order.id)
-                      : onOpenInNesting(order.inputJson, order.fabricType)
-                  }
-                  className={`min-h-11 w-28 shrink-0 rounded-xl text-sm font-medium cursor-pointer hover:opacity-85 ${
-                    completed
-                      ? "bg-[var(--bg-elevated)]"
-                      : "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]"
-                  }`}
-                >
-                  {completed ? "Xem sơ đồ" : "Xếp vải"}
-                </button>
-              </li>
+                <span className="block text-display font-medium tabular-nums">
+                  {withStatus(status).length}
+                </span>
+                <span className="mt-1 block text-sm">
+                  Đơn {ORDER_STATUS_LABELS[status].toLowerCase()}
+                </span>
+              </button>
             );
           })}
-          {matchingOrders.length === 0 && (
-            <li className="p-8 text-center text-sm text-[var(--text-secondary)]">
-              Không có đơn nào.
-            </li>
-          )}
+          <div className="panel p-4">
+            <span className="block text-display font-medium tabular-nums">
+              {formatPercent(averagePercent)}
+            </span>
+            <span className="mt-1 block text-sm">
+              Hiệu suất trung bình các đơn
+            </span>
+          </div>
+        </section>
+        {statusFilter !== null && (
+          <button
+            type="button"
+            onClick={() => setStatusFilter(null)}
+            className="pill pill-secondary mt-4"
+          >
+            Hiện tất cả đơn
+          </button>
+        )}
+      </div>
+
+      <section className="px-4 sm:px-6">
+        <h2 className="mb-4 text-xl font-medium">
+          {statusFilter === null
+            ? "Đơn hàng"
+            : `Đơn ${ORDER_STATUS_LABELS[statusFilter].toLowerCase()}`}
+        </h2>
+        <ul className="space-y-1">
+          {matchingOrders.slice(0, VISIBLE_ORDER_LIMIT).map((order) => (
+            <OrderRow
+              key={order.id}
+              order={order}
+              onOpenOrder={onOpenOrder}
+              onOpenInNesting={onOpenInNesting}
+            />
+          ))}
         </ul>
-        {matchingOrders.length > VISIBLE_ORDER_LIMIT && (
+        {matchingOrders.length === 0 && (
+          <p className="panel p-8 text-center text-base text-[var(--text-secondary)]">
+            Không có đơn nào.
+          </p>
+        )}
+      </section>
+      {matchingOrders.length > VISIBLE_ORDER_LIMIT && (
+        <div className="px-4 sm:px-6">
           <button
             type="button"
             onClick={() => onNavigate("orders")}
-            className="mt-2 min-h-11 w-full text-sm text-[var(--accent)] hover:underline cursor-pointer"
+            className="pill pill-secondary"
           >
             Xem tất cả {orders.length} đơn
           </button>
-        )}
-      </section>
-
-      {averagePercent !== null && (
-        <p className="text-sm text-[var(--text-secondary)]">
-          Trung bình các đơn đã xếp dùng được{" "}
-          <strong className="text-[var(--text-primary)]">
-            {averagePercent.toFixed(1)}%
-          </strong>{" "}
-          diện tích vải.
-        </p>
+        </div>
       )}
     </div>
   );

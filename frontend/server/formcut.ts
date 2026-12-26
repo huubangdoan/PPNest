@@ -5,6 +5,22 @@ const FORMCUT_PORT = Number(process.env.FORMCUT_PORT ?? 8775);
 const FORMCUT_PREFIX = "/formcut/";
 
 const EMBEDDED_STYLE = `
+body { --line: transparent; --green: #000; --muted: #5c5c5c; background: #ebebeb; color: #000; font-family: Inter, system-ui, sans-serif; letter-spacing: -0.01em; }
+button, input, select, .import { background: #ebebeb; border-radius: 9999px; }
+button:hover, .import:hover, button.selected { background: #cecccc; color: #000; }
+nav button, nav button:hover { background: none; }
+nav button.on, #msg, .recognition strong, .recognition small, #caption { color: #000; }
+nav i { background: #fff; }
+nav button::after { background: #cecccc; }
+.go, .go:hover { background: #000; color: #fff; }
+.go:hover { opacity: 0.75; }
+aside, .workspace > article, dialog { border-radius: 2px; background: #fff; }
+#photos label { border-color: transparent; border-radius: 2px; background: #ebebeb; }
+#photos label:hover { background: #cecccc; }
+#badge, #badge.warn, .recognition, #problems:not(:empty), .warnbox, .gallery article, .matches > div, .tiles div { background: #f7f7f7; color: #000; border-radius: 2px; }
+.recognition span { border-color: transparent; background: #ebebeb; }
+#busy { background: #ffffffed; }
+#camera { box-shadow: none; }
 .brand, .crumb, .right { display: none !important; }
 header { padding: 0; border: 0; background: none; }
 @media (min-width: 861px) {
@@ -21,7 +37,7 @@ const DEMO_STYLE = `
 #samples [data-id="photo"], #drawer details:not(#diag, #inspect) { display: none; }`;
 
 const DEMO_PATHS: Record<string, RegExp> = {
-  GET: /^(|work\.js|work\.css|room\.js|3d\/\w[\w.]*\.js|body-profiles|summary\.json|check-results|recognition-report|joined\.json|continuous\.json|case\/\w+\/(pattern\.json|(front|back|left|right)\.png))$/,
+  GET: /^(|work\.js|work\.css|room\.js|3d\/\w[\w.]*\.js|summary\.json|check-results|recognition-report|joined\.json|continuous\.json|case\/\w+\/(pattern\.json|(front|back|left|right)\.png))$/,
   POST: /^(recognize|predict|prepare|supplement|similar|fit11)$/,
 };
 

@@ -1,29 +1,27 @@
-import { CheckCircle2, Clock3, LoaderCircle } from "lucide-react";
 import {
+  activitiesOf,
+  customersByPieces,
+  formatDateTime,
   newestFirst,
-  ORDER_STATUS_LABELS,
-  piecesByCustomer,
-  recentActivities,
+  summarizeOrder,
 } from "../data/orderInsights";
-import { OrderItem, OrderStatus } from "../types/ppnest";
+import { OrderItem } from "../types/ppnest";
+import { StatusLabel } from "./StatusLabel";
 
 interface InsightsPanelProps {
   orders: OrderItem[];
   onOpenOrder: (orderId: string) => void;
 }
 
-const STATUS_ICONS: Record<OrderStatus, typeof Clock3> = {
-  completed: CheckCircle2,
-  processing: LoaderCircle,
-  pending: Clock3,
-};
-
 const NOTIFICATION_LIMIT = 4;
 const ACTIVITY_LIMIT = 5;
 const CUSTOMER_LIMIT = 6;
 
 function initialsOf(name: string): string {
-  const words = name.replace(/\(.*\)/, "").trim().split(/\s+/);
+  const words = name
+    .replace(/\(.*\)/, "")
+    .trim()
+    .split(/\s+/);
   return words
     .slice(-2)
     .map((word) => word[0])
@@ -33,37 +31,34 @@ function initialsOf(name: string): string {
 
 export function InsightsPanel({ orders, onOpenOrder }: InsightsPanelProps) {
   const notifications = newestFirst(orders).slice(0, NOTIFICATION_LIMIT);
-  const activities = recentActivities(orders, ACTIVITY_LIMIT);
-  const customers = piecesByCustomer(orders).slice(0, CUSTOMER_LIMIT);
+  const activities = orders
+    .flatMap(activitiesOf)
+    .sort((a, b) => b.timeMs - a.timeMs)
+    .slice(0, ACTIVITY_LIMIT);
+  const customers = customersByPieces(orders).slice(0, CUSTOMER_LIMIT);
 
   return (
     <aside
       aria-label="Thông báo và hoạt động"
-      className="absolute inset-y-0 right-0 z-20 w-64 shrink-0 overflow-y-auto bg-[var(--bg-canvas)] border-l border-[var(--border-subtle)] p-4 space-y-7 shadow-xl xl:static xl:shadow-none"
+      className="absolute inset-y-0 right-0 z-20 w-72 shrink-0 overflow-y-auto bg-[var(--bg-surface)] p-4 space-y-12 xl:static"
     >
       <section>
-        <h2 className="mb-2 text-sm font-semibold">Thông báo</h2>
+        <h2 className="mb-2 text-xl font-medium">Thông báo</h2>
         {notifications.map((order) => {
-          const Icon = STATUS_ICONS[order.status];
+          const { status, updatedAtMs } = summarizeOrder(order);
           return (
             <button
               key={order.id}
               type="button"
               onClick={() => onOpenOrder(order.id)}
-              className="w-full flex items-start gap-2.5 rounded-xl p-2 -mx-2 text-left hover:bg-[var(--bg-elevated)] cursor-pointer"
+              className="w-full py-2 text-left text-sm cursor-pointer hover:underline"
             >
-              <span
-                className={`status-badge ${order.status} w-7 h-7 justify-center !p-0`}
-              >
-                <Icon className="w-4 h-4" />
+              <span className="block break-words font-medium">
+                {order.title}
               </span>
-              <span className="min-w-0 text-xs">
-                <span className="block truncate text-[var(--text-primary)]">
-                  {ORDER_STATUS_LABELS[order.status]}: {order.title}
-                </span>
-                <span className="block text-[var(--text-secondary)]">
-                  {order.updatedAt}
-                </span>
+              <span className="mt-1 flex flex-wrap items-center gap-x-3 text-[var(--text-secondary)]">
+                <StatusLabel status={status} />
+                {formatDateTime(updatedAtMs)}
               </span>
             </button>
           );
@@ -71,14 +66,14 @@ export function InsightsPanel({ orders, onOpenOrder }: InsightsPanelProps) {
       </section>
 
       <section>
-        <h2 className="mb-3 text-sm font-semibold">Hoạt động</h2>
+        <h2 className="mb-3 text-xl font-medium">Hoạt động</h2>
         <ul className="space-y-4">
           {activities.map((activity, index) => (
             <li
-              key={`${activity.orderId}-${index}`}
-              className="flex items-start gap-2.5 text-xs"
+              key={`${activity.orderTitle}-${index}`}
+              className="flex items-start gap-2.5 text-sm"
             >
-              <span className="w-7 h-7 shrink-0 rounded-full bg-[var(--stat-lavender)] flex items-center justify-center font-medium text-[var(--text-primary)]">
+              <span className="w-8 h-8 shrink-0 rounded-full bg-[var(--bg-elevated)] flex items-center justify-center font-medium text-[var(--text-primary)]">
                 {initialsOf(activity.actor)}
               </span>
               <span className="min-w-0">
@@ -86,7 +81,7 @@ export function InsightsPanel({ orders, onOpenOrder }: InsightsPanelProps) {
                   {activity.action}
                 </span>
                 <span className="block text-[var(--text-secondary)]">
-                  {activity.actor}, {activity.timeLabel}
+                  {activity.orderTitle}, {formatDateTime(activity.timeMs)}
                 </span>
               </span>
             </li>
@@ -95,16 +90,14 @@ export function InsightsPanel({ orders, onOpenOrder }: InsightsPanelProps) {
       </section>
 
       <section>
-        <h2 className="mb-3 text-sm font-semibold">Khách hàng</h2>
+        <h2 className="mb-3 text-xl font-medium">Khách hàng</h2>
         <ul className="space-y-3">
           {customers.map((customer) => (
-            <li key={customer.key} className="flex items-center gap-2.5 text-xs">
-              <span className="w-7 h-7 shrink-0 rounded-full bg-[var(--stat-sky)] flex items-center justify-center font-medium">
-                {initialsOf(customer.label)}
+            <li key={customer} className="flex items-center gap-2.5 text-sm">
+              <span className="w-8 h-8 shrink-0 rounded-full bg-[var(--bg-elevated)] flex items-center justify-center font-medium">
+                {initialsOf(customer)}
               </span>
-              <span className="text-[var(--text-primary)]">
-                {customer.label}
-              </span>
+              <span className="text-[var(--text-primary)]">{customer}</span>
             </li>
           ))}
         </ul>
