@@ -1,0 +1,12 @@
+.git
+.github
+db
+**/node_modules
+**/dist
+**/dist-server
+**/target
+**/.venv
+**/__pycache__
+**/.cache
+**/.config
+frontend/src-tauri

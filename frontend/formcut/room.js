@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {OrbitControls} from '/3d/OrbitControls.js'
-import {GLTFExporter} from '/3d/GLTFExporter.js'
+import {OrbitControls} from './3d/OrbitControls.js'
+import {GLTFExporter} from './3d/GLTFExporter.js'
 const el=id=>document.getElementById(id),host=el('stage')
 const renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true})
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));host.append(renderer.domElement)

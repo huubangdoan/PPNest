@@ -11,6 +11,7 @@
 !frontend/src-tauri/capabilities/default.json
 frontend/node_modules/
 frontend/dist/
+frontend/dist-server/
 frontend/src-tauri/target/
 backend/rust/target/debug/
 backend/rust/target/CACHEDIR.TAG

@@ -10,12 +10,15 @@
 - Sửa `DeskShell.tsx`: bấm sang màn hình ở xa không còn dừng nhầm ở màn hình giữa đường.
 - Sửa `App.tsx`: đơn đã xếp giữ tên mẫu và khách hàng sau khi tải lại trang.
 - Đồng bộ khung, nhãn trạng thái và cỡ chữ của `NestingView.tsx`, `OrdersView.tsx` theo giao diện mới.
-- Thay dữ liệu mẫu trong `DigitizerView.tsx` bằng trang Formcut V11 (`backend/formcut/`) chạy ở `http://localhost:8775`; `frontend/formcutProxy.ts` chuyển tiếp trang này qua cổng `8776` và bỏ thanh header Formcut, hai nút **Nâng cao** và **Dự án mới** nằm cạnh hàng các bước.
+- Thay dữ liệu mẫu trong `DigitizerView.tsx` bằng trang Formcut V11 (`backend/formcut/`) chạy ở `http://localhost:8775`; `frontend/server/formcut.ts` chuyển tiếp trang này qua đường dẫn `/formcut/` và bỏ thanh header Formcut, hai nút **Nâng cao** và **Dự án mới** nằm cạnh hàng các bước.
 - Sửa áo không tay trong `backend/formcut/tee/studio/outline11.py`: vai rập dừng ở đầu vai người mẫu nên vải không còn phủ xuống bắp tay; `quality11.py` đo vòng ngực áo không tay theo rập phẳng.
 - Sửa `backend/formcut/GarmentCode/pygarment/pattern/wrappers.py`: chỉ nạp Cairo khi xuất PNG/PDF, nên Formcut khởi động được trên máy không có Cairo.
 - Sửa bài test chập chờn trong `backend/rust/crates/nesting-core/src/solver.rs`: bộ giải dừng theo thời gian nên hai lần chạy có thể lệch khoảng 0,1 mm; test nay kiểm số bộ xếp được và tính hợp lệ của từng lần chạy thay vì đòi tọa độ giống hệt.
+- Tách các API trong `frontend/vite.config.ts` sang `frontend/server/nestingApi.ts` để bản chạy trên máy và bản host dùng chung; bộ xếp vải chạy được trên Linux khi đã biên dịch `nesting-cli`.
+- Trang Formcut (`frontend/formcut/`) dùng đường dẫn tương đối để chạy chung địa chỉ với PPNest.
 
 ### Added
+- Thêm bản Docker để host (`backend/Dockerfile`, `backend/docker-entrypoint.sh`, `frontend/server/production.ts`): một địa chỉ, có mật khẩu, Formcut ở mức demo; hướng dẫn ở `backend/HUONG_DAN_HOST.md`; workflow `.github/workflows/docker.yml` dựng và chạy thử bản này.
 - Thêm mục **Rập tương tự trong bộ dữ liệu** (`similar11.py`, `frontend/formcut/work.js`): so hình thân trước và thân sau với 752 bộ rập GarmentCodeData, kèm `test_similar11.py`.
 - Đưa mã Formcut vào `backend/formcut/` và giao diện vào `frontend/formcut/`, chọn cổng bằng `FORMCUT_PORT`.
 - Thêm hướng dẫn chạy `backend/formcut/HUONG_DAN_CHAY.md` (Linux) và `backend/formcut/HUONG_DAN_WINDOWS.md`.
