@@ -1,10 +1,11 @@
+mod cut_request;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process;
 use std::time::Instant;
 
 use nesting_core::collision::G_SAFE;
-use nesting_core::plan::solve_request;
 use nesting_core::ml_solver::MlModelWeights;
 use nesting_core::model::{load_instance_with_default_sheet, to_json_text};
 use nesting_core::solver::{solve_with_options_from, SolveConfig};
@@ -193,7 +194,7 @@ fn run_plan(args: &[String]) -> i32 {
     };
     let solved = fs::read_to_string(input)
         .map_err(|e| format!("{input}: {e}"))
-        .and_then(|text| solve_request(&text));
+        .and_then(|text| cut_request::answer(&text));
     let result = match solved {
         Ok(result) => result,
         Err(message) => {

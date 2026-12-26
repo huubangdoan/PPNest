@@ -25,8 +25,11 @@
 
 - Tách rập từ ảnh: bỏ người mẫu và bước chọn số đo cơ thể, còn 3 bước; màn hình 3D hiện bốn cỡ S, M, L, XL cạnh nhau, trong đó S, L, XL ước tính theo tỉ lệ từ cỡ M.
 - Sửa mô phỏng 3D phồng ở hai bên hông: thân trước khoét góc túi sâu từng bị nhận nhầm góc khoét là đũng quần nên ráp ngược chiều.
+- Kế hoạch cắt dùng bộ giải `cutplan` (nhánh `cutplan-chung-ket` của AABMT-Hackathon-2026) để phối cỡ và giác sơ đồ: thêm `backend/rust/crates/cutplan`, thư viện Sparrow ở `backend/rust/vendor/sparrow` và `nesting-cli/src/cut_request.rs`. `nesting-core` vẫn lo giác lại sau khi chỉnh tay, tìm số bộ vừa chiều dài bàn và màn Xếp vải.
+- Bộ giải Kế hoạch cắt dùng toàn bộ luồng CPU thay vì chừa lại 2 luồng; giới hạn lại bằng `SOLVER_THREADS`.
 
 ### Added
+- Mô phỏng 3D vẽ chênh lệch giữa các cỡ gấp 2 lần thực tế để dễ so sánh (`simulation/compare.ts`); số đo cm vẫn là số thật. Tách rập từ ảnh áp dụng cùng cách vẽ.
 - Thời gian tính trong Kế hoạch cắt: giữ 30 giây, 1 phút, 3 phút; thay lựa chọn 10 phút bằng ô tự nhập số giây (5–600).
 - Kế hoạch cắt có bảng nhập **Số lượng từng cỡ** (`SizeQuantities.tsx`), điền sẵn từ tệp JSON và sửa được tại chỗ; có thể hoàn tác hoặc lấy lại số trong tệp. Cỡ dạng số (6, 8, 10…) xếp theo thứ tự tăng dần.
 - Chế độ **Một sơ đồ** đề xuất số bộ từng cỡ theo tổng số bộ hoặc chiều dài bàn cắt (`setSuggestion.ts`): nhập một trong hai là thấy ngay số bộ dự kiến theo tỉ lệ đơn hàng; chỉ nhập tổng số bộ thì giác đúng tổng đó, có chiều dài thì bộ giải tìm số bộ nhiều nhất mà sơ đồ vẫn vừa bàn. **Tự nhập** bắt đầu từ số bộ được đề xuất.

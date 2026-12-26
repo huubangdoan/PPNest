@@ -39,7 +39,7 @@ Dùng dịch vụ chạy được Docker, có từ 2 GB RAM và 2 CPU trở lên
 | `APP_USERNAME` | `ppnest` | Tên đăng nhập |
 | `PORT` | `8080` | Cổng của trang |
 | `MAX_NESTING_SECONDS` | `120` | Thời gian xếp vải tối đa cho mỗi tệp (giây) |
-| `SOLVER_THREADS` | số nhân trừ 2 | Số luồng tính kế hoạch cắt |
+| `SOLVER_THREADS` | toàn bộ số luồng CPU | Số luồng tính kế hoạch cắt |
 
 ## 4. Cần biết
 

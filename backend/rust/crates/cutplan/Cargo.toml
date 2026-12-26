@@ -1,0 +1,11 @@
+[package]
+name = "cutplan"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+sparrow = { path = "../../vendor/sparrow" }
+jagua-rs = { version = "=2.0.0", features = ["spp"] }
+serde_json = "1.0"
+anyhow = "1.0"
+rand = "0.10"

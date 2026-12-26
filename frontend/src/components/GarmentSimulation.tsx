@@ -8,6 +8,11 @@ import {
   useState,
 } from "react";
 import { formatNumber, orderedSizes } from "../data/cutPlan";
+import {
+  DIFFERENCE_FACTOR,
+  realRatio,
+  referenceSize,
+} from "../simulation/compare";
 import { Garment } from "../simulation/garment";
 import { KIND_LABELS } from "../simulation/pieces";
 import {
@@ -16,6 +21,7 @@ import {
   GarmentModel,
   GarmentStage,
   largestExtent,
+  stretchModel,
 } from "../simulation/stage";
 import type { GarmentReply } from "../simulation/worker";
 import { OrderData } from "../types/cutting";
@@ -45,24 +51,32 @@ export function GarmentSimulation({ data }: GarmentSimulationProps) {
   const [garments, setGarments] = useState<Record<string, Garment | null>>({});
   const [hasFailed, setHasFailed] = useState(false);
   const canvases = useRef(new Map<string, HTMLCanvasElement>());
-  const models = useRef(new Map<string, GarmentModel>());
+  const models = useRef(
+    new Map<string, { garment: Garment; model: GarmentModel }>()
+  );
   const stage = useRef<GarmentStage | null>(null);
   const angle = useRef(START_ANGLE);
   const frame = useRef(0);
   const gridRef = useRef<HTMLDivElement | null>(null);
   const sizes = useMemo(() => orderedSizes(data.order), [data]);
+  const reference = referenceSize(sizes);
 
   const redraw = useCallback(() => {
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(() => {
       if (models.current.size === 0) return;
-      const largest = largestExtent([...models.current.values()]);
-      models.current.forEach((model, size) => {
+      const base = models.current.get(reference)?.garment;
+      const shown = [...models.current].map(
+        ([size, { garment, model }]) =>
+          [size, stretchModel(model, realRatio(garment, base))] as const
+      );
+      const largest = largestExtent(shown.map(([, model]) => model));
+      shown.forEach(([size, model]) => {
         const canvas = canvases.current.get(size);
         if (canvas) stage.current?.draw(canvas, model, largest, angle.current);
       });
     });
-  }, []);
+  }, [reference]);
 
   useEffect(() => {
     stage.current = createStage();
@@ -87,14 +101,14 @@ export function GarmentSimulation({ data }: GarmentSimulationProps) {
     worker.onerror = () => setHasFailed(true);
     worker.onmessage = ({ data: reply }: MessageEvent<GarmentReply>) => {
       const { size, garment } = reply;
-      if (garment) known.set(size, createModel(garment));
+      if (garment) known.set(size, { garment, model: createModel(garment) });
       setGarments((others) => ({ ...others, [size]: garment }));
       redraw();
     };
     worker.postMessage(data);
     return () => {
       worker.terminate();
-      known.forEach(disposeModel);
+      known.forEach(({ model }) => disposeModel(model));
       known.clear();
     };
   }, [data, redraw]);
@@ -201,8 +215,10 @@ export function GarmentSimulation({ data }: GarmentSimulationProps) {
             })}
           </div>
           <p className="mt-4 text-sm text-[var(--text-secondary)]">
-            Kéo ngang để xoay. Hình ráp từ các mảnh chính trong tệp, các cỡ cùng
-            tỉ lệ, số đo đã gồm đường may. Túi, nẹp và chi tiết nhỏ không hiện.
+            {sizes.length > 1 &&
+              `Chênh lệch giữa các cỡ được vẽ gấp ${DIFFERENCE_FACTOR} lần thực tế để dễ so sánh, số đo cm là số thật. `}
+            Kéo ngang để xoay. Hình ráp từ các mảnh chính trong tệp, số đo đã
+            gồm đường may. Túi, nẹp và chi tiết nhỏ không hiện.
             {built.some(({ approximate }) => approximate) &&
               " Mẫu này có mảnh ghép phức tạp nên dáng chỉ gần đúng."}
           </p>
