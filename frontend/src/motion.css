@@ -16,11 +16,11 @@
   from { opacity: 0 }
 }
 
-.pill, .plan-card, .choice-card, .chip {
+.pill, .plan-card {
   transition: transform .28s var(--ease-spring), background-color .2s, color .2s, border-color .2s, opacity .2s
 }
 
-:is(.pill, .plan-card, .choice-card, .chip):active:not(:disabled) {
+:is(.pill, .plan-card):active:not(:disabled) {
   transform: scale(.97);
   transition-duration: .08s
 }

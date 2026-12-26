@@ -10,7 +10,8 @@
 - Màu theo cỡ của sơ đồ, báo cáo và mô phỏng 3D: S xanh dương, M cam, L xanh lá, XL tím; chi tiết tô nhạt, viền cùng màu, có lại tên và mũi tên chiều (`cutReport.ts`, `MarkerDrawing.tsx`).
 - Tách rập từ ảnh: khi cổng Formcut bị một bản Formcut khác chiếm, web báo rõ cách xử lý thay vì hiện trang vỡ kiểu dáng (`server/formcut.ts`).
 - Các phương án hiện thành thẻ như bản cũ (`PlanCards.tsx`): hiệu suất, mét vải, số sơ đồ, số bàn trải; thẻ đề xuất có nhãn riêng. Ba giới hạn hiện thành ô số ngay dưới phương án đang chọn.
-- Thiết lập xếp lại theo thứ tự thao tác: số lượng, kiểu cắt, giới hạn của xưởng, thời gian (30 giây, 1 phút, 3 phút, tự nhập), chiều đặt; hẹn giờ, chiều từng bộ và Excel nằm trong **Tùy chọn thêm**.
+- Thiết lập chia thành bốn hàng: số lượng, cách cắt, giới hạn, khi tính. **Nhập từ Excel** nằm ngay dưới số lượng; hẹn giờ nằm trong ô thời gian; chiều từng bộ chỉ hiện khi chọn "Mỗi bộ 1 chiều".
+- 3D của **Tách rập từ ảnh** có dáng **Nữ** và **Nam**: rập được ráp lại trên dáng đã chọn, hiện trên ma-nơ-canh may không đầu, không tay; có thể ẩn.
 - Ô **Tìm nhanh** nằm giữa thanh trên. Bỏ hiệu ứng khi chuyển tab.
 - Thêm chuyển động khi đổi phương án, mở thiết lập, mở ô tìm và khi có kết quả (`motion.css`), dùng đường cong từ phần mã nguồn mở của Continuity Craft (MIT). Tự tắt khi máy đặt giảm chuyển động.
 - Mô phỏng 3D giữ chênh lệch cỡ vẽ gấp 2 lần và bản sửa hông quần bị phồng.

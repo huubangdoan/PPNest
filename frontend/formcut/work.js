@@ -359,22 +359,26 @@ function go(i){
 }
 Array.from($('steps').children).forEach((b,i)=>b.onclick=()=>go(i+1))
 $('primary').onclick=()=>step===1?predict():go(step===2?(data.blocked?1:3):2)
-async function fit(){
+let form='female'
+function markForm(){document.querySelectorAll('[data-form]').forEach(b=>{const on=b.dataset.form===form;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on)})}
+document.querySelectorAll('[data-form]').forEach(b=>b.onclick=()=>{if(running||b.dataset.form===form)return;form=b.dataset.form;fit(true)})
+async function fit(keepView=false){
  const seq=revision
- run=null;tileView();setStep(3);$('tools').hidden=true;$('fitSummary').replaceChildren();$('fitnote').textContent='Đang ráp các mảnh thành trang phục.'
+ markForm();run=null;if(!keepView)tileView();setStep(3);$('tools').hidden=!keepView;$('fitSummary').replaceChildren();$('fitnote').textContent='Đang ráp các mảnh thành trang phục.'
  status('Đang kiểm tra');busy('Đang ráp các mảnh…')
  const timer=setTimeout(()=>{if(seq===revision)busy('Đang dựng 3D…')},1200)
  try{
-  const r=await api('fit11',data.draft)
+  const r=await api('fit11',{...data.draft,mannequin:form})
   if(seq!==revision)return
   run=r;reviewPanel()
   if(!r.vertices){
+   if(keepView){tileView();$('tools').hidden=false}
    $('fitnote').textContent=r.review.issues.map(localMessage).join(' ')
    status('Cần kiểm tra',true);$('fitSummary').innerHTML='<button onclick="go(2)">Kiểm tra lại rập</button>';return
   }
   const room=await import('./room.js')
   if(seq!==revision)return
-  $('still').hidden=true;$('stage').hidden=false;room.display(r)
+  $('still').hidden=true;$('stage').hidden=false;room.display(r,keepView)
   $('camera').hidden=$('tools').hidden=false
   $('caption').textContent='Kéo để xoay · Cuộn hoặc chụm để thu phóng · Dáng M dựng từ rập, S, L, XL nhân theo tỉ lệ'
   status('Xem hình dáng')

@@ -38,3 +38,4 @@
 #sizes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);pointer-events:none;text-align:center;font-size:16px}
 #sizes b{font-weight:600;padding-top:6px}
 @media(max-width:860px){#sizes{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.workspace>article:has(#stage:not([hidden])){min-height:640px}}
+#forms{gap:8px;flex-wrap:nowrap}#forms button{flex:1}#forms button.selected{background:var(--green);color:#fff}

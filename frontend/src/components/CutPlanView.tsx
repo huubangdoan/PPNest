@@ -1219,7 +1219,7 @@ export function CutPlanView({
                   </p>
                 )}
 
-                <div id="cut-settings" className="fold" data-open={settingsOpen} inert={!settingsOpen}><div className="space-y-5">
+                <div id="cut-settings" className="fold" data-open={settingsOpen} inert={!settingsOpen}><div>
                   <SizeQuantities
                     sizes={allSizes}
                     counts={draftCounts}
@@ -1229,19 +1229,19 @@ export function CutPlanView({
                     disabled={running || savingOrder}
                     onChange={setDraftCounts}
                     onSave={() => void saveInlineOrder()}
+                    importingExcel={importingExcel}
+                    onDownloadTemplate={handleDownloadTemplate}
+                    onImportExcel={(file) => void handleImportExcel(file)}
                   />
                   <CutSettings
                     data={plannedData ?? order.data}
                     settings={settings}
                     disabled={running}
                     orderCount={totalSelectedCount > 0 ? totalSelectedCount : 1}
-                    importingExcel={importingExcel}
                     onChange={(next) => {
                       setShowSettings(true);
                       setSettings(next);
                     }}
-                    onDownloadTemplate={handleDownloadTemplate}
-                    onImportExcel={(file) => void handleImportExcel(file)}
                   />
                 </div></div>
                 {importNotice !== null && (

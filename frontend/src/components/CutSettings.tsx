@@ -1,5 +1,5 @@
-import { ReactNode, useEffect, useRef, useState } from "react";
-import { Download, Plus, Upload, X } from "lucide-react";
+import { ReactNode, useEffect, useState } from "react";
+import { Plus } from "lucide-react";
 import {
   computePerFileTimeSec,
   DIRECTION_OPTIONS,
@@ -27,10 +27,7 @@ interface CutSettingsProps {
   settings: PlanSettings;
   disabled: boolean;
   orderCount: number;
-  importingExcel?: boolean;
   onChange: (settings: PlanSettings) => void;
-  onDownloadTemplate: () => void;
-  onImportExcel: (file: File) => void;
 }
 
 interface ChoiceProps<T extends string | number> {
@@ -51,17 +48,17 @@ const LAYER_MODE_OPTIONS: readonly {
   {
     value: "plan",
     label: "Cắt cả đơn",
-    hint: "Phần mềm chia sơ đồ, số lớp và số bàn",
+    hint: "Phần mềm chia sơ đồ, số lớp và số bàn cho đủ đơn hàng.",
   },
   {
     value: "suggested",
-    label: "Một sơ đồ, gợi ý số bộ",
-    hint: "Chia bộ theo chiều dài bàn hoặc tổng số bộ",
+    label: "Một sơ đồ, gợi ý bộ",
+    hint: "Phần mềm chia số bộ từng cỡ theo chiều dài bàn hoặc tổng số bộ.",
   },
   {
     value: "manual",
     label: "Một sơ đồ, tự nhập",
-    hint: "Bạn nhập số bộ cho từng cỡ",
+    hint: "Bạn nhập số bộ cho từng cỡ trên một sơ đồ.",
   },
 ];
 
@@ -94,11 +91,9 @@ function layerModeOf({ mode, ratio }: PlanSettings): LayerMode {
 }
 
 function describeSuggestion(
-  suggestion: SetSuggestion | null,
+  suggestion: SetSuggestion,
   { maxSets, maxLength }: PlanSettings
 ): string {
-  if (!suggestion)
-    return "Nhập tổng số bộ hoặc chiều dài bàn cắt, phần mềm sẽ chia số bộ cho từng cỡ theo đơn hàng.";
   const { setCount, lengthMm } = suggestion;
   if (setCount === 0) return "Bàn cắt có thể quá ngắn cho một bộ.";
   const facts = `Tổng ${setCount} bộ, ước tính dài ${formatNumber(lengthMm / 1000, 1)} m.`;
@@ -164,6 +159,13 @@ function formatTimeInput(seconds: number, unit: "s" | "m"): string {
   return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
 }
 
+function clockAfterMinutes(minutes: number): string {
+  const end = new Date(Date.now() + minutes * 60000);
+  return [end.getHours(), end.getMinutes()]
+    .map((part) => String(part).padStart(2, "0"))
+    .join(":");
+}
+
 function pruneSetDirections(
   current: Record<string, PieceAngle> | undefined,
   maxAllowed: number
@@ -183,10 +185,7 @@ export function CutSettings({
   settings,
   disabled,
   orderCount,
-  importingExcel = false,
   onChange,
-  onDownloadTemplate,
-  onImportExcel,
 }: CutSettingsProps) {
   const sizes = orderedSizes(data.order);
   const pieceIds = [
@@ -208,15 +207,13 @@ export function CutSettings({
   const [customTime, setCustomTime] = useState(false);
   const [extraSetSlots, setExtraSetSlots] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
-  const excelInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    setTimeDraft((draft) => {
-      const typed = Math.round(Number(draft) * (timeUnit === "m" ? 60 : 1));
-      return typed === settings.timeLimitSec
-        ? draft
-        : formatTimeInput(settings.timeLimitSec, timeUnit);
-    });
+    const typed = Math.round(Number(timeDraft) * (timeUnit === "m" ? 60 : 1));
+    if (typed === settings.timeLimitSec) return;
+    const unit = settings.timeLimitSec % 60 === 0 ? timeUnit : "s";
+    setTimeUnit(unit);
+    setTimeDraft(formatTimeInput(settings.timeLimitSec, unit));
   }, [settings.timeLimitSec]);
 
   useEffect(() => {
@@ -330,37 +327,57 @@ export function CutSettings({
   const showsCustomTime =
     customTime ||
     !TIME_PRESETS.some(({ seconds }) => seconds === settings.timeLimitSec);
-  const extraCount =
-    Number(scheduleActive) +
-    configuredSetCount +
-    Object.keys(settings.rotations).length;
+  const timeChoice = scheduleActive
+    ? "until"
+    : showsCustomTime
+      ? "custom"
+      : String(settings.timeLimitSec);
+
+  const selectTime = (choice: string) => {
+    if (choice === "until") {
+      update({ runUntil: clockAfterMinutes(30) });
+      return;
+    }
+    setCustomTime(choice === "custom");
+    if (choice === "custom") {
+      setTimeUnit("s");
+      setTimeDraft(formatTimeInput(settings.timeLimitSec, "s"));
+      update({ runUntil: null });
+      return;
+    }
+    update({ timeLimitSec: Number(choice), runUntil: null });
+  };
 
   return (
-    <div className="space-y-5">
-      <section>
-        <h2 className="setup-title">Bạn muốn làm gì?</h2>
-        <div role="group" aria-label="Kiểu cắt" className="choice-cards">
-          {LAYER_MODE_OPTIONS.map(({ value, label, hint }) => (
-            <button
-              key={value}
-              type="button"
-              disabled={disabled}
-              aria-pressed={value === layerMode}
-              onClick={() => value !== layerMode && selectLayerMode(value)}
-              className="choice-card"
-            >
-              <strong>{label}</strong>
-              <span>{hint}</span>
-            </button>
-          ))}
+    <>
+      <section className="setup-row">
+        <h2 className="setup-title">Cách cắt</h2>
+        <div>
+          <div role="group" aria-label="Cách cắt" className="mode-switch">
+            {LAYER_MODE_OPTIONS.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                disabled={disabled}
+                aria-pressed={value === layerMode}
+                onClick={() => value !== layerMode && selectLayerMode(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className="setup-hint">
+            {LAYER_MODE_OPTIONS.find(({ value }) => value === layerMode)?.hint}
+          </p>
         </div>
       </section>
 
-      <section className="space-y-3">
+      <section className="setup-row">
         <h2 className="setup-title">
-          Giới hạn của xưởng <small>bỏ trống thì phần mềm tự đề xuất</small>
+          Giới hạn <small>Bỏ trống để phần mềm đề xuất</small>
         </h2>
-        <div className="settings-grid">
+        <div className="space-y-3">
+          <div className="settings-grid">
         {LIMITS_BY_MODE[layerMode].map(
           ({ key, label }) => (
               <Field key={key} label={label}>
@@ -391,10 +408,9 @@ export function CutSettings({
               </Field>
             )
         )}
-        </div>
-      {layerMode === "suggested" && (
+          </div>
+      {suggestion !== null && (
         <div aria-live="polite" className="space-y-2.5 pt-1">
-          {suggestion !== null && (
             <dl className="flex flex-wrap gap-x-10 gap-y-3">
               {sizes.map((size) => (
                 <div key={size}>
@@ -407,7 +423,6 @@ export function CutSettings({
                 </div>
               ))}
             </dl>
-          )}
           <p className="text-xs text-[var(--text-body)]">
             {describeSuggestion(suggestion, settings)}
           </p>
@@ -444,37 +459,43 @@ export function CutSettings({
         </div>
       )}
 
+        </div>
       </section>
 
-      <section className="time-and-direction">
-        <div>
-          <h2 className="setup-title">Thời gian tính mỗi đơn</h2>
-          <div className="flex flex-wrap gap-2">
-            {TIME_PRESETS.map(({ seconds, label }) => (
-              <button
-                key={seconds}
-                type="button"
-                disabled={disabled || scheduleActive}
-                aria-pressed={
-                  !showsCustomTime && settings.timeLimitSec === seconds
-                }
-                onClick={() => {
-                  setCustomTime(false);
-                  update({ timeLimitSec: seconds });
-                }}
-                className="chip"
-              >
-                {label}
-              </button>
-            ))}
-            {showsCustomTime ? (
+      <section className="setup-row">
+        <h2 className="setup-title">Khi tính</h2>
+        <div className="space-y-3">
+          <div className="settings-grid">
+            <div className="min-w-0 text-sm">
+              <Field label="Thời gian mỗi đơn">
+                <select
+                  disabled={disabled}
+                  value={timeChoice}
+                  onChange={(event) => selectTime(event.target.value)}
+                  className={`${COMPACT_INPUT_CLASS} cursor-pointer`}
+                >
+                  {TIME_PRESETS.map(({ seconds, label }) => (
+                    <option key={seconds} value={String(seconds)}>
+                      {label}
+                    </option>
+                  ))}
+                  <option value="custom">Tự nhập</option>
+                  <option value="until">Hẹn giờ kết thúc</option>
+                </select>
+              </Field>
+            </div>
+            {timeChoice === "custom" && (
+              <div className="min-w-0 text-sm">
+                <span className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+                  Tự nhập
+                </span>
               <span className="flex gap-1.5">
                 <input
                   type="number"
                   min={timeUnit === "m" ? 0.1 : 1}
                   step={timeUnit === "m" ? "any" : 1}
-                  required={!scheduleActive}
-                  disabled={disabled || scheduleActive}
+                  required
+                  disabled={disabled}
                   value={timeDraft}
                   aria-label="Thời gian tự nhập"
                   onChange={(event) =>
@@ -485,10 +506,10 @@ export function CutSettings({
                       formatTimeInput(settings.timeLimitSec, timeUnit)
                     )
                   }
-                  className={`${COMPACT_INPUT_CLASS} !w-20`}
+                  className={`${COMPACT_INPUT_CLASS} min-w-0 flex-1`}
                 />
                 <select
-                  disabled={disabled || scheduleActive}
+                  disabled={disabled}
                   value={timeUnit}
                   aria-label="Đơn vị thời gian"
                   onChange={(event) => {
@@ -498,116 +519,39 @@ export function CutSettings({
                       formatTimeInput(settings.timeLimitSec, nextUnit)
                     );
                   }}
-                  className={`${COMPACT_INPUT_CLASS} !w-20 cursor-pointer`}
+                  className={`${COMPACT_INPUT_CLASS} min-w-0 flex-1 cursor-pointer`}
                 >
                   <option value="s">giây</option>
                   <option value="m">phút</option>
                 </select>
               </span>
-            ) : (
-              <button
-                type="button"
-                disabled={disabled || scheduleActive}
-                aria-pressed={false}
-                onClick={() => {
-                  setCustomTime(true);
-                  setTimeUnit("s");
-                  setTimeDraft(formatTimeInput(settings.timeLimitSec, "s"));
-                }}
-                className="chip"
-              >
-                Tự nhập
-              </button>
+              </div>
             )}
-          </div>
-        </div>
-        <Choice<Direction>
-          label="Chiều đặt chi tiết"
-          value={settings.direction}
-          options={DIRECTION_OPTIONS}
-          disabled={disabled}
-          onSelect={(direction) =>
-            update({ direction, rotations: {}, setDirections: {} })
-          }
-        />
-
-      </section>
-
-      <details className="more-options">
-        <summary>
-          Tùy chọn thêm
-          <small>
-            {extraCount > 0
-              ? `${extraCount} mục đang đặt`
-              : "hẹn giờ, chiều từng bộ, nhập Excel"}
-          </small>
-        </summary>
-        <div className="space-y-4 pt-4">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="block text-sm min-w-0">
-          <span className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
-            Hẹn giờ chạy tới
-          </span>
-          <div className="flex gap-1.5">
-            <input
-              type="time"
+            {scheduleActive && (
+              <Field label="Kết thúc lúc">
+                <input
+                  type="time"
+                  disabled={disabled}
+                  value={settings.runUntil ?? ""}
+                  onChange={(event) =>
+                    update({ runUntil: event.target.value || null })
+                  }
+                  className={COMPACT_INPUT_CLASS}
+                />
+              </Field>
+            )}
+            <Choice<Direction>
+              label="Chiều đặt chi tiết"
+              value={settings.direction}
+              options={DIRECTION_OPTIONS}
               disabled={disabled}
-              value={settings.runUntil ?? ""}
-              aria-label="Hẹn giờ chạy tới"
-              onChange={(event) =>
-                update({ runUntil: event.target.value || null })
+              onSelect={(direction) =>
+                update({ direction, rotations: {}, setDirections: {} })
               }
-              className={`${COMPACT_INPUT_CLASS} min-w-0 flex-1`}
             />
-            {settings.runUntil && (
-              <button
-                type="button"
-                disabled={disabled}
-                title="Xóa hẹn giờ"
-                aria-label="Xóa hẹn giờ"
-                onClick={() => update({ runUntil: null })}
-                className="cut-icon inline-flex !h-10 !w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-hairline)] disabled:opacity-40"
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
-        </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          disabled={disabled || importingExcel}
-          onClick={() => excelInputRef.current?.click()}
-          className="pill pill-secondary !min-h-8 !px-3 !text-xs"
-        >
-          <Upload size={14} />
-          {importingExcel ? "Đang đọc Excel..." : "Nhập từ Excel"}
-        </button>
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={onDownloadTemplate}
-          className="pill pill-secondary !min-h-8 !px-3 !text-xs"
-        >
-          <Download size={14} /> Tải mẫu Excel
-        </button>
-        <input
-          ref={excelInputRef}
-          type="file"
-          accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          hidden
-          aria-label="Nhập thông số từ tệp Excel"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            event.target.value = "";
-            if (file) onImportExcel(file);
-          }}
-        />
-      </div>
           </div>
       {scheduleActive && deadlineMs !== null && (
-        <p className="rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-body)] tabular-nums">
+        <p className="text-xs text-[var(--text-body)] tabular-nums">
           Chạy tới <strong className="text-[var(--text-primary)]">{settings.runUntil}</strong>{" "}
           ({isTomorrow ? "ngày mai" : "hôm nay"}) · còn {formatDurationVi(remainingTotalSec)} · ~
           {formatDurationVi(perFileSec)}/tệp cho {effectiveOrderCount} đơn
@@ -723,7 +667,7 @@ export function CutSettings({
         </details>
       )}
         </div>
-      </details>
-    </div>
+      </section>
+    </>
   );
 }
