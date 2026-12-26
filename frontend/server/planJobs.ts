@@ -14,7 +14,7 @@ import {
 const DEFAULT_PLAN_SECONDS = 60;
 const SOLVER_GRACE_SEC = 30;
 const KEPT_JOB_COUNT = 20;
-const MAX_PLAN_SECONDS = 600;
+const MAX_PLAN_SECONDS = Math.max(600, Number(process.env.MAX_PLAN_SECONDS) || 86400);
 
 interface PlanJob {
   state: "queued" | "running" | "done" | "error" | "cancelled";

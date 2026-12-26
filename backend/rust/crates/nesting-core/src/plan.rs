@@ -1,4 +1,4 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -14,7 +14,7 @@ use crate::sep::geo::{point_in_poly, seg_intersect, P};
 use crate::sep::layout::{Pose, Shape};
 use crate::strip::{build_shape, nest_strip, StripItem, StripLayout, StripTask, TURNED, UPRIGHT};
 
-const SIZE_SEQUENCE: [&str; 4] = ["S", "M", "L", "XL"];
+const SIZE_SEQUENCE: [&str; 6] = ["XS", "S", "M", "L", "XL", "XXL"];
 const DEFAULT_MAX_LAYERS: usize = 100;
 const SURVEY_THREAD_SECONDS: f64 = 1.2;
 const MIN_SURVEY_OPTIONS: usize = 12;
@@ -73,6 +73,7 @@ struct Request {
     pieces: Vec<OrderPiece>,
     direction: Direction,
     rotations: Map<String, Value>,
+    set_directions: HashMap<usize, bool>,
     max_layers: Option<usize>,
     max_sets: Option<usize>,
     max_length: Option<f64>,
@@ -248,6 +249,28 @@ fn read_request(text: &str) -> Result<Request, String> {
             .filter(|counts| counts.iter().any(|&c| c > 0)),
     };
     let existing = read_existing(options, &pieces, &sizes)?;
+    let mut set_directions = HashMap::new();
+    if let Some(map) = options["setDirections"].as_object() {
+        for (key, value) in map {
+            if value.is_null() {
+                continue;
+            }
+            let set_id = key
+                .parse::<usize>()
+                .ok()
+                .filter(|&id| id >= 1)
+                .ok_or_else(|| format!("Số bộ {key} không hợp lệ"))?;
+            match value.as_u64() {
+                Some(0) => {
+                    set_directions.insert(set_id, false);
+                }
+                Some(180) => {
+                    set_directions.insert(set_id, true);
+                }
+                _ => return Err(format!("Chiều bộ {key} phải là 0 hoặc 180")),
+            }
+        }
+    }
     Ok(Request {
         width,
         order,
@@ -257,6 +280,7 @@ fn read_request(text: &str) -> Result<Request, String> {
             _ => Direction::PerSet,
         },
         rotations: options["rotations"].as_object().cloned().unwrap_or_default(),
+        set_directions,
         max_layers: positive_integer(options, "maxLayers")?,
         max_sets: positive_integer(options, "maxSets")?,
         max_length: options["maxLength"].as_f64().filter(|l| *l > 0.0),
@@ -343,8 +367,12 @@ impl<'a> Workshop<'a> {
     fn variant(&self, piece: &OrderPiece, set_id: usize) -> Variant {
         match self.request.direction {
             Direction::OneWay => Variant::Upright,
-            Direction::PerSet if set_id % 2 == 0 => Variant::Turned,
-            Direction::PerSet => Variant::Upright,
+            Direction::PerSet => match self.request.set_directions.get(&set_id).copied() {
+                Some(true) => Variant::Turned,
+                Some(false) => Variant::Upright,
+                None if set_id % 2 == 0 => Variant::Turned,
+                None => Variant::Upright,
+            },
             Direction::Free => self.free_variant(piece),
         }
     }

@@ -45,20 +45,13 @@ fn problem(order: &Order, ratio: &[usize], mode: Mode) -> Result<Problem> {
         cfg.poly_simpl_tolerance,
         cfg.narrow_concavity_cutoff_ratio,
     );
-    let mut odd = 0;
-    let turned: Vec<usize> = ratio
-        .iter()
-        .map(|n| {
-            let up = n % 2 * (odd % 2);
-            odd += n % 2;
-            n / 2 + up
-        })
-        .collect();
+    let flips = order.set_flips(ratio, mode);
     let (mut items, mut kinds) = (Vec::new(), Vec::new());
     for (k, p) in order.pieces.iter().enumerate() {
         let n = ratio[p.size];
         let split = if mode == Mode::Set {
-            vec![(false, n - turned[p.size]), (true, turned[p.size])]
+            let turned_count = flips[p.size].iter().filter(|&&f| f).count();
+            vec![(false, n - turned_count), (true, turned_count)]
         } else {
             vec![(false, n)]
         };

@@ -1,5 +1,4 @@
 import { memo, PointerEvent, RefObject, useId, useMemo, useState } from "react";
-import { boundsOf } from "../data/cutGeometry";
 import { formatNumber } from "../data/cutPlan";
 import { colorOfSize } from "../data/cutReport";
 import { MarkerPlacement } from "../types/cutting";
@@ -8,6 +7,7 @@ interface MarkerDrawingProps {
   placements: MarkerPlacement[];
   width: number;
   lengthMm: number;
+  scaleLengthMm?: number;
   label: string;
   svgRef?: RefObject<SVGSVGElement | null>;
   selectedIndex?: number | null;
@@ -19,14 +19,15 @@ interface MarkerDrawingProps {
   ) => void;
 }
 
-const MAX_LABEL_SIZE = 34;
-const MIN_LABEL_SIZE = 12;
+const MIN_LENGTH_TO_WIDTH_RATIO = 4;
 const PROBLEM_COLOR = "#dc2626";
+const PROBLEM_STROKE_COLOR = "#7f1d1d";
 
 export const MarkerDrawing = memo(function MarkerDrawing({
   placements,
   width,
   lengthMm,
+  scaleLengthMm,
   label,
   svgRef,
   selectedIndex = null,
@@ -36,47 +37,52 @@ export const MarkerDrawing = memo(function MarkerDrawing({
 }: MarkerDrawingProps) {
   const gridId = `marker-grid-${useId().replace(/:/g, "")}`;
   const [cursorRatio, setCursorRatio] = useState<number | null>(null);
+  const safeLengthMm = Math.max(1, lengthMm);
+  const canvasLengthMm = Math.max(
+    safeLengthMm,
+    scaleLengthMm ?? width * MIN_LENGTH_TO_WIDTH_RATIO
+  );
+  const pieceStrokeWidth = Math.max(4, canvasLengthMm / 1000);
+  const selectedStrokeWidth = Math.max(10, canvasLengthMm / 450);
+  const cutLineStrokeWidth = Math.max(4, canvasLengthMm / 900);
+
   const shapes = useMemo(
     () =>
       placements.map((placement) => {
-        const { minX, minY, maxX, maxY } = boundsOf(placement.vertices);
         const arrow = placement.angle === 180 ? "←" : "→";
-        const text = `${placement.locked ? "● " : ""}${placement.piece_id} ${placement.size} ${arrow}`;
+        const title = `${placement.locked ? "● " : ""}${placement.piece_id} ${placement.size} ${arrow}`;
         return {
           setId: placement.set_id,
+          locked: Boolean(placement.locked),
           color: colorOfSize(placement.size),
-          text,
+          title,
           points: placement.vertices
             .map(([x, y]) => `${x},${width - y}`)
             .join(" "),
-          cx: (minX + maxX) / 2,
-          cy: width - (minY + maxY) / 2,
-          fontSize: Math.min(
-            MAX_LABEL_SIZE,
-            Math.max(MIN_LABEL_SIZE, (maxX - minX) / text.length)
-          ),
         };
       }),
     [placements, width]
   );
 
-  const totalMeters = Math.floor(lengthMm / 1000);
-  const meterTicks = useMemo(
-    () =>
-      Array.from({ length: Math.max(0, totalMeters) }, (_, i) => i + 1).filter(
-        (m) => m * 1000 < lengthMm
-      ),
-    [totalMeters, lengthMm]
-  );
+  const meterTicks = useMemo(() => {
+    const tickStepMeters = canvasLengthMm > 12000 ? 2 : 1;
+    const ticks: number[] = [];
+    for (let m = tickStepMeters; m * 1000 < canvasLengthMm; m += tickStepMeters) {
+      if ((m * 1000) / canvasLengthMm < 0.88) {
+        ticks.push(m);
+      }
+    }
+    return ticks;
+  }, [canvasLengthMm]);
 
   const svg = (
     <svg
       ref={svgRef}
       role="img"
       aria-label={label}
-      viewBox={`0 0 ${lengthMm} ${width}`}
+      viewBox={`0 0 ${canvasLengthMm} ${width}`}
       className={`block w-full h-auto select-none ${onPiecePointerDown ? "touch-none" : ""}`}
-      style={{ backgroundColor: "var(--bg-elevated)" }}
+      style={{ backgroundColor: "var(--svg-bg)" }}
     >
       <defs>
         <pattern
@@ -90,15 +96,36 @@ export const MarkerDrawing = memo(function MarkerDrawing({
             fill="none"
             stroke="var(--border-hairline)"
             strokeOpacity={0.5}
-            strokeWidth={Math.max(2, lengthMm / 1200)}
+            strokeWidth={Math.max(2, canvasLengthMm / 1200)}
           />
         </pattern>
       </defs>
-      <rect width={lengthMm} height={width} fill={`url(#${gridId})`} />
+      <rect width={safeLengthMm} height={width} fill="var(--svg-bg)" />
+      {canvasLengthMm > safeLengthMm && (
+        <rect
+          x={safeLengthMm}
+          y={0}
+          width={canvasLengthMm - safeLengthMm}
+          height={width}
+          fill="var(--bg-elevated)"
+        />
+      )}
+      <rect width={canvasLengthMm} height={width} fill={`url(#${gridId})`} />
+      {canvasLengthMm > safeLengthMm && lengthMm > 0 && (
+        <line
+          x1={safeLengthMm}
+          y1={0}
+          x2={safeLengthMm}
+          y2={width}
+          stroke="var(--text-secondary)"
+          strokeWidth={cutLineStrokeWidth}
+          strokeDasharray={`${cutLineStrokeWidth * 3} ${cutLineStrokeWidth * 2}`}
+        />
+      )}
       {shapes.map((shape, index) => {
         const hasProblem = problemIndexes?.has(index) ?? false;
         const color = hasProblem ? PROBLEM_COLOR : shape.color;
-        const highlighted = hasProblem || selectedIndex === index;
+        const isSelected = selectedIndex === index;
         return (
           <g
             key={index}
@@ -108,25 +135,26 @@ export const MarkerDrawing = memo(function MarkerDrawing({
             }
             className={onPiecePointerDown ? "cursor-move" : undefined}
           >
-            <title>{`${shape.text}, bộ ${shape.setId}`}</title>
+            <title>{`${shape.title}, bộ ${shape.setId}`}</title>
             <polygon
               points={shape.points}
               fill={color}
-              fillOpacity={highlighted ? 0.6 : 0.3}
-              stroke={selectedIndex === index ? "var(--text-primary)" : color}
-              strokeWidth={selectedIndex === index ? 8 : 3}
+              fillOpacity={hasProblem ? 0.78 : 1}
+              stroke={
+                isSelected
+                  ? "var(--text-primary)"
+                  : hasProblem
+                    ? PROBLEM_STROKE_COLOR
+                    : "var(--svg-bg)"
+              }
+              strokeWidth={isSelected ? selectedStrokeWidth : pieceStrokeWidth}
+              strokeLinejoin="round"
+              strokeDasharray={
+                shape.locked && onPiecePointerDown
+                  ? `${pieceStrokeWidth * 3} ${pieceStrokeWidth * 2}`
+                  : undefined
+              }
             />
-            <text
-              x={shape.cx}
-              y={shape.cy}
-              fontSize={shape.fontSize}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fill="var(--text-primary)"
-              pointerEvents="none"
-            >
-              {shape.text}
-            </text>
           </g>
         );
       })}
@@ -159,7 +187,7 @@ export const MarkerDrawing = memo(function MarkerDrawing({
         {meterTicks.map((m) => (
           <span
             key={m}
-            style={{ left: `${(m * 1000 * 100) / lengthMm}%` }}
+            style={{ left: `${(m * 1000 * 100) / canvasLengthMm}%` }}
             className="absolute bottom-0 flex flex-col items-start -translate-x-px"
           >
             <span className="pl-1 leading-none pb-0.5">{m}m</span>
@@ -174,7 +202,7 @@ export const MarkerDrawing = memo(function MarkerDrawing({
             style={{ left: `${badgePercent}%` }}
             className="pointer-events-none absolute top-0.5 z-20 -translate-x-1/2 rounded bg-ppj-red px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white shadow-xs"
           >
-            {formatNumber((cursorRatio * lengthMm) / 1000, 2)} m
+            {formatNumber((cursorRatio * canvasLengthMm) / 1000, 2)} m
           </span>
         )}
       </div>

@@ -1,5 +1,21 @@
 # CHANGELOG.md — PPNest
 
+## 2026-12-26 · Sửa hiển thị sơ đồ giác
+
+- Trong `MarkerDrawing.tsx` và `CutResult.tsx`, cố định tỉ lệ hiển thị tối thiểu 4:1 (`scaleLengthMm`, tối thiểu 6000 × 1500 mm) và vẽ đường cắt nét đứt cùng vùng vải chưa dùng để chiều cao khổ vải 1500 mm luôn đồng đều trên các sơ đồ ngắn; cập nhật thước mét và kéo thả 1:1 theo chiều cao thực trong `MarkerEditor.tsx`.
+- Bỏ toàn bộ chữ (`<text>`) vẽ trên mảnh rập trong `MarkerDrawing.tsx` và `markerSvg` (`cutReport.ts`), đồng thời giới hạn chiều cao SVG trong báo cáo HTML (`max-height: 60mm`).
+- Đổi bảng màu cỡ trong `cutReport.ts` sang màu đậm, đặc (`fillOpacity = 1`, viền tách nét trắng/nền SVG) thay cho màu pastel mờ (`S: #1d4ed8`, `M: #c2410c`, `L: #047857`, `XL: #6d28d9`, cỡ khác: `#374151`).
+- Đã kiểm tra `npm run build` và `npm run build:server` thành công, rà soát diff không phát sinh comment hoặc import thừa trong các file đã sửa.
+
+## 2026-12-26 · Thời gian chạy tùy chỉnh, hẹn giờ, chiều từng bộ & nhập Excel
+
+- Bổ sung `setDirections` (1-based `set_id` → `0°`/`180°`) cho chế độ `per-set` trong `backend/rust/crates/cutplan/src/model.rs`, `pack.rs`, `backend/rust/crates/nesting-cli/src/cut_request.rs` và `backend/rust/crates/nesting-core/src/plan.rs`; đồng bộ thứ tự cỡ `XS..XXL` và thêm 2 unit test cho `marker`/`plan`.
+- Tăng giới hạn thời gian chạy trên server (`MAX_PLAN_SECONDS`, mặc định 24 giờ) trong `frontend/server/planJobs.ts`.
+- Mở rộng `PlanSettings` (`setDirections`, `runUntil`) trong `frontend/src/types/cutting.ts` và thêm các helper `normalizeSettings`, `resolveRunUntilMs`, `computePerFileTimeSec`, `formatDurationVi`, `listSetSlots` trong `frontend/src/data/cutPlan.ts`.
+- Thêm bộ đọc/ghi `.xlsx` thuần TypeScript (`frontend/src/data/excelWorkbook.ts`) hỗ trợ cả STORE/DEFLATE, `sharedStrings` và serial thời gian Excel, cùng module tải mẫu và nhập thông số đơn/cấu hình cắt (`frontend/src/data/cutExcel.ts`).
+- Cập nhật `CutSettings.tsx`, `CutPlanView.tsx`, `cutReport.ts` và `workspace.css` để nhập thời gian chạy (giây/phút), hẹn giờ chạy tới mốc `HH:MM` chia đều cho các tệp đã chọn, chọn chiều từng bộ kèm nút đặt nhanh (`Xen kẽ`, `Tất cả 0°`, `Tất cả 180°`, `Tự động`), và nhập/tải mẫu Excel (hỗ trợ kéo thả `.xlsx`).
+- Đã kiểm tra `npm run build`, `npm run build:server`, 4/4 test Rust `nesting-cli`, round-trip `.xlsx` (bao gồm file nén DEFLATE + `sharedStrings`), `py_compile` các file validator Python và biên dịch lại bản release `nesting-cli.exe`.
+
 ## Logo PPJ
 
 - Dùng logo PPJ GROUP trên thanh điều hướng và biểu tượng PPJ cho tab. Đã kiểm tra bản dựng và logo trên máy tính, điện thoại.

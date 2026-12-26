@@ -164,7 +164,8 @@ pub fn answer(text: &str) -> Result<Value, String> {
     if mode == "relayout" {
         return solve_request(text);
     }
-    let order = Order::read(&root["data"], &options["rotations"]).map_err(|e| e.to_string())?;
+    let order = Order::read(&root["data"], &options["rotations"], &options["setDirections"])
+        .map_err(|e| e.to_string())?;
     let limits = read_limits(options)?;
     let mut result = if mode == "marker" {
         let Some(ratio) = read_ratio(options, &order, limits.max_sets) else {
@@ -233,5 +234,46 @@ mod tests {
         let placements = marker["placements"].as_array().unwrap();
         assert_eq!(placements.len(), 5);
         assert!(placements.iter().filter(|p| p["piece_id"] == "B").all(|p| p["angle"] == 180));
+    }
+
+    #[test]
+    fn a_marker_respects_per_set_directions() {
+        let options = json!({
+            "mode": "marker", "timeLimitSec": 1, "threads": 2, "direction": "per-set",
+            "ratio": {"S": 2, "M": 1},
+            "setDirections": {"1": 180, "2": 0, "3": 180},
+        });
+        let result = answer(&request(options)).unwrap();
+        let placements = result["plans"][0]["markers"][0]["placements"].as_array().unwrap();
+        assert_eq!(placements.len(), 5);
+        for placement in placements {
+            let expected = match placement["set_id"].as_u64().unwrap() {
+                1 => 180,
+                2 => 0,
+                3 => 180,
+                other => panic!("unexpected set_id {other}"),
+            };
+            assert_eq!(placement["angle"], expected);
+        }
+    }
+
+    #[test]
+    fn a_plan_respects_per_set_directions() {
+        let options = json!({
+            "mode": "plan", "timeLimitSec": 1, "threads": 2, "direction": "per-set",
+            "maxSets": 3, "maxLayers": 2,
+            "setDirections": {"1": 180, "2": 180},
+        });
+        let result = answer(&request(options)).unwrap();
+        for plan in result["plans"].as_array().unwrap() {
+            for marker in plan["markers"].as_array().unwrap() {
+                for placement in marker["placements"].as_array().unwrap() {
+                    let set_id = placement["set_id"].as_u64().unwrap();
+                    if set_id == 1 || set_id == 2 {
+                        assert_eq!(placement["angle"], 180);
+                    }
+                }
+            }
+        }
     }
 }

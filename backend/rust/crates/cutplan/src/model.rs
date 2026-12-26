@@ -1,4 +1,6 @@
-use anyhow::{Context, Result, ensure};
+use std::collections::HashMap;
+
+use anyhow::{Context, Result, bail, ensure};
 use serde_json::Value;
 
 pub type V = [f64; 2];
@@ -17,6 +19,7 @@ pub struct Order {
     pub want: Vec<usize>,
     pub pieces: Vec<Piece>,
     pub area: Vec<f64>,
+    pub set_directions: HashMap<usize, bool>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Mode {
@@ -36,7 +39,7 @@ pub fn signed_area(v: &[V]) -> f64 {
 }
 
 impl Order {
-    pub fn read(root: &Value, rotations: &Value) -> Result<Self> {
+    pub fn read(root: &Value, rotations: &Value, set_directions: &Value) -> Result<Self> {
         let w = root["W"].as_f64().context("thiếu W")?;
         ensure!(w > 0.0, "W phải dương");
         let order = root["order"].as_object().context("thiếu order")?;
@@ -49,7 +52,7 @@ impl Order {
                 .unwrap_or(9)
         };
         let mut keys: Vec<&String> = order.keys().collect();
-        keys.sort_by_key(|k| rank(k));
+        keys.sort_by(|a, b| rank(a).cmp(&rank(b)).then_with(|| a.cmp(b)));
         for k in keys {
             let n = order[k]
                 .as_u64()
@@ -114,13 +117,90 @@ impl Order {
                 sizes[s]
             );
         }
+        let mut parsed_set_directions = HashMap::new();
+        if let Some(map) = set_directions.as_object() {
+            for (key, value) in map {
+                if value.is_null() {
+                    continue;
+                }
+                let set_id = key
+                    .parse::<usize>()
+                    .ok()
+                    .filter(|&id| id >= 1)
+                    .with_context(|| format!("Số bộ {key} không hợp lệ"))?;
+                match value.as_u64() {
+                    Some(0) => {
+                        parsed_set_directions.insert(set_id, false);
+                    }
+                    Some(180) => {
+                        parsed_set_directions.insert(set_id, true);
+                    }
+                    _ => bail!("Chiều bộ {key} phải là 0 hoặc 180"),
+                }
+            }
+        }
         Ok(Self {
             w,
             sizes,
             want,
             pieces,
             area,
+            set_directions: parsed_set_directions,
         })
+    }
+
+    pub fn set_flips(&self, ratio: &[usize], mode: Mode) -> Vec<Vec<bool>> {
+        if mode != Mode::Set {
+            return ratio.iter().map(|&n| vec![false; n]).collect();
+        }
+        let mut assigned: Vec<Vec<Option<bool>>> = Vec::with_capacity(ratio.len());
+        let mut set_id = 0usize;
+        let mut total_upright = 0usize;
+        let mut total_turned = 0usize;
+        let mut size_upright = vec![0usize; ratio.len()];
+        let mut size_turned = vec![0usize; ratio.len()];
+        for (size_index, &count) in ratio.iter().enumerate() {
+            let mut row = Vec::with_capacity(count);
+            for _ in 0..count {
+                set_id += 1;
+                let fixed = self.set_directions.get(&set_id).copied();
+                if let Some(turned) = fixed {
+                    if turned {
+                        size_turned[size_index] += 1;
+                        total_turned += 1;
+                    } else {
+                        size_upright[size_index] += 1;
+                        total_upright += 1;
+                    }
+                }
+                row.push(fixed);
+            }
+            assigned.push(row);
+        }
+        assigned
+            .into_iter()
+            .enumerate()
+            .map(|(size_index, row)| {
+                row.into_iter()
+                    .map(|fixed| {
+                        if let Some(turned) = fixed {
+                            return turned;
+                        }
+                        let pick_turned = size_turned[size_index] < size_upright[size_index]
+                            || (size_turned[size_index] == size_upright[size_index]
+                                && total_turned < total_upright);
+                        if pick_turned {
+                            size_turned[size_index] += 1;
+                            total_turned += 1;
+                        } else {
+                            size_upright[size_index] += 1;
+                            total_upright += 1;
+                        }
+                        pick_turned
+                    })
+                    .collect()
+            })
+            .collect()
     }
 
     pub fn sets_area(&self, ratio: &[usize]) -> f64 {
@@ -189,7 +269,6 @@ impl Layout {
         order.sets_area(&self.ratio) / (self.len * order.w)
     }
     pub fn placed(&self, order: &Order, mode: Mode) -> Vec<Placed> {
-        let mut used = vec![0usize; order.pieces.len()];
         let mut poses = self.poses.clone();
         if mode == Mode::Set {
             poses.sort_by_key(|p| p.flip);
@@ -198,25 +277,76 @@ impl Layout {
             .map(|s| self.ratio[..s].iter().sum())
             .collect();
         let round = |t: f64| (t * 1e6).round() / 1e6;
-        let mut placed: Vec<Placed> = poses
-            .iter()
-            .map(|pose| {
-                let piece = &order.pieces[pose.piece];
-                let set_id = first[piece.size] + used[pose.piece] / piece.qty + 1;
-                used[pose.piece] += 1;
-                let vertices = piece
-                    .verts
-                    .iter()
-                    .map(|v| pose.place(*v).map(round))
-                    .collect();
-                Placed {
-                    set_id,
-                    piece: pose.piece,
-                    turned: pose.flip,
-                    vertices,
+        let mut placed: Vec<Placed> = if mode == Mode::Set {
+            let flips = order.set_flips(&self.ratio, mode);
+            let mut upright_ids: Vec<Vec<usize>> = Vec::with_capacity(self.ratio.len());
+            let mut turned_ids: Vec<Vec<usize>> = Vec::with_capacity(self.ratio.len());
+            for (s, row) in flips.iter().enumerate() {
+                let mut up = Vec::new();
+                let mut down = Vec::new();
+                for (k, &turned) in row.iter().enumerate() {
+                    let id = first[s] + k + 1;
+                    if turned {
+                        down.push(id);
+                    } else {
+                        up.push(id);
+                    }
                 }
-            })
-            .collect();
+                upright_ids.push(up);
+                turned_ids.push(down);
+            }
+            let mut used_upright = vec![0usize; order.pieces.len()];
+            let mut used_turned = vec![0usize; order.pieces.len()];
+            poses
+                .iter()
+                .map(|pose| {
+                    let piece = &order.pieces[pose.piece];
+                    let (ids, used) = if pose.flip {
+                        (&turned_ids, &mut used_turned)
+                    } else {
+                        (&upright_ids, &mut used_upright)
+                    };
+                    let slot = used[pose.piece] / piece.qty;
+                    let set_id = ids[piece.size]
+                        .get(slot)
+                        .copied()
+                        .unwrap_or(first[piece.size] + slot + 1);
+                    used[pose.piece] += 1;
+                    let vertices = piece
+                        .verts
+                        .iter()
+                        .map(|v| pose.place(*v).map(round))
+                        .collect();
+                    Placed {
+                        set_id,
+                        piece: pose.piece,
+                        turned: pose.flip,
+                        vertices,
+                    }
+                })
+                .collect()
+        } else {
+            let mut used = vec![0usize; order.pieces.len()];
+            poses
+                .iter()
+                .map(|pose| {
+                    let piece = &order.pieces[pose.piece];
+                    let set_id = first[piece.size] + used[pose.piece] / piece.qty + 1;
+                    used[pose.piece] += 1;
+                    let vertices = piece
+                        .verts
+                        .iter()
+                        .map(|v| pose.place(*v).map(round))
+                        .collect();
+                    Placed {
+                        set_id,
+                        piece: pose.piece,
+                        turned: pose.flip,
+                        vertices,
+                    }
+                })
+                .collect()
+        };
         placed.sort_by_key(|p| (p.set_id, p.piece));
         placed
     }

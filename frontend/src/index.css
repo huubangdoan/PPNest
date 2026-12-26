@@ -1,5 +1,5 @@
-@import "@fontsource/archivo-black/400.css";
-@import "@fontsource/archivo/900.css";
+@import "@fontsource/archivo/600.css";
+@import "@fontsource/archivo/700.css";
 @import "@fontsource/barlow/400.css";
 @import "@fontsource/barlow/500.css";
 @import "@fontsource/barlow/600.css";
@@ -37,7 +37,7 @@
 
   --font-sans: "Barlow", system-ui, sans-serif;
   --font-serif: var(--font-sans);
-  --font-heading: "Archivo Black", "Archivo", "Barlow", sans-serif;
+  --font-heading: "Archivo", "Barlow", sans-serif;
 
   --text-caption: 0.75rem;
   --text-caption--line-height: 1.33;

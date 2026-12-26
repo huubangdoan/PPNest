@@ -33,12 +33,19 @@ import {
   startPlan,
 } from "../data/cutApi";
 import {
+  downloadOrderExcelTemplate,
+  parseOrderExcelFile,
+} from "../data/cutExcel";
+import {
+  computePerFileTimeSec,
   DEFAULT_SETTINGS,
   findIncompleteSizes,
   formatNumber,
   inspectPlan,
   measurePlan,
+  normalizeSettings,
   parseOrderData,
+  resolveRunUntilMs,
   sortSizes,
   summarizePlan,
   sumOf,
@@ -163,11 +170,13 @@ function RunningProgress({
   status,
   startedAtMs,
   timeLimitSec,
+  runUntil,
 }: {
   title: string;
   status: SolverProgress | null;
   startedAtMs: number;
   timeLimitSec: number;
+  runUntil?: string | null;
 }) {
   const [nowMs, setNowMs] = useState(startedAtMs);
 
@@ -237,6 +246,7 @@ function RunningProgress({
         </span>
         <span className="shrink-0 tabular-nums text-[var(--text-secondary)]">
           {Math.floor(elapsedSec)}/{timeLimitSec}s
+          {runUntil ? ` · tới ${runUntil}` : ""}
         </span>
       </p>
       <div className="h-1.5 overflow-hidden rounded-full bg-[var(--track)]">
@@ -265,7 +275,13 @@ export function CutPlanView({
   const [settings, setSettings] = useState<PlanSettings>(DEFAULT_SETTINGS);
   const [status, setStatus] = useState<SolverProgress | null>(null);
   const [startedAtMs, setStartedAtMs] = useState<number | null>(null);
+  const [activeTimeLimitSec, setActiveTimeLimitSec] = useState<number>(
+    DEFAULT_SETTINGS.timeLimitSec
+  );
+  const [activeRunUntil, setActiveRunUntil] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [importNotice, setImportNotice] = useState<string | null>(null);
+  const [importingExcel, setImportingExcel] = useState(false);
   const [calculatingTitle, setCalculatingTitle] = useState("");
   const [showSettings, setShowSettings] = useState<boolean | null>(null);
   const [showSimulation, setShowSimulation] = useState(false);
@@ -309,6 +325,7 @@ export function CutPlanView({
     setShowSettings(null);
     setShowSimulation(false);
     setListOpen(false);
+    setImportNotice(null);
     workspaceRef.current?.scrollTo({top: 0});
   }, [activeOrderId]);
 
@@ -350,7 +367,7 @@ export function CutPlanView({
         if (!isCurrent) return;
         setOrder((known) => {
           if (known?.id !== loaded.id) {
-            setSettings(loaded.result?.settings ?? DEFAULT_SETTINGS);
+            setSettings(normalizeSettings(loaded.result?.settings));
             setError(null);
             return loaded;
           }
@@ -462,6 +479,70 @@ export function CutPlanView({
     setEditingInfo(false);
   };
 
+  const handleDownloadTemplate = () => {
+    if (!order) return;
+    downloadOrderExcelTemplate(order, settings);
+  };
+
+  const handleImportExcel = async (file: File) => {
+    if (!order) return;
+    setImportingExcel(true);
+    setError(null);
+    setImportNotice(null);
+    try {
+      const imported = await parseOrderExcelFile(file, order.data, settings);
+      const nextSettings = normalizeSettings({
+        ...settings,
+        ...imported.settingsPatch,
+      });
+      setSettings(nextSettings);
+      setShowSettings(true);
+
+      const nextTitle = imported.title ?? order.title;
+      const nextCustomer = imported.customer ?? order.customer;
+      const nextWidth = imported.widthMm ?? order.data.W;
+      const nextCounts = imported.orderCounts ?? order.data.order;
+      const dataChanged =
+        nextWidth !== order.data.W ||
+        JSON.stringify(nextCounts) !== JSON.stringify(order.data.order);
+      const infoChanged =
+        nextTitle !== order.title || nextCustomer !== order.customer;
+
+      if (dataChanged || infoChanged) {
+        const changes = dataChanged
+          ? {
+              data: { ...order.data, W: nextWidth, order: nextCounts },
+              result: null,
+              markerResult: null,
+            }
+          : {};
+        const saved = await saveCutOrder({
+          id: order.id,
+          title: nextTitle,
+          customer: nextCustomer,
+          ...changes,
+        });
+        const nextOrder = dataChanged ? saved : { ...saved, data: order.data };
+        setOrder(nextOrder);
+        setDraftTitle(nextOrder.title);
+        setDraftCustomer(nextOrder.customer);
+        setDraftCounts({ ...nextOrder.data.order });
+        await onOrdersChanged();
+      }
+
+      const summary = `Đã nhập ${imported.appliedCount} thông số từ ${file.name}.`;
+      setImportNotice(
+        imported.warnings.length > 0
+          ? `${summary} Lưu ý: ${imported.warnings.join("; ")}`
+          : summary
+      );
+    } catch (reason) {
+      setError(messageOf(reason));
+    } finally {
+      setImportingExcel(false);
+    }
+  };
+
   const calculate = async () => {
     const checkedIds = orders
       .filter((entry) => selectedOrderIds[entry.id])
@@ -469,6 +550,18 @@ export function CutPlanView({
     const targetIds =
       checkedIds.length > 0 ? checkedIds : order ? [order.id] : [];
     if (targetIds.length === 0) return;
+
+    const deadlineMs = settings.runUntil
+      ? resolveRunUntilMs(settings.runUntil)
+      : null;
+    if (settings.runUntil && deadlineMs === null) {
+      setError("Giờ hẹn chạy tới không hợp lệ (dùng HH:MM).");
+      return;
+    }
+    if (!settings.runUntil && (!Number.isFinite(settings.timeLimitSec) || settings.timeLimitSec < 1)) {
+      setError("Thời gian chạy trên mỗi tệp phải lớn hơn hoặc bằng 1 giây.");
+      return;
+    }
 
     let activeUpdated = order;
     if (order && hasDraftChanges) {
@@ -478,12 +571,23 @@ export function CutPlanView({
 
     batchCancelledRef.current = false;
     setError(null);
+    setImportNotice(null);
     const problems: string[] = [];
     let lastCompletedId: string | null = null;
 
     try {
       for (let index = 0; index < targetIds.length; index++) {
         if (batchCancelledRef.current) break;
+        const fileTimeSec =
+          deadlineMs !== null
+            ? computePerFileTimeSec(deadlineMs, targetIds.length - index)
+            : Math.max(1, Math.round(settings.timeLimitSec));
+        if (fileTimeSec <= 0) {
+          problems.push(
+            `Đã tới giờ hẹn ${settings.runUntil}, hoàn tất ${index}/${targetIds.length} đơn`
+          );
+          break;
+        }
         const targetId = targetIds[index];
         const target =
           activeUpdated?.id === targetId
@@ -492,12 +596,18 @@ export function CutPlanView({
         const started = Date.now();
         setStatus(null);
         setStartedAtMs(started);
+        setActiveTimeLimitSec(fileTimeSec);
+        setActiveRunUntil(settings.runUntil ?? null);
         setCalculatingTitle(
           targetIds.length > 1
             ? `${index + 1}/${targetIds.length} (${target.title})`
             : target.title
         );
-        const run = startPlan(target.data, settings, setStatus);
+        const runSettings: PlanSettings = {
+          ...settings,
+          timeLimitSec: fileTimeSec,
+        };
+        const run = startPlan(target.data, runSettings, setStatus);
         cancelRef.current = () => {
           batchCancelledRef.current = true;
           run.cancel();
@@ -526,6 +636,7 @@ export function CutPlanView({
     } finally {
       cancelRef.current = null;
       setStartedAtMs(null);
+      setActiveRunUntil(null);
     }
   };
 
@@ -550,7 +661,22 @@ export function CutPlanView({
 
   const dropFiles = (event: DragEvent) => {
     event.preventDefault();
-    if (!running) void importFiles([...event.dataTransfer.files]);
+    if (running) return;
+    const dropped = [...event.dataTransfer.files];
+    const excelFile = order
+      ? dropped.find((file) => file.name.toLowerCase().endsWith(".xlsx"))
+      : undefined;
+    if (excelFile) {
+      void handleImportExcel(excelFile);
+    }
+    const jsonFiles = dropped.filter((file) =>
+      file.name.toLowerCase().endsWith(".json")
+    );
+    if (jsonFiles.length > 0) {
+      void importFiles(jsonFiles);
+    } else if (!excelFile && dropped.length > 0) {
+      void importFiles(dropped);
+    }
   };
 
   const allSizes = order ? sortSizes(Object.keys(order.data.order)) : [];
@@ -1105,12 +1231,24 @@ export function CutPlanView({
                     data={order.data}
                     settings={settings}
                     disabled={running}
-                    onChange={next => {
+                    orderCount={totalSelectedCount > 0 ? totalSelectedCount : 1}
+                    importingExcel={importingExcel}
+                    onChange={(next) => {
                       setShowSettings(true);
                       setSettings(next);
                     }}
+                    onDownloadTemplate={handleDownloadTemplate}
+                    onImportExcel={(file) => void handleImportExcel(file)}
                   />
                 </div>
+                {importNotice !== null && (
+                  <p
+                    role="status"
+                    className="rounded-lg bg-[var(--success-bg)] px-3 py-2 text-xs text-[var(--success)]"
+                  >
+                    {importNotice}
+                  </p>
+                )}
                 {hasNoRatio && <p role="alert" className="text-sm text-ppj-red">Nhập tỉ lệ lớn hơn 0 cho ít nhất một cỡ.</p>}
 
                 {startedAtMs !== null && (
@@ -1118,7 +1256,8 @@ export function CutPlanView({
                     title={calculatingTitle}
                     status={status}
                     startedAtMs={startedAtMs}
-                    timeLimitSec={settings.timeLimitSec}
+                    timeLimitSec={activeTimeLimitSec}
+                    runUntil={activeRunUntil}
                   />
                 )}
               </form>
@@ -1134,7 +1273,7 @@ export function CutPlanView({
                     {error}
                   </p>
                 )}
-                {order && shownResult && !running && (quantitiesChanged || JSON.stringify(settings) !== JSON.stringify(shownResult.settings)) && (
+                {order && shownResult && !running && (quantitiesChanged || JSON.stringify(normalizeSettings(settings)) !== JSON.stringify(normalizeSettings(shownResult.settings))) && (
                   <p role="status" className="rounded-xl bg-[var(--warning-bg)] px-4 py-3 text-sm text-[var(--warning)]">
                     Kết quả bên dưới thuộc lần tính trước. Hãy chạy lại để áp dụng thay đổi.
                   </p>

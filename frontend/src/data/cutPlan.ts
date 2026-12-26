@@ -9,7 +9,7 @@ import {
 } from "../types/cutting";
 import { areaOf, boundsOf, polygonsOverlap, TOLERANCE_MM } from "./cutGeometry";
 
-const SIZE_SEQUENCE = ["S", "M", "L", "XL"];
+const SIZE_SEQUENCE = ["XS", "S", "M", "L", "XL", "XXL"];
 
 export const DIRECTION_OPTIONS = [
   { value: "one-way", label: "Tất cả 1 chiều" },
@@ -21,12 +21,127 @@ export const DEFAULT_SETTINGS: PlanSettings = {
   mode: "plan",
   direction: "per-set",
   rotations: {},
+  setDirections: {},
   maxLayers: null,
   maxSets: null,
   maxLength: null,
   ratio: null,
   timeLimitSec: 60,
+  runUntil: null,
 };
+
+export interface SetSlot {
+  setId: number;
+  label: string;
+}
+
+const MAX_DISPLAYED_SET_SLOTS = 24;
+const DEFAULT_PLAN_SET_SLOTS = 6;
+const RUN_UNTIL_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+export function normalizeSettings(
+  raw?: Partial<PlanSettings> | null
+): PlanSettings {
+  const timeValue = Number(raw?.timeLimitSec);
+  const timeLimitSec =
+    Number.isFinite(timeValue) && timeValue >= 1
+      ? Math.round(timeValue)
+      : DEFAULT_SETTINGS.timeLimitSec;
+  const runUntil =
+    typeof raw?.runUntil === "string" && RUN_UNTIL_PATTERN.test(raw.runUntil)
+      ? raw.runUntil
+      : null;
+  return {
+    ...DEFAULT_SETTINGS,
+    ...raw,
+    rotations: { ...(raw?.rotations ?? {}) },
+    setDirections: { ...(raw?.setDirections ?? {}) },
+    timeLimitSec,
+    runUntil,
+  };
+}
+
+export function resolveRunUntilMs(
+  runUntil: string | null | undefined,
+  nowMs = Date.now()
+): number | null {
+  if (!runUntil) return null;
+  const match = RUN_UNTIL_PATTERN.exec(runUntil.trim());
+  if (!match) return null;
+  const target = new Date(nowMs);
+  target.setHours(Number(match[1]), Number(match[2]), 0, 0);
+  if (target.getTime() <= nowMs) {
+    target.setDate(target.getDate() + 1);
+  }
+  return target.getTime();
+}
+
+export function computePerFileTimeSec(
+  deadlineMs: number,
+  remainingFiles: number,
+  nowMs = Date.now()
+): number {
+  const remainingSec = Math.floor((deadlineMs - nowMs) / 1000);
+  if (remainingSec <= 0 || remainingFiles <= 0) return 0;
+  return Math.max(1, Math.floor(remainingSec / remainingFiles));
+}
+
+export function formatDurationVi(totalSeconds: number): string {
+  const seconds = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = seconds % 60;
+  if (hours > 0) {
+    return minutes > 0 ? `${hours} giờ ${minutes} phút` : `${hours} giờ`;
+  }
+  if (minutes > 0) {
+    return secs > 0 ? `${minutes} phút ${secs} giây` : `${minutes} phút`;
+  }
+  return `${secs} giây`;
+}
+
+export function listSetSlots(
+  data: OrderData,
+  settings: PlanSettings,
+  extraCount = 0
+): SetSlot[] {
+  const sizes = orderedSizes(data.order);
+  const ratioSum = settings.ratio
+    ? sumOf(sizes.map((size) => settings.ratio?.[size] ?? 0))
+    : 0;
+  if (settings.mode === "marker" && settings.ratio && ratioSum > 0) {
+    const slots: SetSlot[] = [];
+    let setId = 0;
+    for (const size of sizes) {
+      const count = settings.ratio[size] ?? 0;
+      for (let copy = 0; copy < count; copy++) {
+        setId += 1;
+        slots.push({ setId, label: `Bộ ${setId} (Cỡ ${size})` });
+      }
+    }
+    return slots;
+  }
+  const highestConfigured = Math.max(
+    0,
+    ...Object.keys(settings.setDirections ?? {}).map((key) => Number(key) || 0)
+  );
+  const totalOrderSets = Math.max(1, sumOf(Object.values(data.order)));
+  const maxAllowed = Math.min(
+    MAX_DISPLAYED_SET_SLOTS,
+    settings.maxSets ?? totalOrderSets
+  );
+  const baseCount =
+    settings.maxSets ??
+    Math.min(DEFAULT_PLAN_SET_SLOTS, totalOrderSets) + extraCount;
+  const count = Math.min(
+    Math.max(1, maxAllowed),
+    Math.max(baseCount, highestConfigured, 1)
+  );
+  return Array.from({ length: count }, (_, index) => {
+    const setId = index + 1;
+    return { setId, label: `Bộ ${setId}` };
+  });
+}
 
 export interface MarkerFigures {
   lengthMm: number;

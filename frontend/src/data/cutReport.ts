@@ -1,5 +1,4 @@
 import { CutOrder, CutPlan, Marker, PlanResult } from "../types/cutting";
-import { boundsOf } from "./cutGeometry";
 import {
   DIRECTION_OPTIONS,
   formatNumber,
@@ -12,12 +11,12 @@ import {
 } from "./cutPlan";
 
 const SIZE_COLORS: Record<string, string> = {
-  S: "#3b82f6",
-  M: "#f59e0b",
-  L: "#10b981",
-  XL: "#8b5cf6",
+  S: "#1d4ed8",
+  M: "#c2410c",
+  L: "#047857",
+  XL: "#6d28d9",
 };
-const OTHER_SIZE_COLOR = "#737373";
+const OTHER_SIZE_COLOR = "#374151";
 const REPORT_STYLE = `
 body { font: 14px/1.4 Inter, system-ui, sans-serif; color: #000; margin: 32px; }
 h1 { font-size: 28px; font-weight: 500; margin: 0 0 4px; }
@@ -26,7 +25,7 @@ table { border-collapse: collapse; width: 100%; }
 th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid #cecccc; }
 th:first-child, td:first-child { text-align: left; }
 section { break-inside: avoid; }
-svg { width: 100%; height: auto; background: #f7f7f7; }
+svg { max-width: 100%; max-height: 60mm; width: auto; height: auto; background: #f4f4f4; }
 button { font: inherit; padding: 10px 20px; border: 0; border-radius: 9999px; background: #000; color: #fff; }
 @media print { button { display: none; } body { margin: 0; } }
 @page { size: A4 landscape; margin: 12mm; }
@@ -53,14 +52,8 @@ export function markerSvg(
     const points = placement.vertices
       .map(([x, y]) => `${x.toFixed(2)},${(width - y).toFixed(2)}`)
       .join(" ");
-    const { minX, minY, maxX, maxY } = boundsOf(placement.vertices);
     const color = colorOfSize(placement.size);
-    const arrow = placement.angle === 180 ? "←" : "→";
-    const label = escapeHtml(
-      `${placement.piece_id} ${placement.size} ${arrow}`
-    );
-    const fontSize = Math.min(34, Math.max(12, (maxX - minX) / label.length));
-    return `<polygon points="${points}" fill="${color}" fill-opacity="0.3" stroke="${color}" stroke-width="3"/><text x="${(minX + maxX) / 2}" y="${width - (minY + maxY) / 2}" font-size="${fontSize.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif">${label}</text>`;
+    return `<polygon points="${points}" fill="${color}" fill-opacity="1" stroke="#ffffff" stroke-width="4"/>`;
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${lengthMm.toFixed(2)} ${width}">${shapes.join("")}</svg>`;
 }
@@ -79,9 +72,19 @@ export function buildReport(
   const { data } = order;
   const sizes = orderedSizes(data.order);
   const figures = measurePlan(plan, data.W);
-  const direction = DIRECTION_OPTIONS.find(
+  const directionLabel = DIRECTION_OPTIONS.find(
     (option) => option.value === result.settings.direction
   )?.label;
+  const setEntries =
+    result.settings.direction === "per-set"
+      ? Object.entries(result.settings.setDirections ?? {}).sort(
+          (a, b) => Number(a[0]) - Number(b[0])
+        )
+      : [];
+  const direction =
+    setEntries.length > 0
+      ? `${directionLabel} (${setEntries.map(([id, angle]) => `Bộ ${id}: ${angle}°`).join(", ")})`
+      : directionLabel;
   const markerRows = plan.markers.map((marker, index) => [
     `Sơ đồ ${marker.marker_id}`,
     ...sizes.map((size) => String(marker.counts[size] ?? 0)),

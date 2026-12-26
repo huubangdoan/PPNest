@@ -669,10 +669,18 @@
 }
 
 .brand img {
-  width: clamp(112px, 13vw, 148px);
-  height: auto;
-  aspect-ratio: 148 / 44;
-  object-fit: cover
+  width: 36px;
+  height: 30px;
+  object-fit: contain;
+  flex: none
+}
+
+[data-theme="dark"] .brand img {
+  background: var(--color-paper-warmth);
+  padding: 4px 5px;
+  border-radius: 8px;
+  width: 42px;
+  height: 36px
 }
 
 .marker-preview {
@@ -732,10 +740,10 @@
   .settings-grid {
     gap: 12px 8px
   }
-  .settings-grid label:first-child,.settings-grid label:last-child {
+  .settings-grid > *:first-child,.settings-grid > *:last-child {
     grid-column: 1/-1
   }
-  .settings-grid label {
+  .settings-grid > * {
     flex-direction: column;
     justify-content: end;
     display: flex

@@ -44,11 +44,13 @@ export interface PlanSettings {
   mode: "plan" | "marker";
   direction: Direction;
   rotations: Record<string, PieceAngle>;
+  setDirections?: Record<string, PieceAngle>;
   maxLayers: number | null;
   maxSets: number | null;
   maxLength: number | null;
   ratio: SizeCounts | null;
   timeLimitSec: number;
+  runUntil?: string | null;
 }
 
 export interface PlanSummary {

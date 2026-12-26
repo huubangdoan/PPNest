@@ -205,7 +205,8 @@ export function DeskShell({
       <header className="site-header">
         <div className="notion-container topbar">
           <button type="button" className="brand" onClick={() => onSelectWorkspace("dashboard")}>
-            <img src="/ppj-logo.png" width="148" height="44" alt="PPJ GROUP" />
+            <img src="/opus.svg" width="36" height="30" alt="" />
+            PPNest
           </button>
           <nav aria-label="Điều hướng chính" className="workspace-nav">
             {WORKSPACE_ITEMS.map(({ id, label, shortLabel, icon: Icon }) => (

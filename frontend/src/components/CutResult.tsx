@@ -381,6 +381,7 @@ export function CutResult({
                   placements={marker.placements}
                   width={data.W}
                   lengthMm={figures.markers[index].lengthMm}
+                  scaleLengthMm={Math.max(figures.longestMarkerMm, data.W * 4)}
                   showRuler
                 />
               </section>

@@ -97,7 +97,7 @@ export function MarkerEditor({
 
   const pointOf = (event: PointerEvent) => {
     const rect = svgRef.current?.getBoundingClientRect();
-    const scale = rect && rect.width > 0 ? drawnLength / rect.width : 1;
+    const scale = rect && rect.height > 0 ? data.W / rect.height : 1;
     return { x: event.clientX * scale, y: -event.clientY * scale };
   };
 
