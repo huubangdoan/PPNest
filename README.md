@@ -496,16 +496,6 @@ PPNest/
 | 4 | Vũ Đức Thiên Ân | `ITDSIU24002` | Thành viên |
 | 5 | Lê Nguyễn Hồ Minh | `ITITSB24008` | Thành viên |
 
-## Thành viên đóng góp
-
-Danh sách bên dưới được cập nhật tự động bởi GitHub Actions mỗi khi có commit lên nhánh chính:
-
-<!-- CONTRIBUTORS:START -->
-- **Nguyen Quynh Anh** (`nguyenanh.mywork@gmail.com`)
-- **ngqynhanh** (`nguyenanh.mywork@gmail.com`)
-- **Huu Bang Doan** (`chocotochan@gmail.com`)
-<!-- CONTRIBUTORS:END -->
-
 ## Mã nguồn mở & Ghi nhận
 
 - **[Sparrow](https://github.com/JeroenGar/sparrow)** ([giấy phép MIT](backend/rust/vendor/sparrow/LICENSE)) và **`jagua-rs`** — bộ giải xếp vải đa giác 2D tích hợp trong `backend/rust/vendor/sparrow`.
