@@ -6,7 +6,10 @@ import {
   DIRECTION_OPTIONS,
   formatDurationVi,
   formatNumber,
+  limitFieldError,
   listSetSlots,
+  MAX_LAYERS_LIMIT,
+  MAX_TABLE_LENGTH_MM,
   orderedSizes,
   resolveRunUntilMs,
   sumOf,
@@ -75,9 +78,9 @@ const COMPACT_INPUT_CLASS =
 const MAX_DISPLAYED_SET_SLOTS = 24;
 
 const PLAN_LIMITS = [
-  { key: "maxLayers", label: "Số lớp tối đa mỗi bàn" },
+  { key: "maxLayers", label: "Số lớp tối đa mỗi bàn (≤ 80)", max: MAX_LAYERS_LIMIT },
   { key: "maxSets", label: "Số bộ tối đa mỗi sơ đồ" },
-  { key: "maxLength", label: "Chiều dài bàn cắt (mm)" },
+  { key: "maxLength", label: "Chiều dài bàn cắt (mm, ≤ 8.000)", max: MAX_TABLE_LENGTH_MM },
 ] as const;
 
 const LIMITS_BY_MODE = {
@@ -269,7 +272,11 @@ export function CutSettings({
   const suggestion =
     layerMode === "suggested" &&
     (settings.maxLength !== null || settings.maxSets !== null)
-      ? suggestSets(data, settings.maxLength, settings.maxSets)
+      ? suggestSets(
+          data,
+          Math.min(settings.maxLength ?? MAX_TABLE_LENGTH_MM, MAX_TABLE_LENGTH_MM),
+          settings.maxSets
+        )
       : null;
 
   const setSlots = listSetSlots(data, settings, extraSetSlots);
@@ -400,15 +407,20 @@ export function CutSettings({
         <div className="space-y-3">
           <div className="settings-grid">
         {LIMITS_BY_MODE[layerMode].map(
-          ({ key, label }) => (
+          (limit) => {
+            const { key, label } = limit;
+            const fieldError = limitFieldError(key, settings[key]);
+            return (
               <Field key={key} label={label}>
                 <input
                   type="number"
                   min={1}
+                  max={"max" in limit ? limit.max : undefined}
                   step={1}
                   disabled={disabled}
                   value={settings[key] ?? ""}
                   placeholder="Tự đề xuất"
+                  aria-invalid={fieldError !== null || undefined}
                   onChange={(event) => {
                     const nextValue =
                       event.target.value === "" ? null : Number(event.target.value);
@@ -426,8 +438,14 @@ export function CutSettings({
                   }}
                   className={COMPACT_INPUT_CLASS}
                 />
+                {fieldError !== null && (
+                  <small role="alert" className="mt-1 block text-xs font-medium text-ppj-red">
+                    {fieldError}
+                  </small>
+                )}
               </Field>
-            )
+            );
+          }
         )}
           </div>
       {suggestion !== null && (

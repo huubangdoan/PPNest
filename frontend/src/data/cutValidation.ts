@@ -2,7 +2,15 @@ import type {
   CutPlan, Marker, MarkerPlacement, OrderData, OrderPiece,
   PieceAngle, PlanSettings, SizeCounts, Vertex,
 } from "../types/cutting";
-import { boundsOf, polygonsOverlap, polygonsTooClose, TOLERANCE_MM } from "./cutGeometry.ts";
+import {
+  preparedPolygonsGapViolated,
+  preparedPolygonsOverlap,
+  preparePolygon,
+  TOLERANCE_MM,
+} from "./cutGeometry.ts";
+
+export const MAX_LAYERS_LIMIT = 80;
+export const MAX_TABLE_LENGTH_MM = 8000;
 
 export interface PlanIssue {
   kind: "structure" | "sets" | "order" | "shape" | "direction" | "overlap" |
@@ -81,8 +89,12 @@ export function inspectMarker(marker: Marker, data: OrderData, settings: PlanSet
       !spreads.length || spreads.some(n => !Number.isSafeInteger(n) || n < 1)) {
     report("structure", "Cần mã sơ đồ, chi tiết và số lớp nguyên dương cho mỗi bàn");
   }
-  if (settings.maxLayers != null && Math.max(...spreads) > settings.maxLayers) {
-    report("layers", `Có bàn vượt ${settings.maxLayers} lớp`);
+  const maxLayers =
+    settings.maxLayers == null
+      ? MAX_LAYERS_LIMIT
+      : Math.min(settings.maxLayers, MAX_LAYERS_LIMIT);
+  if (Math.max(...spreads) > maxLayers) {
+    report("layers", `Có bàn vượt ${maxLayers} lớp`);
   }
   if (settings.maxSets != null && sets.size > settings.maxSets) {
     report("count", `Có ${sets.size} bộ, vượt giới hạn ${settings.maxSets}`);
@@ -124,26 +136,30 @@ export function inspectMarker(marker: Marker, data: OrderData, settings: PlanSet
     }
   }
 
+  const maxLength =
+    settings.maxLength == null
+      ? MAX_TABLE_LENGTH_MM
+      : Math.min(settings.maxLength, MAX_TABLE_LENGTH_MM);
   const gap = settings.minGapMm ?? 0;
-  const bounds = placements.map(p => boundsOf(p.vertices));
+  const prepared = placements.map(p => preparePolygon(p.vertices));
   placements.forEach((item, i) => {
-    const a = bounds[i];
+    const a = prepared[i].bounds;
     const label = `${item.piece_id} (bộ ${item.set_id})`;
     if (a.minX < -TOLERANCE_MM || a.minY < -TOLERANCE_MM || a.maxY > data.W + TOLERANCE_MM) {
       report("bounds", `${label} nằm ngoài khổ vải`, i);
     }
-    if (settings.maxLength != null && a.maxX > settings.maxLength + TOLERANCE_MM) {
-      report("length", `${label} vượt bàn ${settings.maxLength} mm`, i);
+    if (a.maxX > maxLength + TOLERANCE_MM) {
+      report("length", `${label} vượt bàn ${maxLength} mm`, i);
     }
     for (let j = i + 1; j < placements.length; j++) {
-      const b = bounds[j];
+      const b = prepared[j].bounds;
       if (a.maxX + gap <= b.minX || b.maxX + gap <= a.minX ||
           a.maxY + gap <= b.minY || b.maxY + gap <= a.minY) continue;
       const other = placements[j];
       const next = `${other.piece_id} (bộ ${other.set_id})`;
-      if (polygonsOverlap(item.vertices, other.vertices)) {
+      if (preparedPolygonsOverlap(prepared[i], prepared[j])) {
         report("overlap", `${label} chồng lên ${next}`, i, j);
-      } else if (gap > 0 && polygonsTooClose(item.vertices, other.vertices, gap)) {
+      } else if (gap > 0 && preparedPolygonsGapViolated(prepared[i], prepared[j], gap)) {
         report("gap", `${label} cách ${next} dưới ${gap} mm`, i, j);
       }
     }

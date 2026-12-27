@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import math
 import os
 import signal
 import subprocess
@@ -17,7 +18,8 @@ QUICK_SHARE = 0.3
 FIRST_ROUND_SEC = 15
 BALANCED_METERS_PER_MINUTE = 3
 LEAST_METERS_PER_MINUTE = 0.5
-DEFAULT_MAX_LAYERS = 100
+MAX_LAYERS_LIMIT = 80
+MAX_TABLE_LENGTH_MM = 8000
 SOLVER_MODES = {"free": "free", "per-set": "set", "one-way": "one"}
 WANTED_COMPARISON_COUNT = 2
 FAMILIAR_NAMES = ("Mỗi cỡ một sơ đồ", "Phối nhiều cỡ", "Sơ đồ ngắn")
@@ -63,6 +65,27 @@ def run_nesting_cli(job, seconds, comparison_only):
     return json.loads(result_path.read_text("utf-8"))["plans"]
 
 
+def enforce_limits(options):
+    raw_layers = options.get("maxLayers")
+    if raw_layers is None:
+        max_layers = MAX_LAYERS_LIMIT
+    elif isinstance(raw_layers, bool) or not isinstance(raw_layers, (int, float)) or not math.isfinite(raw_layers) or not float(raw_layers).is_integer() or not (1 <= int(raw_layers) <= MAX_LAYERS_LIMIT):
+        raise SystemExit("Số lớp tối đa mỗi bàn phải là số nguyên từ 1 đến 80")
+    else:
+        max_layers = int(raw_layers)
+
+    raw_length = options.get("maxLength")
+    if raw_length is None:
+        max_length = MAX_TABLE_LENGTH_MM
+    elif isinstance(raw_length, bool) or not isinstance(raw_length, (int, float)) or not math.isfinite(raw_length) or not (0 < float(raw_length) <= MAX_TABLE_LENGTH_MM):
+        raise SystemExit("Chiều dài bàn cắt phải lớn hơn 0 và không vượt quá 8000 mm (8 m)")
+    else:
+        max_length = float(raw_length)
+
+    options["maxLayers"] = max_layers
+    options["maxLength"] = max_length
+
+
 def run_cluster_solver(job, seconds, number):
     options = job.options
     data_path, result_path = job.folder / "order.json", job.folder / f"layout{number}.json"
@@ -71,8 +94,8 @@ def run_cluster_solver(job, seconds, number):
         sys.executable, "-B", SOLVER_DIR / "fresh.py", data_path, result_path,
         "--time", seconds,
         "--procs", options["threads"],
-        "--max-plies", options.get("maxLayers") or DEFAULT_MAX_LAYERS,
-        "--table", options.get("maxLength") or 0,
+        "--max-plies", options["maxLayers"],
+        "--table", options["maxLength"],
         "--gap", options.get("minGapMm") or 0,
         "--mode", SOLVER_MODES[options["direction"]],
         "--edge", 0,
@@ -280,6 +303,7 @@ def main():
     cli_path, request_path, result_path, solver = sys.argv[1:5]
     request = json.loads(Path(request_path).read_text("utf-8"))
     options = request["options"]
+    enforce_limits(options)
     with tempfile.TemporaryDirectory(prefix="ppnest-plan-") as folder_name:
         folder = Path(folder_name)
         has_gap = (options.get("minGapMm") or 0) > 0

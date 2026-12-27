@@ -8,6 +8,40 @@ import {
 } from "../types/cutting";
 
 const POLL_INTERVAL_MS = 700;
+const MAX_CACHED_ORDERS = 24;
+const cutOrderCache = new Map<string, CutOrder>();
+const inFlightOrders = new Map<
+  string,
+  { updatedAtMs: number; promise: Promise<CutOrder> }
+>();
+
+export interface LoadCutOrderOptions {
+  updatedAtMs?: number;
+  signal?: AbortSignal;
+}
+
+function rememberCutOrder(order: CutOrder): CutOrder {
+  cutOrderCache.delete(order.id);
+  cutOrderCache.set(order.id, order);
+  while (cutOrderCache.size > MAX_CACHED_ORDERS) {
+    const oldest = cutOrderCache.keys().next().value;
+    if (oldest === undefined) break;
+    cutOrderCache.delete(oldest);
+  }
+  return order;
+}
+
+export function peekCutOrder(
+  id: string,
+  updatedAtMs?: number
+): CutOrder | null {
+  const cached = cutOrderCache.get(id);
+  if (!cached) return null;
+  if (updatedAtMs !== undefined && cached.updatedAtMs !== updatedAtMs) {
+    return null;
+  }
+  return rememberCutOrder(cached);
+}
 
 export type SolverMode = "plan" | "marker" | "relayout";
 
@@ -49,8 +83,8 @@ async function readResponse<T>(response: Response): Promise<T> {
   return payload;
 }
 
-async function getJson<T>(url: string): Promise<T> {
-  return readResponse<T>(await fetch(url));
+async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
+  return readResponse<T>(await fetch(url, signal ? { signal } : undefined));
 }
 
 async function postJson<T>(url: string, body: unknown): Promise<T> {
@@ -70,12 +104,56 @@ export async function listCutOrders(): Promise<CutOrderEntry[]> {
   return items;
 }
 
-export function loadCutOrder(id: string): Promise<CutOrder> {
-  return getJson(`/api/cut-order?id=${encodeURIComponent(id)}`);
+export function prefetchCutOrder(
+  id: string,
+  updatedAtMs: number
+): Promise<CutOrder | null> {
+  const cached = peekCutOrder(id, updatedAtMs);
+  if (cached) return Promise.resolve(cached);
+  const pending = inFlightOrders.get(id);
+  if (pending && pending.updatedAtMs === updatedAtMs) {
+    return pending.promise.catch(() => null);
+  }
+  const promise = getJson<CutOrder>(
+    `/api/cut-order?id=${encodeURIComponent(id)}`
+  ).then(rememberCutOrder);
+  inFlightOrders.set(id, { updatedAtMs, promise });
+  void promise
+    .finally(() => {
+      if (inFlightOrders.get(id)?.promise === promise) {
+        inFlightOrders.delete(id);
+      }
+    })
+    .catch(() => undefined);
+  return promise.catch(() => null);
 }
 
-export function saveCutOrder(order: Partial<CutOrder>): Promise<CutOrder> {
-  return postJson("/api/cut-order-save", order);
+export async function loadCutOrder(
+  id: string,
+  options?: LoadCutOrderOptions
+): Promise<CutOrder> {
+  if (options?.updatedAtMs !== undefined) {
+    const cached = peekCutOrder(id, options.updatedAtMs);
+    if (cached) return cached;
+    const pending = inFlightOrders.get(id);
+    if (pending && pending.updatedAtMs === options.updatedAtMs) {
+      return pending.promise;
+    }
+  }
+  const loaded = await getJson<CutOrder>(
+    `/api/cut-order?id=${encodeURIComponent(id)}`,
+    options?.signal
+  );
+  return rememberCutOrder(loaded);
+}
+
+export async function saveCutOrder(
+  order: Partial<CutOrder>
+): Promise<CutOrder> {
+  const saved = await postJson<CutOrder>("/api/cut-order-save", order);
+  if (order.id) inFlightOrders.delete(order.id);
+  inFlightOrders.delete(saved.id);
+  return rememberCutOrder(saved);
 }
 
 export function loadOrderDetails(): Promise<Record<string, OrderDetails>> {
@@ -94,6 +172,10 @@ export async function deleteOrder(
     "/api/order-delete",
     { id, kind }
   );
+  if (kind === "cut") {
+    cutOrderCache.delete(id);
+    inFlightOrders.delete(id);
+  }
   return restoreToken;
 }
 
@@ -102,6 +184,10 @@ export async function deleteCutOrders(ids: string[]): Promise<string> {
     "/api/order-delete",
     { ids, kind: "cut" }
   );
+  for (const id of ids) {
+    cutOrderCache.delete(id);
+    inFlightOrders.delete(id);
+  }
   return restoreToken;
 }
 
@@ -111,10 +197,18 @@ export interface CutOrderOrganizeUpdate {
   sortOrder?: number;
 }
 
-export function organizeCutOrders(
+export async function organizeCutOrders(
   updates: CutOrderOrganizeUpdate[]
 ): Promise<{ updatedCount: number }> {
-  return postJson("/api/cut-orders-organize", { updates });
+  const result = await postJson<{ updatedCount: number }>(
+    "/api/cut-orders-organize",
+    { updates }
+  );
+  for (const update of updates) {
+    cutOrderCache.delete(update.id);
+    inFlightOrders.delete(update.id);
+  }
+  return result;
 }
 
 export function restoreOrder(restoreToken: string) {

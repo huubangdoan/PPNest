@@ -15,7 +15,8 @@ use crate::sep::layout::{Pose, Shape};
 use crate::strip::{build_shape, nest_strip, StripItem, StripLayout, StripTask, STRIP_HALF_GAP, TURNED, UPRIGHT};
 
 const SIZE_SEQUENCE: [&str; 6] = ["XS", "S", "M", "L", "XL", "XXL"];
-const DEFAULT_MAX_LAYERS: usize = 100;
+const MAX_LAYERS_LIMIT: usize = 80;
+const MAX_TABLE_LENGTH_MM: f64 = 8000.0;
 const SURVEY_THREAD_SECONDS: f64 = 1.2;
 const MIN_SURVEY_OPTIONS: usize = 12;
 const SURVEY_SHARE: f64 = 0.30;
@@ -282,6 +283,21 @@ fn read_request(text: &str) -> Result<Request, String> {
             }
         }
     }
+    let max_layers = match options.get("maxLayers") {
+        None | Some(Value::Null) => MAX_LAYERS_LIMIT,
+        Some(value) => value
+            .as_u64()
+            .filter(|&n| n >= 1 && n as usize <= MAX_LAYERS_LIMIT)
+            .map(|n| n as usize)
+            .ok_or_else(|| "Số lớp tối đa mỗi bàn phải là số nguyên từ 1 đến 80".to_string())?,
+    };
+    let max_length = match options.get("maxLength") {
+        None | Some(Value::Null) => MAX_TABLE_LENGTH_MM,
+        Some(value) => value
+            .as_f64()
+            .filter(|&l| l.is_finite() && l > 0.0 && l <= MAX_TABLE_LENGTH_MM)
+            .ok_or_else(|| "Chiều dài bàn cắt phải lớn hơn 0 và không vượt quá 8000 mm (8 m)".to_string())?,
+    };
     Ok(Request {
         width,
         order,
@@ -292,9 +308,9 @@ fn read_request(text: &str) -> Result<Request, String> {
         },
         rotations: options["rotations"].as_object().cloned().unwrap_or_default(),
         set_directions,
-        max_layers: positive_integer(options, "maxLayers")?,
+        max_layers: Some(max_layers),
         max_sets: positive_integer(options, "maxSets")?,
-        max_length: options["maxLength"].as_f64().filter(|l| *l > 0.0),
+        max_length: Some(max_length),
         min_gap: non_negative_number(options, "minGapMm")?,
         ratio,
         existing,
@@ -662,7 +678,7 @@ impl<'a> Workshop<'a> {
     }
 
     fn collect_plans(&self, candidates: &[Candidate], best: LayerPlan) -> Vec<CutPlan> {
-        let max_layers = self.request.max_layers.unwrap_or(DEFAULT_MAX_LAYERS);
+        let max_layers = self.request.max_layers.unwrap_or(MAX_LAYERS_LIMIT);
         let mut plans = vec![CutPlan { name: "Ít vải nhất", layers: best, max_layers }];
         let mut add = |name: &'static str, layers: Option<LayerPlan>| {
             if let Some(layers) = layers {

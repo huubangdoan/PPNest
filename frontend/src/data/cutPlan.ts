@@ -2,9 +2,20 @@ import type {
   CutPlan, Direction, Marker, OrderData, PlanSettings, PlanSummary, SizeCounts,
 } from "../types/cutting";
 import { areaOf, boundsOf } from "./cutGeometry.ts";
-import { actualCounts, inspectPlan } from "./cutValidation.ts";
+import {
+  actualCounts,
+  inspectPlan,
+  MAX_LAYERS_LIMIT,
+  MAX_TABLE_LENGTH_MM,
+} from "./cutValidation.ts";
+import type { PlanIssue } from "./cutValidation.ts";
 
-export { inspectPlan, inspectMarker } from "./cutValidation.ts";
+export {
+  inspectPlan,
+  inspectMarker,
+  MAX_LAYERS_LIMIT,
+  MAX_TABLE_LENGTH_MM,
+} from "./cutValidation.ts";
 
 const SIZE_SEQUENCE = ["XS", "S", "M", "L", "XL", "XXL"];
 
@@ -24,8 +35,28 @@ export function runSecondsOf(settings: PlanSettings): number {
     : AUTO_SINGLE_MARKER_SEC;
 }
 
-export const DEFAULT_MAX_LAYERS = 80;
-export const DEFAULT_TABLE_LENGTH_MM = 8000;
+export const DEFAULT_MAX_LAYERS = MAX_LAYERS_LIMIT;
+export const DEFAULT_TABLE_LENGTH_MM = MAX_TABLE_LENGTH_MM;
+
+export function limitFieldError(
+  key: "maxLayers" | "maxSets" | "maxLength",
+  value: number | null
+): string | null {
+  if (value === null) return null;
+  if (
+    key === "maxLayers" &&
+    (!Number.isInteger(value) || value < 1 || value > MAX_LAYERS_LIMIT)
+  ) {
+    return "Chỉ nhập số nguyên từ 1 đến 80.";
+  }
+  if (
+    key === "maxLength" &&
+    (!Number.isFinite(value) || value <= 0 || value > MAX_TABLE_LENGTH_MM)
+  ) {
+    return "Chỉ nhập từ 1 đến 8.000 mm (8 m).";
+  }
+  return null;
+}
 
 export const DEFAULT_SETTINGS: PlanSettings = {
   mode: "plan",
@@ -150,8 +181,8 @@ export function settingsForOpenedOrder(
   const settings = normalizeSettings(saved);
   return {
     ...settings,
-    maxLayers: settings.maxLayers ?? DEFAULT_MAX_LAYERS,
-    maxLength: settings.maxLength ?? DEFAULT_TABLE_LENGTH_MM,
+    maxLayers: Math.min(settings.maxLayers ?? DEFAULT_MAX_LAYERS, MAX_LAYERS_LIMIT),
+    maxLength: Math.min(settings.maxLength ?? DEFAULT_TABLE_LENGTH_MM, MAX_TABLE_LENGTH_MM),
   };
 }
 
@@ -364,7 +395,30 @@ export function summarizePlan(figures: PlanFigures): PlanSummary {
   };
 }
 
-export function evaluatePlans(plans: CutPlan[], data: OrderData, settings: PlanSettings) {
+interface PlanEvaluation {
+  figures: PlanFigures[];
+  issues: PlanIssue[][];
+  recommendedIndex: number;
+}
+
+interface EvaluationCacheEntry {
+  data: OrderData;
+  settingsKey: string;
+  result: PlanEvaluation;
+}
+
+const evaluationCache = new WeakMap<CutPlan[], EvaluationCacheEntry>();
+
+export function evaluatePlans(
+  plans: CutPlan[],
+  data: OrderData,
+  settings: PlanSettings
+): PlanEvaluation {
+  const settingsKey = settingsSignature(settings);
+  const cached = evaluationCache.get(plans);
+  if (cached && cached.data === data && cached.settingsKey === settingsKey) {
+    return cached.result;
+  }
   const figures = plans.map(plan => measurePlan(plan, data.W));
   const issues = plans.map(plan => inspectPlan(plan, data, settings));
   let recommendedIndex = -1;
@@ -374,7 +428,9 @@ export function evaluatePlans(plans: CutPlan[], data: OrderData, settings: PlanS
       recommendedIndex = index;
     }
   });
-  return { figures, issues, recommendedIndex };
+  const result: PlanEvaluation = { figures, issues, recommendedIndex };
+  evaluationCache.set(plans, { data, settingsKey, result });
+  return result;
 }
 
 export function toResultFile(plan: CutPlan) {

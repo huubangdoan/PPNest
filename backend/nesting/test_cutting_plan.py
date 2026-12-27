@@ -41,3 +41,27 @@ def test_missing_set_and_empty_spreads():
     assert not check_plan(ORDER, invalid)["valid"]
     invalid["markers"][0]["spreads"] = []
     assert not check_plan(ORDER, invalid, max_layers=2)["valid"]
+
+
+def test_hard_limits_for_layers_and_table_length():
+    over_layers = result(10)
+    over_layers["markers"][0]["spreads"] = [81]
+    order_162 = {**ORDER, "order": {"S": 162}}
+    assert not check_plan(order_162, over_layers, "one-way")["valid"]
+    assert not check_plan(order_162, over_layers, "one-way", max_layers=None)["valid"]
+    assert not check_plan(order_162, over_layers, "one-way", max_layers=100)["valid"]
+
+    exact_layers = result(10)
+    exact_layers["markers"][0]["spreads"] = [80]
+    order_160 = {**ORDER, "order": {"S": 160}}
+    assert check_plan(order_160, exact_layers, "one-way", max_layers=None)["valid"]
+
+    over_length = result(10)
+    over_length["placements"][0]["vertices"] = [[x + 7991, y] for x, y in SQUARE]
+    assert not check_plan(ORDER, over_length, "one-way")["valid"]
+    assert not check_plan(ORDER, over_length, "one-way", max_length=None)["valid"]
+    assert not check_plan(ORDER, over_length, "one-way", max_length=10000)["valid"]
+
+    exact_length = result(10)
+    exact_length["placements"][0]["vertices"] = [[x + 7990, y] for x, y in SQUARE]
+    assert check_plan(ORDER, exact_length, "one-way", max_length=None)["valid"]

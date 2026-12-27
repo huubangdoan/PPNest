@@ -8,7 +8,8 @@ use nesting_core::plan::solve_request;
 use nesting_core::plan_choice::{size_ladder, split_layers, staircase_steps};
 use serde_json::{json, Map, Value};
 
-const DEFAULT_MAX_LAYERS: usize = 100;
+const MAX_LAYERS_LIMIT: usize = 80;
+const MAX_TABLE_LENGTH_MM: f64 = 8000.0;
 const DEFAULT_SECONDS: f64 = 60.0;
 const DEFAULT_THREADS: usize = 4;
 const MAX_MARKER_SETS: usize = 24;
@@ -57,6 +58,29 @@ fn positive_integer(options: &Value, key: &str) -> Result<Option<usize>, String>
     }
 }
 
+fn read_max_layers(options: &Value) -> Result<usize, String> {
+    let value = match options.get("maxLayers") {
+        None | Some(Value::Null) => return Ok(MAX_LAYERS_LIMIT),
+        Some(v) => v,
+    };
+    value
+        .as_u64()
+        .filter(|&n| n >= 1 && n as usize <= MAX_LAYERS_LIMIT)
+        .map(|n| n as usize)
+        .ok_or_else(|| "Số lớp tối đa mỗi bàn phải là số nguyên từ 1 đến 80".to_string())
+}
+
+fn read_max_length(options: &Value) -> Result<f64, String> {
+    let value = match options.get("maxLength") {
+        None | Some(Value::Null) => return Ok(MAX_TABLE_LENGTH_MM),
+        Some(v) => v,
+    };
+    value
+        .as_f64()
+        .filter(|&n| n.is_finite() && n > 0.0 && n <= MAX_TABLE_LENGTH_MM)
+        .ok_or_else(|| "Chiều dài bàn cắt phải lớn hơn 0 và không vượt quá 8000 mm (8 m)".to_string())
+}
+
 fn read_limits(options: &Value) -> Result<Limits, String> {
     Ok(Limits {
         mode: match options["direction"].as_str() {
@@ -66,9 +90,9 @@ fn read_limits(options: &Value) -> Result<Limits, String> {
         },
         seconds: options["timeLimitSec"].as_f64().unwrap_or(DEFAULT_SECONDS).max(1.0),
         threads: positive_integer(options, "threads")?.unwrap_or(DEFAULT_THREADS),
-        max_layers: positive_integer(options, "maxLayers")?.unwrap_or(DEFAULT_MAX_LAYERS),
+        max_layers: read_max_layers(options)?,
         max_sets: positive_integer(options, "maxSets")?,
-        max_length: options["maxLength"].as_f64().filter(|length| *length > 0.0),
+        max_length: Some(read_max_length(options)?),
         min_gap: non_negative_number(options, "minGapMm")?,
         comparison_only: options["comparisonOnly"].as_bool().unwrap_or(false),
     })
@@ -420,10 +444,10 @@ mod tests {
     fn plans_are_never_repeated() {
         let options = |layers: usize| json!({"mode": "plan", "timeLimitSec": 1, "threads": 2, "maxLayers": layers});
         let cases = [
-            (json!({"S": 1}), 100, 1),
+            (json!({"S": 1}), 80, 1),
             (json!({"S": 2}), 1, 2),
-            (json!({"S": 10}), 100, 3),
-            (json!({"S": 40, "M": 20}), 100, 3),
+            (json!({"S": 10}), 80, 3),
+            (json!({"S": 40, "M": 20}), 80, 3),
         ];
         for (order, layers, expected) in cases {
             let plans = plans_for(order.clone(), options(layers));
@@ -433,7 +457,26 @@ mod tests {
             shapes.dedup();
             assert_eq!(shapes.len(), plans.len(), "{order}");
         }
-        assert_eq!(plans_for(json!({"S": 1}), options(100)).len(), 1);
+        assert_eq!(plans_for(json!({"S": 1}), options(80)).len(), 1);
+    }
+
+    #[test]
+    fn limits_above_80_layers_or_8m_are_rejected() {
+        assert!(answer(&request(json!({"mode": "plan", "timeLimitSec": 1, "maxLayers": 81}))).is_err());
+        assert!(answer(&request(json!({"mode": "plan", "timeLimitSec": 1, "maxLength": 8001}))).is_err());
+        assert!(answer(&request(json!({"mode": "marker", "timeLimitSec": 1, "ratio": {"S": 1}, "maxLength": 8001}))).is_err());
+        assert!(answer(&request(json!({"mode": "plan", "timeLimitSec": 1, "threads": 2, "maxLayers": 80, "maxLength": 8000}))).is_ok());
+
+        let mut root: Value = serde_json::from_str(&request(json!({
+            "mode": "plan", "timeLimitSec": 1, "threads": 2, "maxSets": 1
+        }))).unwrap();
+        root["data"]["order"] = json!({"S": 100});
+        let result = answer(&root.to_string()).unwrap();
+        for plan in result["plans"].as_array().unwrap() {
+            for marker in plan["markers"].as_array().unwrap() {
+                assert!(marker["spreads"].as_array().unwrap().iter().all(|n| n.as_u64().unwrap() <= 80));
+            }
+        }
     }
 
     #[test]

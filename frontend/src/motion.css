@@ -39,11 +39,11 @@
 }
 
 .cut-results > * {
-  animation: rise .45s var(--ease-out-strong) backwards
+  animation: rise .16s var(--ease-out-strong) backwards
 }
 
 .cut-results > :nth-child(2) {
-  animation-delay: .07s
+  animation-delay: .02s
 }
 
 .cut-results > .tab-panel {

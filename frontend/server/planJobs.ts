@@ -16,6 +16,8 @@ const DEFAULT_PLAN_SECONDS = 60;
 const DEFAULT_SOLVER_THREADS = 16;
 const SOLVER_GRACE_SEC = 30;
 const KEPT_JOB_COUNT = 20;
+const MAX_LAYERS_LIMIT = 80;
+const MAX_TABLE_LENGTH_MM = 8000;
 const MAX_PLAN_SECONDS = Math.max(600, Number(process.env.MAX_PLAN_SECONDS) || 86400);
 
 const SHORTEST_CLUSTER_RUN_SEC = 20;
@@ -83,6 +85,38 @@ function usesClusterSolver(
     timeLimitSec >= SHORTEST_CLUSTER_RUN_SEC &&
     CLUSTER_PROGRAMS.every((program) => fs.existsSync(program))
   );
+}
+
+function enforcePlanLimits(
+  options: Record<string, unknown>
+): Record<string, unknown> {
+  let maxLayers: number | null = null;
+  if (options.maxLayers !== undefined && options.maxLayers !== null) {
+    const parsed = Number(options.maxLayers);
+    if (!Number.isInteger(parsed) || parsed < 1 || parsed > MAX_LAYERS_LIMIT) {
+      throw new RequestError(
+        400,
+        "Số lớp tối đa mỗi bàn phải là số nguyên từ 1 đến 80"
+      );
+    }
+    maxLayers = parsed;
+  }
+  let maxLength: number | null = null;
+  if (options.maxLength !== undefined && options.maxLength !== null) {
+    const parsed = Number(options.maxLength);
+    if (!Number.isFinite(parsed) || parsed <= 0 || parsed > MAX_TABLE_LENGTH_MM) {
+      throw new RequestError(
+        400,
+        "Chiều dài bàn cắt phải lớn hơn 0 và không vượt quá 8000 mm (8 m)"
+      );
+    }
+    maxLength = parsed;
+  }
+  return {
+    ...options,
+    maxLayers: maxLayers ?? (options.mode === "plan" ? MAX_LAYERS_LIMIT : null),
+    maxLength: maxLength ?? MAX_TABLE_LENGTH_MM,
+  };
 }
 
 function chooseSolver(
@@ -199,11 +233,12 @@ export function createPlanRoutes({
             "Chưa có bộ giải nesting-cli trên máy chủ"
           );
         }
-        const requested = Number(options?.timeLimitSec) || DEFAULT_PLAN_SECONDS;
+        const normalizedOptions = enforcePlanLimits(options ?? {});
+        const requested = Number(normalizedOptions.timeLimitSec) || DEFAULT_PLAN_SECONDS;
         const timeLimitSec = Math.min(MAX_PLAN_SECONDS, Math.max(1, requested));
         const requestJson = JSON.stringify({
           data,
-          options: { ...options, timeLimitSec, threads: solverThreads() },
+          options: { ...normalizedOptions, timeLimitSec, threads: solverThreads() },
         });
         forgetOldJobs();
         const jobId = randomUUID();
@@ -217,7 +252,7 @@ export function createPlanRoutes({
           child: null,
         };
         jobs.set(jobId, job);
-        const solver = chooseSolver(options, timeLimitSec);
+        const solver = chooseSolver(normalizedOptions, timeLimitSec);
         void enqueue(() =>
           runPlan(job, cliPath, requestJson, timeLimitSec, solver)
         );

@@ -356,8 +356,15 @@
   font-size: 14px
 }
 
-.order-setup .field:invalid {
-  border-color: var(--color-ppj-red)
+.order-setup .field:invalid,
+.order-setup .field[aria-invalid="true"] {
+  border-color: var(--color-ppj-red);
+}
+
+.order-setup .field:invalid:focus,
+.order-setup .field[aria-invalid="true"]:focus {
+  border-color: var(--color-ppj-red);
+  outline-color: color-mix(in srgb, var(--color-ppj-red) 16%, transparent);
 }
 
 .order-setup .field::placeholder {
