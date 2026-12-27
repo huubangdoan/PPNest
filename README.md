@@ -89,6 +89,17 @@ PPNest tính toán kế hoạch cắt và sơ đồ giác vải cho xưởng may
 
 ### 1. Lập kế hoạch cắt & Giác sơ đồ (`Kế hoạch cắt`)
 
+#### Tải đơn hàng / tệp rập lên
+
+<p align="center">
+  <img src="docs/images/02a-cutplan-upload.png" width="92%" alt="Màn hình tải tệp JSON và thư mục đơn hàng trong Kế hoạch cắt">
+</p>
+
+- **Tải tệp JSON đơn lẻ hoặc nhiều tệp:** bấm **Chọn tệp JSON** ở vùng giữa màn hình (khi chưa chọn đơn) hoặc **Tải JSON lên** ở cuối cột **Đơn cắt** bên trái.
+- **Tải cả thư mục đơn hàng:** bấm biểu tượng thư mục (**Tải thư mục đơn hàng (.json)**) cạnh nút **Tải JSON lên**; phần mềm tự lọc các tệp `.json` và giữ cấu trúc thư mục con trong cây **Đơn cắt**.
+- **Kéo-thả trực tiếp:** kéo-thả tệp `.json` hoặc cả thư mục vào màn hình (có thể thả thẳng vào một thư mục trên cột **Đơn cắt** để đưa vào đúng nhóm); khi đang mở đơn, kéo-thả tệp `.xlsx` sẽ nhập số lượng và thông số cho đơn đó.
+- **Nhập số lượng & thông số từ Excel:** mở đơn → bấm **Thiết lập** → mục **Số lượng** → **Tải mẫu** (`.xlsx`) và **Nhập từ Excel**.
+
 #### Chọn thông số trong bảng `Thiết lập`
 
 Bấm nút **Thiết lập** ở góc phải phía trên đơn hàng để mở đầy đủ 4 nhóm thông số sau:
@@ -136,27 +147,29 @@ Bấm nút **Thiết lập** ở góc phải phía trên đơn hàng để mở 
 #### Quy trình thực hiện
 
 <p align="center">
-  <img src="docs/images/guide-cutplan.gif" width="90%" alt="GIF hướng dẫn 6 bước lập kế hoạch cắt và giác sơ đồ">
+  <img src="docs/images/guide-cutplan.gif" width="90%" alt="GIF hướng dẫn 7 bước lập kế hoạch cắt và giác sơ đồ">
 </p>
 
-1. **Thêm đơn & thiết lập:** Tải lên tệp `.json` hoặc Excel (có thể gom nhóm theo thư mục kéo-thả). Mở mục **Thiết lập** để chỉnh số lượng từng cỡ, chọn chế độ cắt, giới hạn bàn/lớp/bộ, thời gian chạy, chiều đặt chi tiết và khoảng hở tối thiểu, rồi bấm **Tính lại** / **Giác sơ đồ**.
-2. **Chọn phương án cắt:** So sánh các phương án được hệ thống stream trực tiếp theo thời gian thực (mặc định đề xuất phương án **Ít vải nhất**).
-3. **Xem & chỉnh sơ đồ giác 2D:** Mở tab **Sơ đồ giác**, xem hình từng sơ đồ có thước đo khổ vải và chú giải màu theo cỡ. Bấm **Chỉnh tay** để dịch chuyển chi tiết hoặc **Tải hình** để xuất ảnh sơ đồ.
-4. **Kiểm tra 8 chỉ tiêu & xuất kết quả:** Mở tab **8 chỉ tiêu** để kiểm tra số bàn, định mức từng cỡ, mét vải thừa và thời gian xử lý; bấm **Tải báo cáo** hoặc **Xuất kết quả**.
-5. **Xem mô phỏng 3D theo cỡ:** Mở tab **Mô phỏng 3D** để đối chiếu dáng và số đo các cỡ (S, M, L, XL...), xoay góc nhìn **Mặt trước / Bên hông / Mặt sau**.
+1. **Tải tệp đơn hàng lên:** Tải tệp `.json`, tải cả thư mục `.json` hoặc kéo-thả trực tiếp vào màn hình (có thể gom nhóm theo thư mục kéo-thả trong cột **Đơn cắt**).
+2. **Mở `Thiết lập` & chạy tính:** Chỉnh số lượng từng cỡ (hoặc nhập từ Excel), chọn chế độ cắt, giới hạn bàn/lớp/bộ, thời gian chạy, chiều đặt chi tiết và khoảng hở tối thiểu, rồi bấm **Tính cách cắt** / **Tính lại** / **Giác sơ đồ**.
+3. **Chọn phương án cắt:** So sánh các phương án được hệ thống stream trực tiếp theo thời gian thực (mặc định đề xuất phương án **Ít vải nhất**).
+4. **Xem & chỉnh sơ đồ giác 2D:** Mở tab **Sơ đồ giác**, xem hình từng sơ đồ có thước đo khổ vải và chú giải màu theo cỡ. Bấm **Chỉnh tay** để dịch chuyển chi tiết hoặc **Tải hình** để xuất ảnh sơ đồ.
+5. **Kiểm tra 8 chỉ tiêu & xuất kết quả:** Mở tab **8 chỉ tiêu** để kiểm tra số bàn, định mức từng cỡ, mét vải thừa và thời gian xử lý; bấm **Tải báo cáo** hoặc **Xuất kết quả**.
+6. **Xem mô phỏng 3D theo cỡ:** Mở tab **Mô phỏng 3D** để đối chiếu dáng và số đo các cỡ (S, M, L, XL...), xoay góc nhìn **Mặt trước / Bên hông / Mặt sau**.
 
 <details>
 <summary>Xem ảnh chụp từng bước (Kế hoạch cắt)</summary>
 
 | Bước | Ảnh màn hình |
 |:--|:--|
-| **Bước 1 — Mở Thiết lập: Số lượng, Cách cắt, Giới hạn &amp; Khi tính** | <img src="docs/images/02b-cutplan-settings.png" width="540" alt="Bảng Thiết lập thông số cắt"> |
-| **Bước 2 — Hẹn giờ kết thúc, Chiều từng bộ &amp; Khoảng hở** | <img src="docs/images/02c-cutplan-directions.png" width="540" alt="Chiều từng bộ và hẹn giờ kết thúc"> |
-| **Bước 3 — Một sơ đồ tự nhập &amp; Góc xoay từng chi tiết** | <img src="docs/images/02d-cutplan-piece-rotations.png" width="540" alt="Góc xoay từng chi tiết"> |
-| **Bước 4 — Chọn phương án cắt tối ưu** | <img src="docs/images/02-cutplan-overview.png" width="540" alt="Chọn phương án cắt"> |
-| **Bước 5 — Xem &amp; chỉnh sửa sơ đồ giác 2D** | <img src="docs/images/03-markers.png" width="540" alt="Sơ đồ giác 2D"> |
-| **Bước 6 — Kiểm tra 8 chỉ tiêu kỹ thuật** | <img src="docs/images/04-indicators.png" width="540" alt="Bảng 8 chỉ tiêu kỹ thuật"> |
-| **Bước 7 — Mô phỏng 3D các cỡ từ bộ rập** | <img src="docs/images/05-garment-3d.png" width="540" alt="Mô phỏng 3D theo cỡ"> |
+| **Bước 1 — Tải tệp JSON hoặc thư mục đơn hàng lên** | <img src="docs/images/02a-cutplan-upload.png" width="540" alt="Tải tệp JSON và thư mục đơn hàng trong Kế hoạch cắt"> |
+| **Bước 2 — Mở Thiết lập: Số lượng, Cách cắt, Giới hạn &amp; Khi tính** | <img src="docs/images/02b-cutplan-settings.png" width="540" alt="Bảng Thiết lập thông số cắt"> |
+| **Bước 3 — Hẹn giờ kết thúc, Chiều từng bộ &amp; Khoảng hở** | <img src="docs/images/02c-cutplan-directions.png" width="540" alt="Chiều từng bộ và hẹn giờ kết thúc"> |
+| **Bước 4 — Một sơ đồ tự nhập &amp; Góc xoay từng chi tiết** | <img src="docs/images/02d-cutplan-piece-rotations.png" width="540" alt="Góc xoay từng chi tiết"> |
+| **Bước 5 — Chọn phương án cắt tối ưu** | <img src="docs/images/02-cutplan-overview.png" width="540" alt="Chọn phương án cắt"> |
+| **Bước 6 — Xem &amp; chỉnh sửa sơ đồ giác 2D** | <img src="docs/images/03-markers.png" width="540" alt="Sơ đồ giác 2D"> |
+| **Bước 7 — Kiểm tra 8 chỉ tiêu kỹ thuật** | <img src="docs/images/04-indicators.png" width="540" alt="Bảng 8 chỉ tiêu kỹ thuật"> |
+| **Bước 8 — Mô phỏng 3D các cỡ từ bộ rập** | <img src="docs/images/05-garment-3d.png" width="540" alt="Mô phỏng 3D theo cỡ"> |
 
 </details>
 
