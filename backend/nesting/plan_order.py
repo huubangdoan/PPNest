@@ -53,6 +53,25 @@ def run_child(command, output):
     return child.returncode, error_text.strip()
 
 
+def run_child_by_steps(command, error_path, on_step):
+    with open(error_path, "w", encoding="utf-8") as error_file:
+        child = subprocess.Popen(
+            [str(part) for part in command],
+            stdout=subprocess.PIPE,
+            stderr=error_file,
+            text=True,
+            start_new_session=os.name == "posix",
+        )
+        running_children.append(child)
+        for line in child.stdout:
+            step_path = json.loads(line).get("step")
+            if step_path:
+                on_step(json.loads(Path(step_path).read_text("utf-8")))
+        code = child.wait()
+        running_children.remove(child)
+    return code, Path(error_path).read_text("utf-8").strip()
+
+
 def run_nesting_cli(job, seconds, comparison_only):
     request_path, result_path = job.folder / "request.json", job.folder / "answer.json"
     options = {**job.options, "timeLimitSec": seconds, "comparisonOnly": comparison_only}
@@ -63,7 +82,7 @@ def run_nesting_cli(job, seconds, comparison_only):
     return json.loads(result_path.read_text("utf-8"))["plans"]
 
 
-def run_cluster_solver(job, seconds, number):
+def run_cluster_solver(job, seconds, number, on_step=None):
     options = job.options
     data_path, result_path = job.folder / "order.json", job.folder / f"layout{number}.json"
     data_path.write_text(json.dumps(job.data), "utf-8")
@@ -81,7 +100,11 @@ def run_cluster_solver(job, seconds, number):
     ]
     if options.get("maxSets"):
         command += ["--max-sets", options["maxSets"]]
-    code, error_text = run_child(command, subprocess.DEVNULL)
+    if on_step:
+        error_path = job.folder / "errors.txt"
+        code, error_text = run_child_by_steps([*command, "--steps"], error_path, on_step)
+    else:
+        code, error_text = run_child(command, subprocess.DEVNULL)
     if code != 0 or not result_path.exists():
         print(error_text, file=sys.stderr)
         return None
@@ -244,9 +267,28 @@ def solve_round(job, seconds, number):
     return best
 
 
+def solve_in_one_run(job, total_sec):
+    def keep_plan(layout):
+        found = job.found(describe_plan(layout, job.data))
+        if job.balanced is None:
+            job.balanced = found
+        job.best = least_fabric(job.best or job.quick, found)
+        job.publish()
+
+    layout = run_cluster_solver(job, total_sec - job.elapsed_sec(), 1, keep_plan)
+    if layout is None:
+        return False
+    keep_plan(layout)
+    return True
+
+
 def solve_order(job, total_sec, stops_itself):
     solve_quick(job, min(QUICK_SEC, total_sec * QUICK_SHARE))
     job.publish()
+    if job.uses_cluster and not stops_itself:
+        if solve_in_one_run(job, total_sec):
+            return
+        job.uses_cluster = False
     length, number, is_balanced = FIRST_ROUND_SEC, 0, False
     current = job.quick
     while True:
