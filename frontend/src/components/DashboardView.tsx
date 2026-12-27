@@ -5,6 +5,7 @@ import { buildDashboardAnalytics, DashboardAnalytics, formatDateTime, formatPerc
 import { OrderItem, OrderStatus, WorkspaceId } from "../types/ppnest";
 import { EfficiencyDotPlot } from "./EfficiencyDotPlot";
 import { OrderRow } from "./OrderRow";
+import { TeamMembers } from "./TeamMembers";
 import { EfficiencyChart, ProgressChart } from "./WorkshopCharts";
 
 interface DashboardViewProps {
@@ -205,6 +206,7 @@ export function DashboardView({ orders, onNavigate, onOpenOrder, loading }: Dash
           </section>
         </div>}
       </>}
+      <TeamMembers variant="panel" />
     </div>
   );
 }

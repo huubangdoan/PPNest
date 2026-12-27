@@ -1,5 +1,16 @@
 # CHANGELOG.md — PPNest
 
+## 2026-12-27 · Thêm link demo và GIF hướng dẫn đăng nhập vào README
+
+- Tạo ảnh động `docs/images/guide-demo-login.gif` (`1120 × 700`, 4 khung) minh họa các bước mở link demo và đăng nhập HTTP Basic Auth.
+- Thêm badge, liên kết nhanh và mục **Trải nghiệm trực tuyến (Demo)** kèm URL `https://opus-demo.tail1e0008.ts.net`, tài khoản `ppnest` và GIF hướng dẫn vào `README.md`.
+
+## 2026-12-27 · Thêm danh sách thành viên nhóm lên web và README
+
+- Thêm component `TeamMembers.tsx` hiển thị tên, MSSV và vai trò nhóm trưởng của 5 thành viên nhóm (không đưa thông tin liên hệ cá nhân).
+- Hiển thị danh sách thành viên ở cuối thanh điều hướng bên trái (`DeskShell.tsx`) trên màn hình rộng (≥ 1100 px) và dạng thẻ cuối trang Tổng quan (`DashboardView.tsx`) trên màn hình nhỏ hơn (`management.css`).
+- Bổ sung mục **Thành viên nhóm** và liên kết nhanh trong `README.md`, giữ nguyên khối `CONTRIBUTORS` do GitHub Actions quản lý.
+
 ## 2026-12-27 · Chặn trần cứng 80 lớp/bàn và 8 m (8.000 mm)/bàn cắt
 
 - Đặt giới hạn cứng `MAX_LAYERS_LIMIT = 80` và `MAX_TABLE_LENGTH_MM = 8000` trong kiểm tra hợp lệ frontend (`cutValidation.ts`), mặc định/mở đơn (`cutPlan.ts`), ô nhập và gợi ý (`CutSettings.tsx`), kiểm tra trước khi chạy (`CutPlanView.tsx`), mẫu và nhập Excel (`cutExcel.ts`).
