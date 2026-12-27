@@ -1,5 +1,13 @@
 # CHANGELOG.md — PPNest
 
+## 2026-12-27 · Đồng bộ CI/CD, Dockerfile và pre-commit với mã nguồn hiện tại
+
+- Thêm script `"test": "node --test \"tests/*.test.mjs\""` trong `frontend/package.json`.
+- Cập nhật `.github/workflows/ci.yml`: thêm `--locked` cho `cargo test`; chuyển `backend-python` sang `backend/requirements.txt`, bổ sung `plan_order.py` vào `py_compile`, đặt `PYTHONPATH=backend` và chỉ chạy `pytest backend/nesting` (tránh lỗi `ModuleNotFoundError` và không quét nhầm script thủ công của Formcut); nâng Node lên `24` (khớp `Dockerfile`), thêm `npm test` và `npm run build:server`.
+- Bổ sung `COPY --chown=ppnest backend/nesting/ /app/backend/nesting/` trong `backend/Dockerfile` để `planJobs.ts` chạy được `plan_order.py` trong container.
+- Cập nhật `.github/workflows/docker.yml`: kích hoạt thêm khi `push` lên `main` (giữ bộ lọc `paths`), kiểm tra thêm `/api/cut-orders`, `/healthz` và sự tồn tại của `/app/backend/nesting/plan_order.py`.
+- Cập nhật `.github/hooks/pre-commit`: chạy thêm `npm test`, `build:server`, `py_compile` kèm `plan_order.py` và unit test `backend/nesting` (tự fallback sang chạy trực tiếp bằng `python -c` khi máy chưa cài `pytest`).
+
 ## 2026-12-27 · Thêm link demo và GIF hướng dẫn đăng nhập vào README
 
 - Tạo ảnh động `docs/images/guide-demo-login.gif` (`1120 × 700`, 4 khung) minh họa các bước mở link demo và đăng nhập HTTP Basic Auth.

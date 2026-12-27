@@ -22,6 +22,7 @@ RUN pip install --no-cache-dir -r /tmp/requirements.txt \
 
 RUN useradd --create-home --uid 1000 ppnest
 COPY --chown=ppnest backend/formcut/ /app/backend/formcut/
+COPY --chown=ppnest backend/nesting/ /app/backend/nesting/
 COPY --chown=ppnest frontend/formcut/ /app/frontend/formcut/
 COPY --chown=ppnest frontend/package.json /app/frontend/package.json
 COPY --chown=ppnest --from=frontend /app/frontend/dist/ /app/frontend/dist/

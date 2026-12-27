@@ -16,7 +16,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Run Rust backend tests
-        run: cargo test --manifest-path backend/rust/Cargo.toml
+        run: cargo test --manifest-path backend/rust/Cargo.toml --locked
 
   backend-python:
     runs-on: ubuntu-latest
@@ -30,14 +30,14 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install -r requirement.txt
+        run: pip install -r backend/requirements.txt
 
       - name: Check Python syntax and tests
+        env:
+          PYTHONPATH: backend
         run: |
-          python -m py_compile backend/nesting/instance.py backend/nesting/validator.py backend/nesting/cutting_plan.py
-          if ls backend/**/test_*.py backend/**/*_test.py 1> /dev/null 2>&1; then
-            pytest backend
-          fi
+          python -m py_compile backend/nesting/instance.py backend/nesting/validator.py backend/nesting/cutting_plan.py backend/nesting/plan_order.py
+          pytest backend/nesting
 
   frontend:
     runs-on: ubuntu-latest
@@ -51,15 +51,18 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
+      - name: Run frontend tests
+        run: npm test
+
       - name: Typecheck and build frontend
-        run: npm run build
+        run: npm run build && npm run build:server
 
   frontend-tauri:
     runs-on: windows-latest
