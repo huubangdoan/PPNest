@@ -501,4 +501,10 @@ PPNest/
 - **[Sparrow](https://github.com/JeroenGar/sparrow)** ([giấy phép MIT](backend/rust/vendor/sparrow/LICENSE)) và **`jagua-rs`** — bộ giải xếp vải đa giác 2D tích hợp trong `backend/rust/vendor/sparrow`.
 - **GarmentCode** ([giấy phép MIT](backend/formcut/GarmentCode/LICENSE)) và **GarmentCodeData v2** (CC BY 4.0) — phục vụ tách rập và đối chiếu kho mẫu trong Formcut.
 - **three.js** (MIT) và **[Continuity Craft](https://github.com/WoYun520/continuity-craft)** (MIT) — hỗ trợ mô phỏng 3D và chuyển động giao diện.
+- Nocedal, J. and Wright, S.J. (2006) Numerical optimization. 2nd edn. New York: Springer. doi: 10.1007/978-0-387-40065-5.
+- Lewis, A.S. and Overton, M.L. (2013) 'Nonsmooth optimization via quasi-Newton methods', Mathematical Programming, 141(1-2), pp. 135-163. doi: 10.1007/s10107-012-0514-2.
+- Virtanen, P. et al. (2020) 'SciPy 1.0: fundamental algorithms for scientific computing in Python', Nature Methods, 17(3), pp. 261-272. doi: 10.1038/s41592-019-0686-2.
+- Huangfu, Q. and Hall, J.A.J. (2018) 'Parallelizing the dual revised simplex method', Mathematical Programming Computation, 10(1), pp. 119-142. doi: 10.1007/s12532-017-0130-5.
+- Kirkpatrick, S., Gelatt, C.D. and Vecchi, M.P. (1983) 'Optimization by simulated annealing', Science, 220(4598), pp. 671-680. doi: 10.1126/science.220.4598.671.
+- Metropolis, N. et al. (1953) 'Equation of state calculations by fast computing machines', The Journal of Chemical Physics, 21(6), pp. 1087-1092. doi: 10.1063/1.1699114.
 - Hướng dẫn đóng góp & lịch sử thay đổi: [CONTRIBUTION.md](CONTRIBUTION.md) · [CHANGELOG.md](CHANGELOG.md).
