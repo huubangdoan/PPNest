@@ -217,7 +217,7 @@ class Job:
                 continue
             lengths.append(fabric_length(found["plan"]))
             named.append({**found["plan"], "name": name, "foundAfterSec": found["seconds"]})
-        shapes = [shape_of(plan) for plan in named]
+        shapes = [shape_of(plan) for plan in named[:1]]
         return named + pick_comparisons(self.comparisons, shapes)
 
     def publish(self):
