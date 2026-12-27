@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DEFAULT_SETTINGS, evaluatePlans, inspectPlan, measurePlan, toResultFile } from "../src/data/cutPlan.ts";
-import { moveBy, polygonsOverlap, turnAround } from "../src/data/cutGeometry.ts";
+import { moveBy, polygonsOverlap, polygonsTooClose, turnAround } from "../src/data/cutGeometry.ts";
 
 const vertices = [[0, 0], [10, 0], [10, 10], [0, 10]];
 const data = { W: 20, order: { S: 2 }, pieces: [{ id: "A", size: "S", quantity: 1, vertices }] };
@@ -70,9 +70,50 @@ test("limits and marker mode", () => {
   assert.ok(kinds(candidate).includes("structure"));
 });
 
+test("hard limits of 80 layers and 8000 mm cannot be bypassed", () => {
+  const overLayers = structuredClone(valid);
+  overLayers.markers[0].spreads = [81];
+  overLayers.markers[0].counts = { S: 2 };
+  const overLayersOrder = { ...data, order: { S: 162 } };
+  assert.ok(kinds(overLayers, { maxLayers: null }, overLayersOrder).includes("layers"));
+  assert.ok(kinds(overLayers, { maxLayers: 100 }, overLayersOrder).includes("layers"));
+
+  const exactLayers = structuredClone(valid);
+  exactLayers.markers[0].spreads = [80];
+  assert.deepEqual(kinds(exactLayers, { maxLayers: null }, { ...data, order: { S: 160 } }), []);
+
+  const longPiece = { ...first, vertices: moveBy(vertices, 7991, 0) };
+  const overLength = plan(longPiece, second);
+  assert.ok(kinds(overLength, { maxLength: null }).includes("length"));
+  assert.ok(kinds(overLength, { maxLength: 10000 }).includes("length"));
+
+  const exactLength = plan({ ...first, vertices: moveBy(vertices, 7990, 0) }, second);
+  assert.deepEqual(kinds(exactLength, { maxLength: null }), []);
+});
+
 test("invalid plans cannot win even with higher apparent efficiency", () => {
   const overlapping = plan(first, { ...second, vertices });
   const longer = plan(first, { ...second, vertices: moveBy(second.vertices, 2, 0) });
   assert.equal(evaluatePlans([overlapping, longer], data, DEFAULT_SETTINGS).recommendedIndex, 1);
   assert.equal(evaluatePlans([overlapping], data, DEFAULT_SETTINGS).recommendedIndex, -1);
+});
+
+test("polygonsTooClose respects minGapMm and tolerance", () => {
+  assert.equal(polygonsTooClose(vertices, vertices, 1), true);
+  assert.equal(polygonsTooClose(vertices, moveBy(vertices, 0, 10), 1), true);
+  assert.equal(polygonsTooClose(vertices, moveBy(vertices, 0, 10.98), 1), true);
+  assert.equal(polygonsTooClose(vertices, moveBy(vertices, 0, 10.995), 1), false);
+  assert.equal(polygonsTooClose(vertices, moveBy(vertices, 0, 12), 1), false);
+  assert.equal(polygonsTooClose(vertices, moveBy(vertices, 0, 10), 0), false);
+});
+
+test("evaluatePlans caches by plans, data and settings", () => {
+  const plans = [valid];
+  const firstRun = evaluatePlans(plans, data, DEFAULT_SETTINGS);
+  const secondRun = evaluatePlans(plans, data, { ...DEFAULT_SETTINGS });
+  assert.equal(firstRun, secondRun);
+  assert.equal(firstRun.issues[0].length, 0);
+  const withGap = evaluatePlans(plans, data, { ...DEFAULT_SETTINGS, minGapMm: 1 });
+  assert.notEqual(withGap, firstRun);
+  assert.ok(withGap.issues[0].some(issue => issue.kind === "gap"));
 });

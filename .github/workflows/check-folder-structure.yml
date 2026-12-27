@@ -23,7 +23,7 @@ jobs:
               text=True,
           ).splitlines()
 
-          allowed_roots = {"frontend", "backend", "db", ".github"}
+          allowed_roots = {"frontend", "backend", "db", "docs", ".github"}
           allowed_root_files = {
               "README.md",
               "CONTRIBUTION.md",

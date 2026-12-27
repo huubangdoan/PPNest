@@ -1,8 +1,10 @@
 #!/bin/sh
 set -e
 
-echo "[pre-commit] Checking frontend build..."
+echo "[pre-commit] Checking frontend tests and build..."
+npm --prefix frontend run test
 npm --prefix frontend run build
+npm --prefix frontend run build:server
 
 echo "[pre-commit] Running Rust backend tests..."
 cargo test --manifest-path backend/rust/Cargo.toml
@@ -10,7 +12,12 @@ cargo test --manifest-path backend/rust/Cargo.toml
 echo "[pre-commit] Checking Tauri Rust crate..."
 cargo check --manifest-path frontend/src-tauri/Cargo.toml --no-default-features
 
-echo "[pre-commit] Checking Python syntax..."
-python -m py_compile backend/nesting/instance.py backend/nesting/validator.py backend/nesting/cutting_plan.py
+echo "[pre-commit] Checking Python syntax and tests..."
+python -m py_compile backend/nesting/instance.py backend/nesting/validator.py backend/nesting/cutting_plan.py backend/nesting/plan_order.py
+if python -m pytest --version >/dev/null 2>&1; then
+  PYTHONPATH=backend python -m pytest backend/nesting
+else
+  PYTHONPATH=backend python -c "import inspect, nesting.test_cutting_plan as m; [fn() for name, fn in inspect.getmembers(m, inspect.isfunction) if name.startswith('test_')]"
+fi
 
 echo "[pre-commit] All checks passed."

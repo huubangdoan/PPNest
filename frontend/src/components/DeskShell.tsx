@@ -14,6 +14,7 @@ import {
 import { summarizeOrder } from "../data/orderInsights";
 import { OrderItem, WorkspaceId } from "../types/ppnest";
 import { InsightsPanel } from "./InsightsPanel";
+import { TeamMembers } from "./TeamMembers";
 
 interface DeskShellProps {
   activeWorkspace: WorkspaceId;
@@ -221,6 +222,7 @@ export function DeskShell({
                 {id === activeWorkspace && <ArrowRight className="nav-pointer" size={16} />}
               </button>
             ))}
+            <TeamMembers variant="rail" />
           </nav>
           <div className="top-tools">
             <button type="button" className="quick-search" aria-label="Tìm nhanh" title="Tìm nhanh (Ctrl+G)" onClick={() => setAwesomeOpen(true)}>

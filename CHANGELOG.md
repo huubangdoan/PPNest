@@ -1,5 +1,43 @@
 # CHANGELOG.md — PPNest
 
+## 2026-12-27 · Đồng bộ CI/CD, Dockerfile và pre-commit với mã nguồn hiện tại
+
+- Thêm script `"test": "node --test \"tests/*.test.mjs\""` trong `frontend/package.json`.
+- Cập nhật `.github/workflows/ci.yml`: thêm `--locked` cho `cargo test`; chuyển `backend-python` sang `backend/requirements.txt`, bổ sung `plan_order.py` vào `py_compile`, đặt `PYTHONPATH=backend` và chỉ chạy `pytest backend/nesting` (tránh lỗi `ModuleNotFoundError` và không quét nhầm script thủ công của Formcut); nâng Node lên `24` (khớp `Dockerfile`), thêm `npm test` và `npm run build:server`.
+- Bổ sung `COPY --chown=ppnest backend/nesting/ /app/backend/nesting/` trong `backend/Dockerfile` để `planJobs.ts` chạy được `plan_order.py` trong container.
+- Cập nhật `.github/workflows/docker.yml`: kích hoạt thêm khi `push` lên `main` (giữ bộ lọc `paths`), kiểm tra thêm `/api/cut-orders`, `/healthz` và sự tồn tại của `/app/backend/nesting/plan_order.py`.
+- Cập nhật `.github/hooks/pre-commit`: chạy thêm `npm test`, `build:server`, `py_compile` kèm `plan_order.py` và unit test `backend/nesting` (tự fallback sang chạy trực tiếp bằng `python -c` khi máy chưa cài `pytest`).
+
+## 2026-12-27 · Thêm link demo và GIF hướng dẫn đăng nhập vào README
+
+- Tạo ảnh động `docs/images/guide-demo-login.gif` (`1120 × 700`, 4 khung) minh họa các bước mở link demo và đăng nhập HTTP Basic Auth.
+- Thêm badge, liên kết nhanh và mục **Trải nghiệm trực tuyến (Demo)** kèm URL `https://opus-demo.tail1e0008.ts.net`, tài khoản `ppnest` và GIF hướng dẫn vào `README.md`.
+
+## 2026-12-27 · Thêm danh sách thành viên nhóm lên web và README
+
+- Thêm component `TeamMembers.tsx` hiển thị tên, MSSV và vai trò nhóm trưởng của 5 thành viên nhóm (không đưa thông tin liên hệ cá nhân).
+- Hiển thị danh sách thành viên ở cuối thanh điều hướng bên trái (`DeskShell.tsx`) trên màn hình rộng (≥ 1100 px) và dạng thẻ cuối trang Tổng quan (`DashboardView.tsx`) trên màn hình nhỏ hơn (`management.css`).
+- Bổ sung mục **Thành viên nhóm** và liên kết nhanh trong `README.md`, giữ nguyên khối `CONTRIBUTORS` do GitHub Actions quản lý.
+
+## 2026-12-27 · Chặn trần cứng 80 lớp/bàn và 8 m (8.000 mm)/bàn cắt
+
+- Đặt giới hạn cứng `MAX_LAYERS_LIMIT = 80` và `MAX_TABLE_LENGTH_MM = 8000` trong kiểm tra hợp lệ frontend (`cutValidation.ts`), mặc định/mở đơn (`cutPlan.ts`), ô nhập và gợi ý (`CutSettings.tsx`), kiểm tra trước khi chạy (`CutPlanView.tsx`), mẫu và nhập Excel (`cutExcel.ts`).
+- Dùng chung `limitFieldError` (`cutPlan.ts`) để hiển thị lỗi màu đỏ ngay dưới từng ô giới hạn bằng `<small role="alert">` (tránh bị `.order-setup label>span` ghi đè) kèm viền/focus đỏ theo `:invalid` và `[aria-invalid="true"]` (`CutSettings.tsx`, `workspace.css`), bỏ hai dòng cảnh báo lặp phía trên (`CutPlanView.tsx`).
+- Chặn HTTP 400 và tự áp trần mặc định trong `POST /api/plan` (`frontend/server/planJobs.ts`), trong `backend/nesting/plan_order.py` (không truyền `--table 0` sang giac90), `backend/nesting/cutting_plan.py` và hai bộ giải Rust (`cut_request.rs`, `plan.rs`).
+- Bổ sung unit test hồi quy ở `cutValidation.test.mjs`, `test_cutting_plan.py`, `cut_request.rs` (`limits_above_80_layers_or_8m_are_rejected`); giữ nguyên `maxSets` (số bộ tối đa mỗi sơ đồ).
+- Đã kiểm tra: `node --test` (13/13), `npm.cmd run build` & `build:server`, Python `py_compile`/`test_cutting_plan.py`/`plan_order.enforce_limits`, Rust `cargo test -p nesting-cli` (9/9) và biên dịch lại bản release `nesting-cli.exe`.
+
+## 2026-12-27 · Tối ưu chuyển đổi đơn cắt (giảm lag)
+
+- Tối ưu `cutGeometry.ts` và `cutValidation.ts` bằng `preparePolygon`, `preparedPolygonsOverlap` và `preparedPolygonsGapViolated`: tiền tính mảng cạnh + bbox dạng `Float64Array`, lọc bbox cạnh/đỉnh, dùng khoảng cách bình phương thay `Math.hypot` và bỏ lần gọi trùng `polygonsOverlap` khi `minGapMm > 0` (đơn `9968` giảm từ ~2.048 ms xuống ~154 ms).
+- Thêm cache `WeakMap` cho `evaluatePlans` (`cutPlan.ts`) theo `(plans, data, settingsSignature)` để chuyển qua lại đơn gần như tức thì (< 0,1 ms).
+- Thêm cache LRU (tối đa 24 đơn) có kiểm tra `updatedAtMs` và hỗ trợ `AbortSignal` trong `cutApi.ts` / `CutPlanView.tsx`, đồng thời xóa cache khi `deleteOrder`, `deleteCutOrders` và `organizeCutOrders`.
+- Cho `GET /api/cut-order` (`frontend/server/orderStore.ts`) trả thẳng nội dung file JSON thay vì parse rồi stringify lại.
+- Bổ sung unit test hồi quy cho `polygonsTooClose` và cache `evaluatePlans` trong `frontend/tests/cutValidation.test.mjs`.
+- Highlight ngay đơn đang chọn ở sidebar theo `activeOrderId`, bỏ `useEffect([order])` đồng bộ draft sau render và đưa `setSettings`/`setError` ra khỏi updater của `setOrder` trong `CutPlanView.tsx` để tránh nháy `quantitiesChanged` và re-render thừa.
+- Rút ngắn hiệu ứng trượt `.cut-results` từ `0.45s` (+ delay `0.07s`) xuống `0.16s` (+ delay `0.02s`) trong `motion.css`.
+- Thêm `prefetchCutOrder` kèm gộp request đang chạy (`inFlightOrders`) trong `cutApi.ts` và kích hoạt prefetch sau `70 ms` khi hover/focus đơn ở sidebar (`CutPlanView.tsx`), đồng thời warmup `evaluatePlans` qua `requestIdleCallback`.
+
 ## 2026-12-26 · Phân tích vải thừa
 
 - Thêm tab phân tích cho cả đơn và một sơ đồ. Tính diện tích thừa, chiều dài quy đổi và tỷ lệ thừa theo số lớp thực tế.

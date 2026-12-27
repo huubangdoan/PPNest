@@ -34,6 +34,8 @@ import {
   CutOrderOrganizeUpdate,
   loadCutOrder,
   organizeCutOrders,
+  peekCutOrder,
+  prefetchCutOrder,
   saveCutOrder,
   SolverProgress,
   startPlan,
@@ -49,6 +51,8 @@ import {
   formatDurationVi,
   formatNumber,
   evaluatePlans,
+  limitFieldError,
+  MAX_TABLE_LENGTH_MM,
   normalizeSettings,
   runSecondsOf,
   settingsForOpenedOrder,
@@ -343,6 +347,22 @@ const MIN_SIDEBAR_WIDTH = 220;
 const MAX_SIDEBAR_WIDTH = 440;
 const SPLIT_KEY_STEP = 16;
 const LASSO_DRAG_THRESHOLD_PX = 6;
+const PREFETCH_DELAY_MS = 70;
+
+type IdleWindow = Window & {
+  requestIdleCallback?: (callback: () => void) => number;
+  cancelIdleCallback?: (handle: number) => void;
+};
+
+function scheduleIdle(task: () => void): () => void {
+  const idleWindow = window as IdleWindow;
+  if (idleWindow.requestIdleCallback && idleWindow.cancelIdleCallback) {
+    const handle = idleWindow.requestIdleCallback(task);
+    return () => idleWindow.cancelIdleCallback?.(handle);
+  }
+  const timer = window.setTimeout(task, 0);
+  return () => window.clearTimeout(timer);
+}
 
 function clampSidebarWidth(value: number): number {
   return Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, value));
@@ -545,6 +565,48 @@ export function CutPlanView({
   const workspaceRef = useRef<HTMLDivElement | null>(null);
   const lassoRef = useRef<LassoState | null>(null);
   const suppressClickRef = useRef(false);
+  const orderRef = useRef<CutOrder | null>(null);
+  orderRef.current = order;
+  const prefetchTimerRef = useRef<number | null>(null);
+  const cancelIdleWarmupRef = useRef<(() => void) | null>(null);
+  const mountedRef = useRef(true);
+
+  const cancelScheduledPrefetch = () => {
+    if (prefetchTimerRef.current !== null) {
+      window.clearTimeout(prefetchTimerRef.current);
+      prefetchTimerRef.current = null;
+    }
+  };
+
+  const schedulePrefetch = (entry: CutOrderEntry) => {
+    if (running || entry.id === activeOrderId) return;
+    if (peekCutOrder(entry.id, entry.updatedAtMs)) return;
+    cancelScheduledPrefetch();
+    prefetchTimerRef.current = window.setTimeout(() => {
+      prefetchTimerRef.current = null;
+      void prefetchCutOrder(entry.id, entry.updatedAtMs).then((loaded) => {
+        if (!mountedRef.current || !loaded?.result?.plans) return;
+        const { plans, settings: savedSettings } = loaded.result;
+        const data = loaded.data;
+        cancelIdleWarmupRef.current?.();
+        cancelIdleWarmupRef.current = scheduleIdle(() => {
+          cancelIdleWarmupRef.current = null;
+          if (!mountedRef.current) return;
+          evaluatePlans(plans, data, savedSettings);
+        });
+      });
+    }, PREFETCH_DELAY_MS);
+  };
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      cancelScheduledPrefetch();
+      cancelIdleWarmupRef.current?.();
+      cancelIdleWarmupRef.current = null;
+    };
+  }, []);
   const running = startedAtMs !== null;
   const matchedRun =
     settings.mode === "plan" && activeRunId
@@ -590,48 +652,71 @@ export function CutPlanView({
     });
   }, [orders]);
 
-  useEffect(() => {
-    if (!order) {
+  const syncDrafts = (target: CutOrder | null) => {
+    if (!target) {
       setDraftTitle("");
       setDraftCustomer("");
       setDraftCounts({});
       return;
     }
-    setDraftTitle(order.title);
-    setDraftCustomer(order.customer);
-    setDraftCounts({ ...order.data.order });
-  }, [order]);
+    setDraftTitle(target.title);
+    setDraftCustomer(target.customer);
+    setDraftCounts({ ...target.data.order });
+  };
 
   useEffect(() => {
     if (activeOrderId === null || activeVersion === undefined) {
+      orderRef.current = null;
       setOrder(null);
+      syncDrafts(null);
+      return;
+    }
+    const applyLoaded = (loaded: CutOrder) => {
+      const previous = orderRef.current;
+      const isDifferentOrder = previous?.id !== loaded.id;
+      const nextOrder =
+        !isDifferentOrder &&
+        previous !== null &&
+        JSON.stringify(previous.data) === JSON.stringify(loaded.data)
+          ? { ...loaded, data: previous.data }
+          : loaded;
+      orderRef.current = nextOrder;
+      setOrder(nextOrder);
+      syncDrafts(nextOrder);
+      if (isDifferentOrder) {
+        const selectedRun = activeRunId
+          ? loaded.resultHistory?.find((item) => item.runId === activeRunId)
+          : null;
+        setSettings(
+          selectedRun
+            ? normalizeSettings(selectedRun.settings)
+            : settingsForOpenedOrder(loaded.result?.settings)
+        );
+        setError(null);
+      }
+    };
+    const cached = peekCutOrder(activeOrderId, activeVersion);
+    if (cached) {
+      applyLoaded(cached);
       return;
     }
     let isCurrent = true;
-    loadCutOrder(activeOrderId)
+    const controller = new AbortController();
+    loadCutOrder(activeOrderId, {
+      updatedAtMs: activeVersion,
+      signal: controller.signal,
+    })
       .then((loaded) => {
-        if (!isCurrent) return;
-        setOrder((known) => {
-          if (known?.id !== loaded.id) {
-            const selectedRun = activeRunId
-              ? loaded.resultHistory?.find((item) => item.runId === activeRunId)
-              : null;
-            setSettings(
-              selectedRun
-                ? normalizeSettings(selectedRun.settings)
-                : settingsForOpenedOrder(loaded.result?.settings)
-            );
-            setError(null);
-            return loaded;
-          }
-          const sameData =
-            JSON.stringify(known.data) === JSON.stringify(loaded.data);
-          return sameData ? { ...loaded, data: known.data } : loaded;
-        });
+        if (!isCurrent || controller.signal.aborted) return;
+        applyLoaded(loaded);
       })
-      .catch((reason: unknown) => isCurrent && setError(messageOf(reason)));
+      .catch((reason: unknown) => {
+        if (!isCurrent || controller.signal.aborted) return;
+        setError(messageOf(reason));
+      });
     return () => {
       isCurrent = false;
+      controller.abort();
     };
   }, [activeOrderId, activeVersion]);
 
@@ -759,7 +844,9 @@ export function CutPlanView({
         ...changes,
       });
       const nextOrder = sameQuantities ? { ...saved, data: order.data } : saved;
+      orderRef.current = nextOrder;
       setOrder(nextOrder);
+      syncDrafts(nextOrder);
       setEditingInfo(false);
       await onOrdersChanged();
       return nextOrder;
@@ -773,9 +860,7 @@ export function CutPlanView({
 
   const resetDraft = () => {
     if (!order) return;
-    setDraftTitle(order.title);
-    setDraftCustomer(order.customer);
-    setDraftCounts({ ...order.data.order });
+    syncDrafts(order);
     setEditingInfo(false);
   };
 
@@ -822,10 +907,9 @@ export function CutPlanView({
           ...changes,
         });
         const nextOrder = dataChanged ? saved : { ...saved, data: order.data };
+        orderRef.current = nextOrder;
         setOrder(nextOrder);
-        setDraftTitle(nextOrder.title);
-        setDraftCustomer(nextOrder.customer);
-        setDraftCounts({ ...nextOrder.data.order });
+        syncDrafts(nextOrder);
         await onOrdersChanged();
       }
 
@@ -878,6 +962,19 @@ export function CutPlanView({
     }
     if (!Number.isFinite(chosen.minGapMm) || chosen.minGapMm < 0) {
       setError("Khoảng tối thiểu giữa 2 tấm vải phải lớn hơn hoặc bằng 0.");
+      return;
+    }
+    const layersError = limitFieldError(
+      "maxLayers",
+      chosen.mode === "plan" ? chosen.maxLayers : null
+    );
+    if (layersError) {
+      setError(layersError);
+      return;
+    }
+    const lengthError = limitFieldError("maxLength", chosen.maxLength);
+    if (lengthError) {
+      setError(lengthError);
       return;
     }
 
@@ -1083,12 +1180,24 @@ export function CutPlanView({
     plannedData && settings.mode === "marker" && settings.ratio !== null
       ? shortestLength(plannedData, settings.ratio)
       : 0;
+  const maxLayersError = limitFieldError(
+    "maxLayers",
+    settings.mode === "plan" ? settings.maxLayers : null
+  );
+  const maxLengthError = limitFieldError("maxLength", settings.maxLength);
+  const effectiveMaxLength =
+    settings.maxLength === null
+      ? MAX_TABLE_LENGTH_MM
+      : Math.min(settings.maxLength, MAX_TABLE_LENGTH_MM);
   const isTableTooShort =
-    includesThisOrder &&
-    settings.maxLength !== null &&
-    neededLength > settings.maxLength;
+    includesThisOrder && neededLength > effectiveMaxLength;
   const cannotRun =
-    hasNoRatio || hasNoProducts || isTableTooShort || savingOrder;
+    hasNoRatio ||
+    hasNoProducts ||
+    isTableTooShort ||
+    Boolean(maxLayersError) ||
+    Boolean(maxLengthError) ||
+    savingOrder;
 
   const toggleOrderSelection = (id: string) => {
     const willCheck = !selectedOrderIds[id];
@@ -1262,7 +1371,7 @@ export function CutPlanView({
   };
 
   const renderOrderRow = (entry: CutOrderEntry) => {
-    const selected = entry.id === order?.id;
+    const selected = entry.id === activeOrderId;
     const checked = Boolean(selectedOrderIds[entry.id]);
     const inLasso = lassoIds.has(entry.id);
     const dropPos =
@@ -1337,7 +1446,11 @@ export function CutPlanView({
           type="button"
           disabled={running}
           aria-pressed={selected}
+          onMouseEnter={() => schedulePrefetch(entry)}
+          onMouseLeave={cancelScheduledPrefetch}
+          onFocus={() => schedulePrefetch(entry)}
           onClick={() => {
+            cancelScheduledPrefetch();
             setListOpen(false);
             onSelectOrder(entry.id);
           }}
@@ -2078,7 +2191,7 @@ export function CutPlanView({
                 {isTableTooShort && (
                   <p role="alert" className="text-sm text-ppj-red">
                     Số bộ này cần ít nhất {formatNumber(Math.ceil(neededLength))} mm vải, bàn cắt
-                    chỉ dài {formatNumber(settings.maxLength ?? 0)} mm. Hãy giảm số bộ hoặc tăng
+                    chỉ dài {formatNumber(effectiveMaxLength)} mm. Hãy giảm số bộ hoặc tăng
                     chiều dài bàn cắt.
                   </p>
                 )}

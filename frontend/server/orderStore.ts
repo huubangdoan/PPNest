@@ -220,8 +220,17 @@ export function createOrderRoutes(dbRoot: string): Record<string, ApiRoute> {
     },
     "/api/cut-order": {
       method: "GET",
-      handle: (request, response) =>
-        sendJson(response, 200, readCutOrder(readQuery(request, "id"))),
+      handle: (request, response) => {
+        const filePath = cutOrderPath(readQuery(request, "id"));
+        let raw: Buffer;
+        try {
+          raw = fs.readFileSync(filePath);
+        } catch {
+          throw new RequestError(404, "Không tìm thấy đơn hàng");
+        }
+        response.writeHead(200, { "Content-Type": "application/json" });
+        response.end(raw);
+      },
     },
     "/api/cut-order-save": {
       method: "POST",

@@ -6,7 +6,13 @@ import {
   PlanSettings,
   SizeCounts,
 } from "../types/cutting";
-import { listSetSlots, sortSizes, sumOf } from "./cutPlan";
+import {
+  listSetSlots,
+  MAX_LAYERS_LIMIT,
+  MAX_TABLE_LENGTH_MM,
+  sortSizes,
+  sumOf,
+} from "./cutPlan";
 import { buildXlsxBytes, CellValue, readXlsxRows } from "./excelWorkbook";
 
 export interface ExcelImportResult {
@@ -228,9 +234,9 @@ export function buildOrderExcelTemplate(
     ["Thời gian chạy / tệp (giây)", settings.autoStop ? "" : settings.timeLimitSec, "Số nguyên dương (hoặc đổi thành phút); để trống = phần mềm tự dừng"],
     ["Hẹn giờ chạy tới (HH:MM)", settings.runUntil ?? "", "Ví dụ 07:00; để trống nếu chạy theo giây"],
     ["Hướng giác", settings.direction, "one-way, per-set hoặc free"],
-    ["Số lớp tối đa mỗi bàn", settings.maxLayers ?? "", "Để trống = tự đề xuất"],
+    ["Số lớp tối đa mỗi bàn", settings.maxLayers ?? "", "Tối đa 80 lớp (để trống = 80)"],
     ["Số bộ tối đa mỗi sơ đồ", settings.maxSets ?? "", "Để trống = tự đề xuất"],
-    ["Chiều dài bàn cắt (mm)", settings.maxLength ?? "", "Để trống = tự đề xuất"],
+    ["Chiều dài bàn cắt (mm)", settings.maxLength ?? "", "Tối đa 8.000 mm / 8 m (để trống = 8.000)"],
     ["Khoảng tối thiểu giữa 2 tấm vải (mm)", settings.minGapMm, "Số không âm (mm), mặc định 0"],
     [],
   ];
@@ -508,8 +514,14 @@ export function parseOrderExcelRows(
     if (key.startsWith("so lop toi da") || key === "max layers") {
       const parsed = parseOptionalInt(value, rawKey, warnings);
       if (parsed !== undefined) {
-        settingsPatch.maxLayers = parsed;
-        appliedCount += 1;
+        if (parsed !== null && parsed > MAX_LAYERS_LIMIT) {
+          warnings.push(
+            `Bỏ qua "${rawKey}": giá trị "${asText(value)}" vượt giới hạn tối đa ${MAX_LAYERS_LIMIT} lớp`
+          );
+        } else {
+          settingsPatch.maxLayers = parsed;
+          appliedCount += 1;
+        }
       }
       continue;
     }
@@ -534,6 +546,10 @@ export function parseOrderExcelRows(
         const parsed = parsePositiveNumber(value);
         if (parsed === null) {
           warnings.push(`Bỏ qua chiều dài bàn "${asText(value)}": phải là số dương`);
+        } else if (parsed > MAX_TABLE_LENGTH_MM) {
+          warnings.push(
+            `Bỏ qua chiều dài bàn "${asText(value)}": không được vượt quá ${MAX_TABLE_LENGTH_MM} mm (8 m)`
+          );
         } else {
           settingsPatch.maxLength = parsed;
           appliedCount += 1;

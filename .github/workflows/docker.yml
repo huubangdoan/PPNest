@@ -2,6 +2,12 @@ name: Docker
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - ".github/workflows/docker.yml"
   pull_request:
     paths:
       - "backend/**"
@@ -30,11 +36,13 @@ jobs:
             curl -fs -o /dev/null -u "ppnest:$password" http://localhost:8080/formcut/ && break
             sleep 2
           done
-          for page in / /formcut/ /formcut/body-profiles /api/db-tree; do
+          for page in / /formcut/ /formcut/body-profiles /api/db-tree /api/cut-orders; do
             curl -fsS -o /dev/null -u "ppnest:$password" "http://localhost:8080$page"
           done
+          curl -fsS -o /dev/null http://localhost:8080/healthz
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/)" = 401
           docker exec ppnest test -x /usr/local/bin/nesting-cli
+          docker exec ppnest test -f /app/backend/nesting/plan_order.py
 
       - name: Show container log
         if: always()

@@ -4,6 +4,8 @@ import sys
 from collections import Counter, defaultdict
 
 TOLERANCE = 0.01
+MAX_LAYERS_LIMIT = 80
+MAX_TABLE_LENGTH_MM = 8000
 
 
 def polygon_area(points):
@@ -102,7 +104,9 @@ def check_direction(direction, angles_by_set):
     return True
 
 
-def check_plan(order_file, result, direction="per-set", max_layers=None, max_sets=None, max_length=None):
+def check_plan(order_file, result, direction="per-set", max_layers=MAX_LAYERS_LIMIT, max_sets=None, max_length=MAX_TABLE_LENGTH_MM):
+    effective_max_layers = MAX_LAYERS_LIMIT if max_layers is None else min(max_layers, MAX_LAYERS_LIMIT)
+    effective_max_length = MAX_TABLE_LENGTH_MM if max_length is None else min(max_length, MAX_TABLE_LENGTH_MM)
     width = order_file["W"]
     sources = defaultdict(list)
     needed = defaultdict(Counter)
@@ -127,7 +131,7 @@ def check_plan(order_file, result, direction="per-set", max_layers=None, max_set
             errors.append(f"{name}: invalid spreads")
             continue
         layers = sum(marker["spreads"])
-        if max_layers and max(marker["spreads"]) > max_layers:
+        if max(marker["spreads"]) > effective_max_layers:
             errors.append(f"{name}: too many layers")
         contents = defaultdict(Counter)
         set_sizes = {}
@@ -161,7 +165,7 @@ def check_plan(order_file, result, direction="per-set", max_layers=None, max_set
         if any(len(item["vertices"]) < 3 for item in placed):
             continue
         length = max(bounds(item["vertices"])[2] for item in placed)
-        if max_length and length > max_length + TOLERANCE:
+        if length > effective_max_length + TOLERANCE:
             errors.append(f"{name}: longer than the table")
         for index, item in enumerate(placed):
             for other in placed[index + 1:]:
