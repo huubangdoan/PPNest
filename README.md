@@ -40,19 +40,10 @@ PPNest tính toán kế hoạch cắt và sơ đồ giác vải cho xưởng may
 
 ## Trải nghiệm trực tuyến (Demo)
 
-| Thông tin | Giá trị |
-|:--|:--|
-| **Link demo** | [https://opus-demo.tail1e0008.ts.net](https://opus-demo.tail1e0008.ts.net) |
-| **Username** | `ppnest` |
-| **Mật khẩu** | `thienan010405` |
-
-<p align="center">
-  <img src="docs/images/guide-demo-login.gif" width="90%" alt="GIF hướng dẫn truy cập và đăng nhập bản demo PPNest">
-</p>
-
-1. Mở [https://opus-demo.tail1e0008.ts.net](https://opus-demo.tail1e0008.ts.net) trên trình duyệt.
-2. Khi hộp thoại xác thực (HTTP Basic Auth) hiện ra, nhập **Username** `ppnest` và **Mật khẩu** `thienan010405`.
-3. Bấm **Sign in** để vào màn hình **Tổng quan xưởng cắt** và sử dụng ngay.
+> [!IMPORTANT]
+> ### [Truy cập Demo trực tuyến — https://opus-demo.tail1e0008.ts.net](https://opus-demo.tail1e0008.ts.net)
+>
+> [![Mở Live Demo PPNest](https://img.shields.io/badge/Live_Demo-PPNest-08356c?style=for-the-badge)](https://opus-demo.tail1e0008.ts.net)
 
 ## Ứng dụng thực tế
 
