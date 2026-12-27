@@ -34,7 +34,7 @@
   <a href="#tính-năng-chính"><img src="docs/images/07-formcut-pattern.png" width="32%" alt="Tách rập từ ảnh — Formcut"></a>
 </p>
 
-PPNest tính toán kế hoạch cắt và sơ đồ giác vải cho xưởng may. Từ đầu vào là đơn hàng dạng **JSON** hoặc **Excel** (gồm khổ vải `W` cố định **1500 mm**, số lượng từng cỡ và tọa độ đa giác của các mảnh rập), hệ thống tự động tìm phương án chia sơ đồ, số bàn trải, vị trí đặt từng chi tiết, kèm báo cáo định mức và **8 chỉ tiêu** đánh giá.
+PPNest tính toán kế hoạch cắt và sơ đồ giác vải cho xưởng may. Từ đầu vào là đơn hàng dạng **JSON** hoặc **Excel** (gồm khổ vải `W` tính bằng mm, số lượng từng cỡ và tọa độ đa giác của các mảnh rập), hệ thống tự động tìm phương án chia sơ đồ, số bàn trải, vị trí đặt từng chi tiết, kèm báo cáo định mức và **8 chỉ tiêu** đánh giá.
 
 Ứng dụng hỗ trợ nhiều hình thức sử dụng: **giao diện Web (React + Vite)**, **ứng dụng Desktop (Tauri v2)**, **Docker container** gộp trọn bộ (có mật khẩu bảo vệ), và **công cụ dòng lệnh Rust (`nesting-cli`)** kèm **bộ kiểm tra Python (`validator.py`)**.
 
@@ -114,6 +114,8 @@ Bấm nút **Thiết lập** ở góc phải phía trên đơn hàng để mở 
 | **`Cắt cả đơn`** *(mặc định)* | Phần mềm tự chia sơ đồ, số lớp và số bàn trải cho đủ toàn bộ số lượng đơn hàng. | Trả về nhiều phương án để so sánh (đề xuất **Ít vải nhất**). |
 | **`Một sơ đồ, gợi ý bộ`** | Phần mềm tự chia tỉ lệ số bộ từng cỡ trên **1 sơ đồ** dựa theo chiều dài bàn cắt hoặc tổng số bộ; hiển thị ngay ước tính số bộ mỗi cỡ và chiều dài sơ đồ (m). | Tự thêm/bớt bộ khi giác để vừa chiều dài bàn cắt (tối đa theo giới hạn đặt ra). |
 | **`Một sơ đồ, tự nhập`** | Hiện thêm các ô **`Số bộ cỡ S / M / L / XL...`** để bạn nhập chính xác số bộ cho từng cỡ trên một sơ đồ. | Nút chạy đổi thành **Giác sơ đồ** và xếp đúng tỉ lệ đã nhập. |
+
+**Khổ vải (mm)** lấy từ `W` trong tệp JSON và sửa được ngay trên web hoặc trong tệp Excel. Khổ mới phải đủ rộng cho chi tiết lớn nhất; đổi khổ thì kế hoạch cũ của đơn bị bỏ, cần tính lại. Bấm **Lấy lại ... mm từ tệp JSON** để về khổ ban đầu.
 
 ##### c. Nhóm `Giới hạn` *(Bỏ trống để phần mềm đề xuất)*
 

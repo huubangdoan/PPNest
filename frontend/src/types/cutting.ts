@@ -89,6 +89,7 @@ export interface CutOrder {
   sortOrder?: number;
   data: OrderData;
   fileOrder?: SizeCounts;
+  fileWidth?: number;
   result?: PlanResult | null;
   resultHistory?: PlanResult[];
   markerResult?: PlanResult | null;

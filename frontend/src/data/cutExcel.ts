@@ -19,6 +19,7 @@ export interface ExcelImportResult {
   title?: string;
   customer?: string;
   orderCounts?: SizeCounts;
+  fabricWidth?: number;
   settingsPatch: Partial<PlanSettings>;
   warnings: string[];
   appliedCount: number;
@@ -229,6 +230,7 @@ export function buildOrderExcelTemplate(
     ["Thông số", "Giá trị", "Ghi chú"],
     ["Tên đơn", order.title, "Tùy chọn"],
     ["Khách hàng", order.customer, "Tùy chọn"],
+    ["Khổ vải (mm)", order.data.W, "Số lớn hơn 0, đủ rộng cho chi tiết lớn nhất"],
     [],
     ["Chế độ", settings.mode, "plan hoặc marker"],
     ["Thời gian chạy / tệp (giây)", settings.autoStop ? "" : settings.timeLimitSec, "Số nguyên dương (hoặc đổi thành phút); để trống = phần mềm tự dừng"],
@@ -301,6 +303,7 @@ export function parseOrderExcelRows(
 
   let title: string | undefined;
   let customer: string | undefined;
+  let fabricWidth: number | undefined;
   const orderUpdates: SizeCounts = {};
   let hasOrderUpdates = false;
   const ratioUpdates: SizeCounts = {};
@@ -455,10 +458,14 @@ export function parseOrderExcelRows(
       key.startsWith("fabric width") ||
       key === "w"
     ) {
-      if (parsePositiveNumber(value) !== currentData.W) {
-        warnings.push(
-          `Bỏ qua khổ vải "${asText(value)}": khổ vải cố định ${currentData.W} mm theo đơn`
-        );
+      const width = parsePositiveNumber(value);
+      if (width === null) {
+        if (asText(value)) {
+          warnings.push(`Bỏ qua khổ vải "${asText(value)}": phải là số lớn hơn 0`);
+        }
+      } else {
+        fabricWidth = width;
+        appliedCount += 1;
       }
       continue;
     }
@@ -625,6 +632,7 @@ export function parseOrderExcelRows(
     title,
     customer,
     orderCounts,
+    fabricWidth,
     settingsPatch,
     warnings,
     appliedCount,

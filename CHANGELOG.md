@@ -1,5 +1,12 @@
 # CHANGELOG.md — PPNest
 
+## 2026-12-27 · Khổ vải linh hoạt
+
+- Thêm mục **Khổ vải** trong Thiết lập (`FabricWidth.tsx`): nhập khổ bất kỳ cho từng đơn, hoàn tác hoặc lấy lại khổ từ tệp JSON (`fileWidth`). Đơn nhập nhiều vẫn giữ khổ riêng của mình.
+- Báo lỗi và khóa nút tính khi khổ vải trống, không lớn hơn 0 hoặc hẹp hơn chi tiết lớn nhất của các cỡ đang đặt (`fabricWidthError` trong `cutPlan.ts`).
+- Nhập từ Excel nhận dòng **Khổ vải (mm)** thay vì bỏ qua; tệp mẫu có thêm dòng này.
+- Đổi khổ vải thì bỏ kế hoạch cắt cũ, giống khi đổi số lượng, vì hiệu suất và vị trí chi tiết tính theo khổ vải.
+
 ## 2026-12-27 · Đồng bộ CI/CD, Dockerfile và pre-commit với mã nguồn hiện tại
 
 - Thêm script `"test": "node --test \"tests/*.test.mjs\""` trong `frontend/package.json`.

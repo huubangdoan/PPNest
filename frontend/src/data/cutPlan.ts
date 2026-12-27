@@ -38,6 +38,25 @@ export function runSecondsOf(settings: PlanSettings): number {
 export const DEFAULT_MAX_LAYERS = MAX_LAYERS_LIMIT;
 export const DEFAULT_TABLE_LENGTH_MM = MAX_TABLE_LENGTH_MM;
 
+export function narrowestFabricWidth(data: OrderData): number {
+  const heights = data.pieces
+    .filter((piece) => data.order[piece.size] > 0)
+    .map((piece) => {
+      const { minY, maxY } = boundsOf(piece.vertices);
+      return maxY - minY;
+    });
+  return heights.reduce((widest, height) => Math.max(widest, height), 0);
+}
+
+export function fabricWidthError(data: OrderData): string | null {
+  if (!Number.isFinite(data.W) || data.W <= 0) {
+    return "Nhập khổ vải lớn hơn 0 mm.";
+  }
+  const narrowest = narrowestFabricWidth(data);
+  if (data.W >= narrowest) return null;
+  return `Khổ vải cần ít nhất ${formatNumber(Math.ceil(narrowest))} mm để vừa chi tiết lớn nhất.`;
+}
+
 export function limitFieldError(
   key: "maxLayers" | "maxSets" | "maxLength",
   value: number | null

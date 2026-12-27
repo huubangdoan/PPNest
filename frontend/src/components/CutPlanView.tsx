@@ -51,6 +51,7 @@ import {
   formatDurationVi,
   formatNumber,
   evaluatePlans,
+  fabricWidthError,
   limitFieldError,
   MAX_TABLE_LENGTH_MM,
   normalizeSettings,
@@ -77,6 +78,7 @@ import {
 import { shortestLength } from "../data/setSuggestion";
 import { CutResult } from "./CutResult";
 import { CutSettings } from "./CutSettings";
+import { FabricWidth } from "./FabricWidth";
 import { sameCounts, SizeQuantities } from "./SizeQuantities";
 
 const GarmentSimulation = lazy(async () => {
@@ -499,6 +501,7 @@ export function CutPlanView({
   const [draftTitle, setDraftTitle] = useState("");
   const [draftCustomer, setDraftCustomer] = useState("");
   const [draftCounts, setDraftCounts] = useState<SizeCounts>({});
+  const [draftWidth, setDraftWidth] = useState(0);
   const [savingOrder, setSavingOrder] = useState(false);
   const [settings, setSettings] = useState<PlanSettings>(DEFAULT_SETTINGS);
   const [status, setStatus] = useState<SolverProgress | null>(null);
@@ -657,11 +660,13 @@ export function CutPlanView({
       setDraftTitle("");
       setDraftCustomer("");
       setDraftCounts({});
+      setDraftWidth(0);
       return;
     }
     setDraftTitle(target.title);
     setDraftCustomer(target.customer);
     setDraftCounts({ ...target.data.order });
+    setDraftWidth(target.data.W);
   };
 
   useEffect(() => {
@@ -751,6 +756,7 @@ export function CutPlanView({
             folder,
             data,
             fileOrder: data.order,
+            fileWidth: data.W,
             result: null,
           });
           lastId = saved.id;
@@ -774,7 +780,7 @@ export function CutPlanView({
     };
     const latest = await loadCutOrder(target.id);
     if (JSON.stringify(latest.data) !== JSON.stringify(target.data)) {
-      throw new Error("Số lượng của đơn vừa được sửa, hãy tính lại");
+      throw new Error("Số lượng hoặc khổ vải của đơn vừa được sửa, hãy tính lại");
     }
     if (slot === "result" && stored.summary !== null) {
       const baseHistory: PlanResult[] =
@@ -825,14 +831,27 @@ export function CutPlanView({
       setError("Đơn hàng cần ít nhất 1 sản phẩm");
       return null;
     }
+    const nextData: OrderData = {
+      ...order.data,
+      W: draftWidth,
+      order: draftCounts,
+    };
+    const widthProblem = fabricWidthError(nextData);
+    if (widthProblem) {
+      setError(widthProblem);
+      return null;
+    }
     setSavingOrder(true);
     setError(null);
     try {
-      const sameQuantities = sameCounts(order.data.order, draftCounts);
-      const changes = sameQuantities
+      const sameData =
+        order.data.W === draftWidth &&
+        sameCounts(order.data.order, draftCounts);
+      const changes = sameData
         ? {}
         : {
-            data: { ...order.data, order: draftCounts },
+            data: nextData,
+            fileWidth: order.fileWidth ?? order.data.W,
             result: null,
             resultHistory: [],
             markerResult: null,
@@ -843,7 +862,7 @@ export function CutPlanView({
         customer: draftCustomer.trim(),
         ...changes,
       });
-      const nextOrder = sameQuantities ? { ...saved, data: order.data } : saved;
+      const nextOrder = sameData ? { ...saved, data: order.data } : saved;
       orderRef.current = nextOrder;
       setOrder(nextOrder);
       syncDrafts(nextOrder);
@@ -886,7 +905,15 @@ export function CutPlanView({
       const nextTitle = imported.title ?? order.title;
       const nextCustomer = imported.customer ?? order.customer;
       const nextCounts = imported.orderCounts ?? order.data.order;
+      const nextData: OrderData = {
+        ...order.data,
+        W: imported.fabricWidth ?? order.data.W,
+        order: nextCounts,
+      };
+      const widthProblem = fabricWidthError(nextData);
+      if (widthProblem) throw new Error(widthProblem);
       const dataChanged =
+        nextData.W !== order.data.W ||
         JSON.stringify(nextCounts) !== JSON.stringify(order.data.order);
       const infoChanged =
         nextTitle !== order.title || nextCustomer !== order.customer;
@@ -894,7 +921,8 @@ export function CutPlanView({
       if (dataChanged || infoChanged) {
         const changes = dataChanged
           ? {
-              data: { ...order.data, order: nextCounts },
+              data: nextData,
+              fileWidth: order.fileWidth ?? order.data.W,
               result: null,
               resultHistory: [],
               markerResult: null,
@@ -1122,20 +1150,23 @@ export function CutPlanView({
     ? sortSizes([...new Set(order.data.pieces.map((piece) => piece.size))])
     : [];
   const plannedData: OrderData | null = order
-    ? { ...order.data, order: draftCounts }
+    ? { ...order.data, W: draftWidth, order: draftCounts }
     : null;
+  const widthError = plannedData ? fabricWidthError(plannedData) : null;
   const incompleteSizes = plannedData ? findIncompleteSizes(plannedData) : [];
   const hasNoRatio =
     settings.mode === "marker" &&
     settings.ratio !== null &&
     sumOf(Object.values(settings.ratio)) === 0;
-  const quantitiesChanged =
-    order !== null && !sameCounts(order.data.order, draftCounts);
+  const orderDataChanged =
+    order !== null &&
+    (order.data.W !== draftWidth ||
+      !sameCounts(order.data.order, draftCounts));
   const hasDraftChanges =
     order !== null &&
     (draftTitle.trim() !== order.title ||
       draftCustomer.trim() !== order.customer ||
-      quantitiesChanged);
+      orderDataChanged);
   const hasNoProducts =
     order !== null &&
     Object.values(draftCounts).every((count) => count === 0);
@@ -1194,6 +1225,7 @@ export function CutPlanView({
   const cannotRun =
     hasNoRatio ||
     hasNoProducts ||
+    widthError !== null ||
     isTableTooShort ||
     Boolean(maxLayersError) ||
     Boolean(maxLengthError) ||
@@ -2210,6 +2242,16 @@ export function CutPlanView({
                     onDownloadTemplate={handleDownloadTemplate}
                     onImportExcel={(file) => void handleImportExcel(file)}
                   />
+                  <FabricWidth
+                    width={draftWidth}
+                    saved={order.data.W}
+                    fromFile={order.fileWidth ?? null}
+                    error={widthError}
+                    hasResult={Boolean(order.result ?? order.markerResult)}
+                    disabled={running || savingOrder}
+                    onChange={setDraftWidth}
+                    onSave={() => void saveInlineOrder()}
+                  />
                   <CutSettings
                     data={plannedData ?? order.data}
                     settings={settings}
@@ -2252,7 +2294,7 @@ export function CutPlanView({
                     {error}
                   </p>
                 )}
-                {order && shownResult && !running && (quantitiesChanged || JSON.stringify(normalizeSettings(settings)) !== JSON.stringify(normalizeSettings(shownResult.settings))) && (
+                {order && shownResult && !running && (orderDataChanged || JSON.stringify(normalizeSettings(settings)) !== JSON.stringify(normalizeSettings(shownResult.settings))) && (
                   <p role="status" className="rounded-xl bg-[var(--warning-bg)] px-4 py-3 text-sm text-[var(--warning)]">
                     Kết quả bên dưới thuộc lần tính trước. Hãy chạy lại để áp dụng thay đổi.
                   </p>
