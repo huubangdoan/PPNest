@@ -1,5 +1,9 @@
 # CHANGELOG.md — PPNest
 
+## 2026-12-27 · Log chạy web 10 phút với giac90
+
+- Thêm log 11 đơn chạy trên web, 10 phút mỗi đơn, bộ giải giac90 từ nhánh `cutplan-90-fixed` của `AABMT-Hackathon-2026`, chiều tự do, khoảng hở 0: `docs/ket-qua/web-10-phut-giac90` (`LOG.md`, `log.csv`). Hiệu suất chung 90,26%.
+
 ## 2026-12-27 · Đồng bộ CI/CD, Dockerfile và pre-commit với mã nguồn hiện tại
 
 - Thêm script `"test": "node --test \"tests/*.test.mjs\""` trong `frontend/package.json`.
