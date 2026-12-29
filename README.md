@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <b>Hệ thống Xếp vải (Nesting), Lập Kế hoạch Cắt &amp; Quản lý Rập — PPJ GROUP</b><br>
+  <b>Hệ thống Xếp vải (Nesting), Lập Kế hoạch Cắt &amp; Quản lý Rập - PPNest</b><br>
   Giác sơ đồ tự động, tối ưu định mức vải, mô phỏng 3D và tách rập từ hình ảnh
 </p>
 
