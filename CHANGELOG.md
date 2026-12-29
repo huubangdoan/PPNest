@@ -63,6 +63,7 @@
 - 3D của **Tách rập từ ảnh** có dáng **Nữ** và **Nam**: rập được ráp lại trên dáng đã chọn, hiện trên ma-nơ-canh may không đầu, không tay; có thể ẩn.
 - Ô **Tìm nhanh** nằm giữa thanh trên. Bỏ hiệu ứng khi chuyển tab.
 - Thêm chuyển động khi đổi phương án, mở thiết lập, mở ô tìm và khi có kết quả (`motion.css`), dùng đường cong từ phần mã nguồn mở của Continuity Craft (MIT). Tự tắt khi máy đặt giảm chuyển động.
+- Đặt thời gian cố định thì bộ giải chạy một mạch và ghi lại kế hoạch tốt nhất sau mỗi chặng (`fresh.py --steps`), thay cho nhiều lượt ngắn. Đo 11 đơn, 150 giây, 10 luồng: hiệu suất chung 88,73% lên 89,14%, trung bình mỗi đơn +0,37 ± 0,17 điểm. **Phần mềm tự dừng** vẫn chạy theo lượt. Hai phương án so sánh chỉ tính trong khoảng 10 giây đầu.
 - Cập nhật bộ giải giac90 theo nhánh `cutplan-90-chung-ket-20261227` (75b20c2) của `AABMT-Hackathon-2026`: dùng cho cả ba chế độ chiều và đơn có khoảng hở, tự kiểm kết quả trước khi trả về, hết giờ vẫn trả đủ phương án số lớp.
 - Mỗi lần tính cả đơn ra năm phương án: **Ít vải nhất**, **Cân bằng**, **Nhanh nhất**, **Mỗi cỡ một sơ đồ**, **Phối nhiều cỡ** (`backend/nesting/plan_order.py`). **Nhanh nhất** là cách tìm được sau khoảng 10 giây; **Cân bằng** là cách có được khi chờ thêm 1 phút tiết kiệm chưa tới 3 m vải. Thẻ nào có trước hiện trước, bấm **Dừng tính** vẫn giữ các phương án đã có nếu tốt hơn lần tính cũ.
 - Tạm ẩn hai thẻ **Nhanh nhất**, **Cân bằng** và tab **Phân tích vải thừa** (`HIDDEN_PLAN_NAMES`, `HIDDEN_TABS` trong `CutResult.tsx`); bộ giải vẫn tính và lưu đủ.

@@ -15,7 +15,7 @@ except ImportError: faults=None
 here=Path(__file__).resolve().parent
 def main():
     a=argparse.ArgumentParser();a.add_argument('input');a.add_argument('output');a.add_argument('--time',type=float,default=120);a.add_argument('--procs',type=int,default=os.cpu_count())
-    a.add_argument('--max-sets',type=int);a.add_argument('--max-plies',type=int,default=PLIES);a.add_argument('--table',type=float,default=TABLE);a.add_argument('--gap',type=float,default=0);a.add_argument('--edge',type=float,default=0);a.add_argument('--mode',choices=('free','set','one'),default='free');a.add_argument('--seed',type=int,default=1);a.add_argument('--pool');z=a.parse_args()
+    a.add_argument('--max-sets',type=int);a.add_argument('--max-plies',type=int,default=PLIES);a.add_argument('--table',type=float,default=TABLE);a.add_argument('--gap',type=float,default=0);a.add_argument('--edge',type=float,default=0);a.add_argument('--mode',choices=('free','set','one'),default='free');a.add_argument('--seed',type=int,default=1);a.add_argument('--pool');a.add_argument('--steps',action='store_true');z=a.parse_args()
     t0=time.time();left=lambda:t0+z.time-time.time()-(5 if z.gap else 3)-(limit or 0);raw=json.loads(Path(z.input).read_bytes());d,names,back=to_solver(raw,z.gap,z.edge);Z[:]=d['order'];z.table=z.table or math.inf
     many=len(Z)>4;limit=min(2,z.time/20) if many else None;real=sum(d['order'][q['size']]*p['quantity']*area(p['vertices']) for p,q in back.values());o='it';ar={s:sum(p['quantity']*area(p['vertices']) for p in d['pieces'] if p['size']==s) for s in Z}
     scan.D.clear();scan.A.clear();scan.D[o]=d;scan.A[o]=ar;rng=random.Random(z.seed);per=max(1,sum(p['quantity'] for p in d['pieces'] if p['size'] in d['order'])/len(d['order']));K=min(z.max_sets or max(8,min(24 if len(d['order'])>2 else 100,round(100/per))),sum(d['order'].values()));alone=len(d['order'])==1;best={};tries={};every={}
@@ -73,16 +73,17 @@ def main():
         # More mixes than processes take turns, but never less than 4 s each.
         share=max(1,(left()-4)*.38);first=first[:z.procs*max(1,int(share/4))];t=share/max(1,math.ceil(len(first)/z.procs));keep(f.result() for f in single);keep(f.result() for f in [ex.submit(job,r,None,rng.choice([30,60]),4,t,next(seed)) for r in first])
         if not solve(best,o,limit): raise SystemExit('no plan fits: the table is too short for one set')
+        def result(s): return from_solver(export([((c[0],c[1],c[2],json.loads(Path(c[2]).read_text())['placements']),n) for c,n in s],z.max_plies or 10**9),back,z.gap,z.edge)
         for part,share in (('move',.45),('warm',1)):
             t=left()*share;todo=[]
             if t<2: break
             s=solve(best,o,limit);src={}
+            if z.steps: Path(f'{z.output}.{part}').write_text(json.dumps(result(s)));print(json.dumps(dict(step=f'{z.output}.{part}')),flush=True)
             if part=='move': hope,src=race.hopeful({k:v for k,v in best.items() if sum(k[1])<=K},o,tries,K);hope={k:v for k,v in hope.items() if v[5]<=z.table};h=[(c,n) for c,n in solve(hope,o,limit) if c[0] in src and hope[o,c[0]][4]==src[c[0]]];todo=[(c[0],src[c[0]] if isinstance(src[c[0]],tuple) else ('m',src[c[0]]),*((4,1.5) if isinstance(src[c[0]],tuple) else (8,2)),c[1]*n) for c,n in h]
             todo+=[(c[0],c[2],3 if part=='warm' else 5,1.2,c[1]*n) for c,n in s if sum(c[0])>1]
             if not todo: todo=[(c[0],c[2],3,1,1) for c,n in s]
             pick=todo[:z.procs]+rng.choices(todo,[x[4] for x in todo],k=max(0,z.procs-len(todo)))
             keep(f.result() for f in [ex.submit(job,*x[:4],t,next(seed)) for x in pick])
-        def result(s): return from_solver(export([((c[0],c[1],c[2],json.loads(Path(c[2]).read_text())['placements']),n) for c,n in s],z.max_plies or 10**9),back,z.gap,z.edge)
         def wrong(d,sol):
             # The same check as strict.py, on what is about to be written.
             if not faults: return []
